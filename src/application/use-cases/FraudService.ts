@@ -1,0 +1,70 @@
+import { prisma } from "../../infrastructure/database/client";
+import { AuditService } from "./AuditService";
+
+const auditService = new AuditService();
+
+export class FraudService {
+  /**
+   * SELF-BOOSTING DETECTION:
+   * Detects if an affiliate accounts for a sudden spike of orders (>10) 
+   * to the same location cluster (GPS +/- 0.001) within a short window (48h).
+   */
+  async detectSelfBoosting(orderId: string): Promise<boolean> {
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      select: { userId: true, latitude: true, longitude: true, createdAt: true }
+    });
+
+    if (!order || !order.latitude || !order.longitude) return false;
+
+    const fortyEightHoursAgo = new Date(order.createdAt.getTime() - 48 * 60 * 60 * 1000);
+
+    // Find other orders by the same user within 48h to roughly the same GPS
+    const clusterCount = await prisma.order.count({
+      where: {
+        userId: order.userId,
+        createdAt: { gte: fortyEightHoursAgo },
+        latitude: {
+          gte: Number(order.latitude) - 0.001,
+          lte: Number(order.latitude) + 0.001,
+        },
+        longitude: {
+          gte: Number(order.longitude) - 0.001,
+          lte: Number(order.longitude) + 0.001,
+        },
+      }
+    });
+
+    if (clusterCount > 10) {
+      await auditService.logAction(
+        order.userId,
+        "FRAUD_DETECTED",
+        "Order",
+        orderId,
+        { type: "SELF_BOOSTING", count: clusterCount }
+      );
+      // In production, we might flag the user as ON_HOLD or BLOCK withdrawals
+      return true;
+    }
+
+    return false;
+  }
+
+  /**
+   * IDENTITY DUPLICATION CHECK:
+   * Ensures CCCD (ID Card) hash or Bank Account hash isn't already used.
+   */
+  async checkIdentityDuplicate(cccdHash: string, bankAccountHash: string): Promise<boolean> {
+    const duplicate = await prisma.auditLog.findFirst({
+      where: {
+        action: "IDENTITY_VERIFIED",
+        OR: [
+          { metadata: { path: ["cccdHash"], equals: cccdHash } },
+          { metadata: { path: ["bankHash"], equals: bankAccountHash } }
+        ]
+      }
+    });
+
+    return !!duplicate;
+  }
+}

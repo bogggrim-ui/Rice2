@@ -1,0 +1,357 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ── Auth.js Tables ──────────────────────────────────
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// ── Core User ───────────────────────────────────────
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  phone         String?   @unique
+  image         String?
+  role          Role      @default(CUSTOMER)
+
+  // MLM Network
+  referralCode  String?   @unique
+  uplineId      String?
+  upline        User?     @relation("NetworkTree", fields: [uplineId], references: [id])
+  downlines     User[]    @relation("NetworkTree")
+
+  // Financial
+  balance        Decimal  @default(0) @db.Decimal(15, 0)
+  pendingBalance Decimal  @default(0) @db.Decimal(15, 0)
+
+  // KYC
+   kycStatus     KycStatus @default(NONE)
+   kycIdNumber   String?   @unique
+   taxId         String?
+   kycFrontUrl   String?
+   kycBackUrl    String?
+
+   // Bank Info
+   bankName          String?
+   bankAccountNumber String?
+   bankAccountOwner   String?
+
+   // Agency Credit Management
+   creditLimit    Decimal  @default(0) @db.Decimal(15, 0)
+   currentDebt    Decimal  @default(0) @db.Decimal(15, 0)
+
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  sessions      Session[]
+  orders        Order[]
+  ledgers       LedgerEntry[]
+  commissions   Commission[]
+  notifications Notification[]
+  payoutRequests PayoutRequest[]
+
+  @@index([uplineId])
+  @@index([role])
+}
+
+model PayoutRequest {
+  id            String       @id @default(cuid())
+  userId        String
+  amount        Decimal      @db.Decimal(15, 0)
+  taxAmount     Decimal      @default(0) @db.Decimal(15, 0)
+  netAmount     Decimal      @db.Decimal(15, 0)
+  status        PayoutStatus @default(PENDING)
+  bankInfo      Json?        // Snapshot of bank info at time of request
+  note          String?
+  adminNote     String?
+  processedAt   DateTime?
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  user          User         @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([status])
+}
+
+enum PayoutStatus {
+  PENDING
+  PROCESSING
+  SUCCESS
+  REJECTED
+}
+
+enum Role {
+  ADMIN
+  AGENCY
+  PARTNER
+  CUSTOMER
+}
+
+enum KycStatus {
+  NONE
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+// ── Product & Inventory ─────────────────────────────
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  sku         String   @unique
+  slug        String   @unique
+  description String?  @db.Text
+  unit        String   @default("kg")
+  weightKg    Decimal  @db.Decimal(8, 2)
+  basePrice   Decimal  @db.Decimal(15, 0)
+  images      String[]
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  batches     Batch[]
+  orderItems  OrderItem[]
+}
+
+model Warehouse {
+  id        String   @id @default(cuid())
+  name      String
+  address   String
+  latitude  Decimal? @db.Decimal(10, 7)
+  longitude Decimal? @db.Decimal(10, 7)
+  isCore    Boolean  @default(false)
+  agencyId  String?
+  
+  createdAt DateTime @default(now())
+  batches   Batch[]
+
+  @@index([agencyId])
+}
+
+model Batch {
+  id            String          @id @default(cuid())
+  batchCode     String          @unique
+  productId     String
+  warehouseId   String
+  quantity      Int
+  initialQty    Int
+  costPrice     Decimal         @db.Decimal(15, 0)
+  expiryDate    DateTime
+  receivedAt    DateTime        @default(now())
+  status        InventoryStatus @default(AVAILABLE)
+  version       Int             @default(0)
+
+  product       Product         @relation(fields: [productId], references: [id])
+  warehouse     Warehouse       @relation(fields: [warehouseId], references: [id])
+
+  @@index([warehouseId, productId, status])
+  @@index([expiryDate])
+}
+
+enum InventoryStatus {
+  AVAILABLE
+  RESERVED
+  SOLD
+  DAMAGED
+  EXPIRED
+}
+
+// ── Sales & Orders ──────────────────────────────────
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  userId        String
+  status        OrderStatus @default(DRAFT)
+  totalAmount   Decimal     @db.Decimal(15, 0)
+  discount      Decimal     @default(0) @db.Decimal(15, 0)
+  finalAmount   Decimal     @db.Decimal(15, 0)
+  note          String?
+
+  // Shipping Info
+  recipientName  String?
+  recipientPhone String?
+  shippingAddress String?
+  latitude        Decimal? @db.Decimal(10, 7)
+  longitude       Decimal? @db.Decimal(10, 7)
+  trackingNumber String?
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  user          User        @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  payments      Payment[]
+  commissions   Commission[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([orderNumber])
+}
+
+model OrderItem {
+  id          String   @id @default(cuid())
+  orderId     String
+  productId   String
+  quantity    Int
+  unitPrice   Decimal  @db.Decimal(15, 0)
+  totalPrice  Decimal  @db.Decimal(15, 0)
+
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product  @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PAID
+  PROCESSING
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+model Payment {
+  id            String        @id @default(cuid())
+  orderId       String
+  amount        Decimal       @db.Decimal(15, 0)
+  method        PaymentMethod
+  status        PaymentStatus @default(PENDING)
+  referenceCode String?       @unique
+  paidAt        DateTime?
+  createdAt     DateTime      @default(now())
+
+  order         Order         @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+}
+
+enum PaymentMethod {
+  CASH
+  VIETQR
+  BANK_TRANSFER
+  WALLET
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}
+
+// ── Commission System ───────────────────────────────
+model Commission {
+  id          String           @id @default(cuid())
+  orderId     String
+  userId      String           // Receiver
+  amount      Decimal          @db.Decimal(15, 0)
+  level       Int              // 1: Direct, 2: Indirect...
+  status      CommissionStatus @default(PENDING)
+  createdAt   DateTime         @default(now())
+
+  order       Order            @relation(fields: [orderId], references: [id])
+  user        User             @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([orderId])
+}
+
+enum CommissionStatus {
+  PENDING // Order paid but not completed
+  COMPLETED // Commission moved to user balance
+  CANCELLED // Order cancelled
+}
+
+// ── Financial Ledger ───────────────────────────────
+model LedgerEntry {
+  id            String     @id @default(cuid())
+  userId        String
+  amount        Decimal    @db.Decimal(15, 0)
+  type          LedgerType
+  balanceAfter  Decimal    @db.Decimal(15, 0)
+  reason        String
+  relatedEntity String?    // e.g. "OrderID", "CommissionID"
+  createdAt     DateTime   @default(now())
+
+  user          User       @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+}
+
+enum LedgerType {
+  DEBIT
+  CREDIT
+}
+
+// ── Audit Log ───────────────────────────────────────
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+}
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  title     String
+  message   String
+  type      String   // INFO, COMMISSION, SHIPMENT, WALLET
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
