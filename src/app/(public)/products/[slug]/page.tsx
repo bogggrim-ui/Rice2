@@ -1,12 +1,12 @@
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
 import { notFound } from "next/navigation";
-import "../../marketplace.css";
+import "../../../marketplace.css";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const p = await prisma.product.findUnique({ where: { slug: params.slug } });
   if (!p) return getMetadata("Không tìm thấy sản phẩm");
-  return getMetadata(p.name, p.description, p.slug);
+  return getMetadata(p.name, p.description ?? undefined, p.slug);
 }
 
 export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
@@ -51,7 +51,7 @@ export default async function ProductDetailPage({ params }: { params: { slug: st
            <div className="pd-meta-grid">
               <div className="meta-item">
                  <label>Khối lượng</label>
-                 <span>{p.weightKg} kg</span>
+                 <span>{Number(p.weightKg)} kg</span>
               </div>
               <div className="meta-item">
                  <label>Tình trạng</label>

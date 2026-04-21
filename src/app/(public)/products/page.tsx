@@ -1,7 +1,7 @@
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
 import Link from "next/link";
-import "../marketplace.css";
+import "../../marketplace.css";
 
 export const metadata = getMetadata();
 

@@ -6,7 +6,7 @@ import { RefillService } from "@/application/services/RefillService";
 import { RefillPredictor } from "@/components/analytics/RefillPredictor";
 import { KycSubmission } from "@/components/marketplace/KycSubmission";
 import { PayoutWidget } from "@/components/marketplace/PayoutWidget";
-import "../auth.css";
+import "../../auth.css";
 
 const analyticsService = new AnalyticsService();
 const refillService = new RefillService();
@@ -154,9 +154,6 @@ export default async function AccountPage() {
            </div>
         </div>
       </div>
-    </div>
-  );
-}
     </div>
   );
 }

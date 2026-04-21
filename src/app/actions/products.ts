@@ -30,8 +30,7 @@ export async function upsertProductAction(formData: FormData) {
       description,
       basePrice: price,
       weightKg,
-      imageUrl,
-      category,
+      images: imageUrl ? [imageUrl] : [],
       isActive: true
     };
 
