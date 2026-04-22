@@ -3,15 +3,17 @@ import { getMetadata } from "@/infrastructure/seo/config";
 import { notFound } from "next/navigation";
 import "../../../marketplace.css";
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const p = await prisma.product.findUnique({ where: { slug: params.slug } });
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const p = await prisma.product.findUnique({ where: { slug } });
   if (!p) return getMetadata("Không tìm thấy sản phẩm");
   return getMetadata(p.name, p.description ?? undefined, p.slug);
 }
 
-export default async function ProductDetailPage({ params }: { params: { slug: string } }) {
+export default async function ProductDetailPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
   const p = await prisma.product.findUnique({
-    where: { slug: params.slug },
+    where: { slug },
     include: {
        batches: {
           where: { status: 'AVAILABLE' }
