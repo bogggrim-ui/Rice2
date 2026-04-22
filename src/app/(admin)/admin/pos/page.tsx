@@ -2,7 +2,7 @@ import { prisma } from "@/infrastructure/database/client";
 import { auth } from "@/infrastructure/auth/auth";
 import { redirect } from "next/navigation";
 import POSClient from "./pos-client";
-import { Monitor, Zap, ShieldCheck } from "lucide-react";
+import { Monitor, Zap, ShieldCheck, User, Activity } from "lucide-react";
 
 export default async function AdminPOSPage() {
   const session = await auth();
@@ -25,40 +25,43 @@ export default async function AdminPOSPage() {
   }));
 
   return (
-    <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-      {/* Terminal Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-        <div className="space-y-4">
-          <div className="flex items-center gap-2">
-            <span className="bg-accent/10 text-accent text-[10px] font-black px-3 py-1 rounded-full border border-accent/20 uppercase tracking-[0.2em] flex items-center gap-1.5">
-              <Zap size={10} className="fill-accent" /> Live Terminal
-            </span>
-            <span className="bg-white/5 text-muted text-[10px] font-black px-3 py-1 rounded-full border border-white/10 uppercase tracking-[0.2em] flex items-center gap-1.5">
-              <ShieldCheck size={10} /> Secured
-            </span>
+    <div className="flex-col" style={{ gap: '40px' }}>
+      {/* Header Section */}
+      <div className="justify-between">
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <div className="flex-row">
+            <span style={{ 
+              background: '#f0fdf4', color: '#14532d', fontSize: '10px', fontWeight: '800', 
+              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
+            }}>Terminal Bán Hàng</span>
           </div>
-          <div className="space-y-1">
-             <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tighter">
-               Bán hàng <span className="text-accent text-glow-gold">Tức thì</span>
-             </h1>
-             <p className="text-muted font-medium flex items-center gap-2">
-               <Monitor className="w-4 h-4 text-accent" /> Hệ thống POS thế hệ mới dành cho Đại lý và Khách lẻ.
-             </p>
-          </div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
+            Hệ Thống <span style={{ color: '#14532d' }}>Giao Dịch POS</span>
+          </h1>
+          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Monitor size={16} className="text-accent" /> Giao diện bán hàng trực tiếp dành cho Đại lý và Khách lẻ tại quầy.
+          </p>
         </div>
-        
-        <div className="flex items-center gap-4 bg-white/5 border border-white/10 p-4 rounded-2xl">
-           <div className="text-right">
-              <p className="text-[10px] font-black text-muted uppercase tracking-widest">Active Operator</p>
-              <p className="text-sm font-bold text-white">{session.user?.name}</p>
+
+        <div className="card-premium" style={{ padding: '16px 24px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '16px' }}>
+           <div className="flex-col" style={{ alignItems: 'flex-end' }}>
+              <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Nhân viên vận hành</span>
+              <p style={{ fontSize: '15px', fontWeight: '900', color: '#0f172a' }}>{session.user?.name}</p>
            </div>
-           <div className="w-10 h-10 rounded-full bg-accent/20 border border-accent/30 flex items-center justify-center text-accent font-black">
+           <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#14532d', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '900' }}>
               {session.user?.name?.charAt(0)}
            </div>
         </div>
       </div>
 
       <POSClient initialProducts={JSON.parse(JSON.stringify(productsWithStock))} />
+
+      {/* POS Security Advisory */}
+      <div className="card-premium" style={{ background: '#f8fafc', borderStyle: 'dashed', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px' }}>
+         <p style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ShieldCheck size={16} /> Phiên giao dịch được mã hóa và đồng bộ hóa tồn kho theo thời gian thực (Real-time Inventory Sync).
+         </p>
+      </div>
     </div>
   );
 }

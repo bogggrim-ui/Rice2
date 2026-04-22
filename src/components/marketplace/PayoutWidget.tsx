@@ -47,78 +47,102 @@ export function PayoutWidget({ balance, kycStatus, hasBankInfo }: PayoutWidgetPr
 
   if (success) {
     return (
-      <div className="bg-slate-900 text-white p-6 rounded-3xl text-center space-y-4">
-        <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto">
-          <Wallet size={20} />
+      <div className="payout-card" style={{ textAlign: 'center', background: '#14532d' }}>
+        <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(255,255,255,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto' }}>
+          <CheckCircle size={24} color="white" />
         </div>
-        <h4 className="font-bold">Yêu cầu đã gửi!</h4>
-        <p className="text-xs text-slate-400">Số tiền {amount.toLocaleString()}đ đã được gửi đi chờ Admin phê duyệt.</p>
-        <button onClick={() => setSuccess(false)} className="text-xs font-bold text-blue-400">Gửi yêu cầu khác</button>
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <h4 className="font-display-nexus" style={{ fontSize: '18px', fontWeight: '900' }}>Yêu cầu đã gửi!</h4>
+          <p style={{ fontSize: '12px', opacity: 0.8, lineHeight: '1.5' }}>
+            Số tiền {amount.toLocaleString()}đ đã được gửi đi chờ Admin phê duyệt.
+          </p>
+        </div>
+        <button onClick={() => setSuccess(false)} style={{ background: 'white', color: '#14532d', border: 'none', padding: '10px', borderRadius: '10px', fontSize: '11px', fontWeight: '800', cursor: 'pointer' }}>
+          GỬI YÊU CẦU MỚI
+        </button>
       </div>
     );
   }
 
   return (
-    <div className="bg-slate-900 text-white p-6 rounded-3xl space-y-6">
-      <div className="flex justify-between items-center">
-        <h3 className="font-bold flex items-center gap-2">
-          <Wallet className="text-blue-500" size={18} />
+    <div className="payout-card shadow-xl">
+      <div className="justify-between" style={{ marginBottom: '8px' }}>
+        <h3 className="flex-row font-display-nexus" style={{ fontSize: '16px', fontWeight: '900', gap: '8px' }}>
+          <Wallet size={20} className="text-accent" style={{ color: '#60a5fa' }} />
           Rút tiền
         </h3>
-        <span className="text-[10px] bg-slate-800 px-2 py-1 rounded-md text-slate-400 font-bold">Min: 500k</span>
+        <span style={{ fontSize: '10px', fontWeight: '800', opacity: 0.5, letterSpacing: '0.5px' }}>MIN: 500K</span>
       </div>
 
-      <div className="space-y-4">
-        <div className="relative">
+      <div className="flex-col" style={{ gap: '20px' }}>
+        <div className="payout-input-wrapper">
           <input 
             type="number" 
             placeholder="0"
             value={amount || ""}
             onChange={(e) => setAmount(Number(e.target.value))}
-            className="w-full bg-slate-800 border-none p-4 rounded-2xl text-2xl font-black focus:ring-2 ring-blue-500 outline-none"
+            className="payout-input font-display-nexus"
           />
-          <span className="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-slate-500">VND</span>
+          <span className="payout-currency font-display-nexus">VND</span>
         </div>
 
         {amount > 0 && (
-          <div className="bg-slate-800/50 p-4 rounded-2xl space-y-2">
-            <div className="flex justify-between text-[11px]">
-              <span className="text-slate-400">Khấu trừ Thuế TNCN (10%):</span>
-              <span className={estimatedTax > 0 ? "text-red-400 font-bold" : "text-slate-500"}>
-                -{estimatedTax.toLocaleString()}đ
+          <div className="payout-tax-info">
+            <div className="payout-tax-row">
+              <span style={{ opacity: 0.6 }}>Thuế TNCN (10%):</span>
+              <span style={{ color: estimatedTax > 0 ? '#f87171' : 'inherit', fontWeight: '700' }}>
+                -{estimatedTax.toLocaleString()}₫
               </span>
             </div>
-            <div className="flex justify-between text-sm font-bold pt-2 border-t border-slate-700">
+            <div style={{ height: '1px', background: 'rgba(255,255,255,0.1)', margin: '4px 0' }} />
+            <div className="payout-tax-row" style={{ fontSize: '13px', fontWeight: '900' }}>
               <span>Thực nhận ước tính:</span>
-              <span className="text-blue-400">{netAmount.toLocaleString()}đ</span>
+              <span style={{ color: '#60a5fa' }}>{netAmount.toLocaleString()}₫</span>
             </div>
           </div>
         )}
 
         {kycStatus !== "VERIFIED" && (
-          <div className="flex items-start gap-2 p-3 bg-red-900/20 border border-red-900/30 rounded-xl text-[11px] text-red-200">
-            <AlertTriangle className="shrink-0" size={14} />
+          <div className="payout-alert">
+            <AlertTriangle size={14} style={{ flexShrink: 0 }} />
             <p>Bạn cần hoàn tất xác thực KYC (CCCD) để thực hiện rút tiền.</p>
           </div>
         )}
 
         {!hasBankInfo && (
-          <div className="flex items-start gap-2 p-3 bg-red-900/20 border border-red-900/30 rounded-xl text-[11px] text-red-200">
-            <Info className="shrink-0" size={14} />
+          <div className="payout-alert" style={{ background: 'rgba(59, 130, 246, 0.1)', borderColor: 'rgba(59, 130, 246, 0.2)', color: '#93c5fd' }}>
+            <Info size={14} style={{ flexShrink: 0 }} />
             <p>Vui lòng cập nhật thông tin Ngân hàng chính xác để nhận tiền.</p>
           </div>
         )}
 
-        {error && <p className="text-red-500 text-xs text-center font-bold">{error}</p>}
+        {error && <p style={{ color: '#f87171', fontSize: '11px', textAlign: 'center', fontWeight: '700' }}>{error}</p>}
 
         <button 
           onClick={handleRequest}
           disabled={loading || kycStatus !== "VERIFIED" || !hasBankInfo || amount < MIN_THRESHOLD}
-          className="w-full bg-blue-600 hover:bg-blue-500 disabled:opacity-30 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl transition-all flex justify-center items-center gap-2"
+          className="btn-primary"
+          style={{ 
+            width: '100%', 
+            background: '#3b82f6', 
+            borderRadius: '16px', 
+            padding: '18px', 
+            fontSize: '14px', 
+            opacity: (loading || kycStatus !== "VERIFIED" || !hasBankInfo || amount < MIN_THRESHOLD) ? 0.3 : 1 
+          }}
         >
-          {loading ? <Loader2 className="animate-spin" size={16} /> : "Xác nhận rút tiền"}
+          {loading ? <Loader2 className="animate-spin" size={18} /> : "XÁC NHẬN RÚT TIỀN"}
         </button>
       </div>
     </div>
+  );
+}
+
+function CheckCircle({ size, color }: any) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+      <polyline points="22 4 12 14.01 9 11.01" />
+    </svg>
   );
 }

@@ -14,5 +14,5 @@ export default async function Home() {
   if (role === "AGENCY") redirect("/agency/dashboard");
   if (role === "PARTNER") redirect("/partner/dashboard");
   
-  redirect("/shop");
+  redirect("/products");
 }

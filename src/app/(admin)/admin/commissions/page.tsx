@@ -10,9 +10,9 @@ import {
   CheckCircle2,
   AlertCircle,
   Activity,
-  Layers
+  Layers,
+  ArrowRight
 } from "lucide-react";
-import "../../../admin.css";
 
 export default async function AdminCommissionsPage() {
   const session = await auth();
@@ -30,113 +30,120 @@ export default async function AdminCommissionsPage() {
   const pendingCount = commissions.filter(c => c.status === "PENDING").length;
 
   return (
-    <div className="space-y-10 pb-20 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-      {/* Header with Glass Stats */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/5 pb-10">
-        <div className="space-y-2">
-           <div className="flex items-center gap-2 text-muted mb-2">
-              <Activity size={14} className="text-secondary" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em]">Financial Ledger</span>
-           </div>
-           <h1 className="text-5xl font-display font-black text-white tracking-tighter">Profit Streams</h1>
-           <p className="text-muted font-medium text-sm">Managing automated multi-tier commission protocols across the network.</p>
+    <div className="flex-col" style={{ gap: '40px' }}>
+      {/* Header Section */}
+      <div className="justify-between">
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <div className="flex-row">
+            <span style={{ 
+              background: '#f1f5f9', color: '#475569', fontSize: '10px', fontWeight: '800', 
+              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
+            }}>Sổ Cái Tài Chính</span>
+          </div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
+            Dòng Tiền <span style={{ color: '#14532d' }}>Hoa Hồng</span>
+          </h1>
+          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Activity size={16} className="text-accent" /> Quản lý các giao thức phân bổ hoa hồng đa tầng trên toàn mạng lưới.
+          </p>
         </div>
 
-        <div className="flex items-center gap-4">
-           <div className="glass-card px-8 py-6 flex flex-col items-end gap-1 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-2 opacity-5 scale-150 group-hover:scale-[2] transition-transform duration-700">
-                 <TrendingUp size={64} className="text-white" />
+        <div className="flex-row" style={{ gap: '16px' }}>
+           <div className="card-premium" style={{ padding: '20px 32px', background: '#f8fafc', borderBottom: '4px solid #14532d' }}>
+              <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Tổng Chi Trả</span>
+              <div className="flex-row" style={{ alignItems: 'flex-end', gap: '4px' }}>
+                 <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{totalCommissions.toLocaleString()}</p>
+                 <span style={{ fontSize: '12px', fontWeight: '700', color: '#94a3b8', marginBottom: '4px' }}>₫</span>
               </div>
-              <span className="text-[10px] font-black text-muted uppercase tracking-widest relative z-10 text-right">Total Payouts</span>
-              <p className="text-3xl font-display font-black text-info tracking-tight relative z-10">
-                {totalCommissions.toLocaleString()}
-                <span className="text-xs ml-1 text-muted">₫</span>
-              </p>
            </div>
-           <div className="glass-card px-8 py-6 flex flex-col items-end gap-1 border-t-2 border-t-secondary border-b-0 border-x-0">
-              <span className="text-[10px] font-black text-muted uppercase tracking-widest text-right">Pending Approvals</span>
-              <div className="flex items-center gap-2">
-                 <div className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
-                 <p className="text-3xl font-display font-black text-white tracking-tight">{pendingCount}</p>
+           <div className="card-premium" style={{ padding: '20px 32px', background: '#fffbeb', borderBottom: '4px solid #d97706' }}>
+              <span style={{ fontSize: '10px', fontWeight: '800', color: '#92400e', textTransform: 'uppercase', letterSpacing: '1px' }}>Chờ Duyệt</span>
+              <div className="flex-row" style={{ alignItems: 'center', gap: '10px' }}>
+                 <p style={{ fontSize: '24px', fontWeight: '900', color: '#92400e' }}>{pendingCount}</p>
+                 <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#d97706', animation: 'pulse 2s infinite' }} />
               </div>
            </div>
         </div>
       </div>
 
-      {/* Main Table Segment */}
-      <div className="glass-card overflow-hidden">
-        <div className="p-8 border-b border-white/5 bg-white/[0.01] flex items-center justify-between">
-           <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-secondary shadow-inner">
-                 <Layers size={24} />
+      {/* Main Ledger */}
+      <div className="card-premium" style={{ padding: '0', overflow: 'hidden' }}>
+        <div style={{ padding: '24px 32px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+           <div className="flex-row" style={{ gap: '16px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid #e2e8f0', color: '#14532d' }}>
+                 <Layers size={20} />
               </div>
-              <div>
-                 <h3 className="font-display font-black text-white uppercase tracking-wider text-sm">Revenue Flow Ledger</h3>
-                 <p className="text-[10px] font-bold text-muted uppercase tracking-[0.2em]">Real-time commission distribution tracking</p>
+              <div className="flex-col">
+                 <h3 style={{ fontSize: '14px', fontWeight: '900', color: '#0f172a', textTransform: 'uppercase' }}>Nhật Ký Phân Bổ Doanh Thu</h3>
+                 <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>Theo dõi phân phối hoa hồng thời gian thực</span>
               </div>
            </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-full border-collapse">
+        <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
             <thead>
-              <tr className="bg-white/[0.02]">
-                <th className="px-8 py-5 text-left text-[10px] font-black text-muted uppercase tracking-[0.25em]">Timestamp</th>
-                <th className="px-8 py-5 text-left text-[10px] font-black text-muted uppercase tracking-[0.25em]">Beneficiary</th>
-                <th className="px-8 py-5 text-center text-[10px] font-black text-muted uppercase tracking-[0.25em]">Tier</th>
-                <th className="px-8 py-5 text-left text-[10px] font-black text-muted uppercase tracking-[0.25em]">Source Origin</th>
-                <th className="px-8 py-5 text-right text-[10px] font-black text-muted uppercase tracking-[0.25em]">Value</th>
-                <th className="px-8 py-5 text-center text-[10px] font-black text-muted uppercase tracking-[0.25em]">Status</th>
+              <tr style={{ background: '#f8fafc' }}>
+                <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Thời Gian</th>
+                <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Người Thụ Hưởng</th>
+                <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', textAlign: 'center' }}>Cấp Độ</th>
+                <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Nguồn Đơn</th>
+                <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', textAlign: 'right' }}>Giá Trị</th>
+                <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', textAlign: 'center' }}>Trạng Thái</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody style={{ background: 'white' }}>
               {commissions.map(c => (
-                <tr key={c.id} className="hover:bg-white/[0.03] transition-colors group">
-                  <td className="px-8 py-6">
-                    <div className="flex flex-col">
-                       <span className="text-xs font-black text-white/80">{c.createdAt.toLocaleDateString("vi-VN")}</span>
-                       <span className="text-[9px] font-mono text-muted uppercase">{c.createdAt.toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}</span>
+                <tr key={c.id} style={{ borderBottom: '1px solid #f1f5f9' }} className="hover:bg-slate-50 transition-colors">
+                  <td style={{ padding: '20px 32px' }}>
+                    <div className="flex-col">
+                       <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>{c.createdAt.toLocaleDateString("vi-VN")}</span>
+                       <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '600' }}>{c.createdAt.toLocaleTimeString("vi-VN", { hour: '2-digit', minute: '2-digit' })}</span>
                     </div>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-white/40 group-hover:text-info transition-colors relative overflow-hidden">
-                         <span className="text-[10px] font-black uppercase z-10">{c.user.name.slice(0, 2)}</span>
-                         <div className="absolute inset-0 bg-info/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <td style={{ padding: '20px 32px' }}>
+                    <div className="flex-row" style={{ gap: '12px' }}>
+                      <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '900', color: '#14532d' }}>
+                        {c.user.name.slice(0, 2).toUpperCase()}
                       </div>
-                      <div className="flex flex-col">
-                        <span className="font-bold text-white group-hover:text-info transition-colors text-sm">{c.user.name}</span>
-                        <small className="text-[10px] font-medium text-muted">{c.user.email}</small>
+                      <div className="flex-col">
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>{c.user.name}</span>
+                        <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500' }}>{c.user.email}</span>
                       </div>
                     </div>
                   </td>
-                  <td className="px-8 py-6 text-center">
-                    <span className="bg-secondary/10 text-secondary border border-secondary/20 px-3 py-1 rounded-xl text-[10px] font-black uppercase shadow-lg shadow-secondary/5">
-                      F{c.level} Tier
+                  <td style={{ padding: '20px 32px', textAlign: 'center' }}>
+                    <span style={{ 
+                      background: '#f0fdf4', color: '#14532d', border: '1px solid #dcfce7',
+                      fontSize: '10px', fontWeight: '900', padding: '4px 10px', borderRadius: '6px'
+                    }}>
+                      TẦNG F{c.level}
                     </span>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 group/link cursor-pointer">
-                         <span className="text-xs font-mono font-black text-accent group-hover/link:underline">#{c.order.orderNumber}</span>
-                         <ArrowUpRight size={12} className="text-muted opacity-0 group-hover/link:opacity-100 transition-all" />
-                      </div>
-                      <small className="text-[10px] font-bold text-muted uppercase tracking-tighter">Origin: {c.order.user.name}</small>
+                  <td style={{ padding: '20px 32px' }}>
+                    <div className="flex-col">
+                       <div className="flex-row" style={{ gap: '6px', color: '#14532d', fontWeight: '800', fontSize: '12px' }}>
+                          <span>#{c.order.orderNumber}</span>
+                          <ArrowUpRight size={12} />
+                       </div>
+                       <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '600' }}>Nguồn: {c.order.user.name}</span>
                     </div>
                   </td>
-                  <td className="px-8 py-6 text-right">
-                     <p className="font-display font-black text-success text-lg tracking-tight">
+                  <td style={{ padding: '20px 32px', textAlign: 'right' }}>
+                     <span style={{ fontSize: '16px', fontWeight: '900', color: '#166534' }}>
                         +{Number(c.amount).toLocaleString()}
-                        <span className="text-[10px] ml-0.5 opacity-60">₫</span>
-                     </p>
+                        <span style={{ fontSize: '10px', marginLeft: '2px', opacity: 0.6 }}>₫</span>
+                     </span>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex justify-center">
-                       <span className={`flex items-center gap-2 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest border ${
-                         c.status === 'PENDING' 
-                           ? 'bg-secondary/10 text-secondary border-secondary/20' 
-                           : 'bg-success/10 text-success border-success/20'
-                       }`}>
+                  <td style={{ padding: '20px 32px' }}>
+                    <div className="flex-row" style={{ justifyContent: 'center' }}>
+                       <span style={{ 
+                         display: 'flex', alignItems: 'center', gap: '6px', padding: '6px 12px', borderRadius: '8px', 
+                         fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.5px',
+                         background: c.status === 'PENDING' ? '#fffbeb' : '#f0fdf4',
+                         color: c.status === 'PENDING' ? '#d97706' : '#14532d',
+                         border: `1px solid ${c.status === 'PENDING' ? '#fde68a' : '#dcfce7'}`
+                       }}>
                          {c.status === 'PENDING' ? (
                            <>
                              <Clock size={12} />
@@ -156,10 +163,10 @@ export default async function AdminCommissionsPage() {
               
               {commissions.length === 0 && (
                 <tr>
-                   <td colSpan={6} className="py-20 text-center">
-                      <div className="flex flex-col items-center gap-4 opacity-20">
-                         <Layers size={64} className="text-white" />
-                         <p className="text-xs font-black uppercase tracking-[0.5em]">No flow detected</p>
+                   <td colSpan={6} style={{ padding: '80px', textAlign: 'center' }}>
+                      <div className="flex-col" style={{ alignItems: 'center', gap: '16px', opacity: 0.3 }}>
+                         <Layers size={48} />
+                         <span style={{ fontSize: '12px', fontWeight: '900', textTransform: 'uppercase' }}>Chưa phát sinh dữ liệu</span>
                       </div>
                    </td>
                 </tr>

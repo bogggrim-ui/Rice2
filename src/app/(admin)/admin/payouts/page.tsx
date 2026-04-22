@@ -1,5 +1,16 @@
 import { prisma } from "@/infrastructure/database/client";
 import { approvePayoutAction, rejectPayoutAction } from "@/app/actions/finance";
+import { 
+  CreditCard, 
+  CheckCircle, 
+  XCircle, 
+  History, 
+  Wallet, 
+  User, 
+  ArrowRight,
+  ShieldCheck,
+  Activity
+} from "lucide-react";
 
 export default async function AdminPayoutsPage() {
   // Find pending payout requests
@@ -10,63 +21,115 @@ export default async function AdminPayoutsPage() {
   });
 
   return (
-    <div className="payout-container">
-      <div className="flex justify-between items-end mb-8">
-        <div>
-          <h1 className="text-3xl font-black">Yêu cầu Rút tiền</h1>
-          <p className="text-slate-500">Duyệt các yêu cầu hoa hồng từ Đối tác & Đại lý</p>
+    <div className="flex-col" style={{ gap: '40px' }}>
+      {/* Header Section */}
+      <div className="justify-between">
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <div className="flex-row">
+            <span style={{ 
+              background: '#f0fdf4', color: '#14532d', fontSize: '10px', fontWeight: '800', 
+              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
+            }}>Quản Trị Tài Chính</span>
+          </div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
+            Phê Duyệt <span style={{ color: '#14532d' }}>Lệnh Rút Tiền</span>
+          </h1>
+          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Wallet size={16} className="text-accent" /> Đối soát và phê duyệt các yêu cầu thanh khoản từ mạng lưới đối tác.
+          </p>
         </div>
-        <div className="px-4 py-2 bg-blue-50 text-blue-600 rounded-xl text-sm font-bold">
-          {pendingPayouts.length} Yêu cầu chờ xử lý
+
+        <div className="card-premium" style={{ padding: '16px 24px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+           <div className="flex-col" style={{ alignItems: 'flex-end' }}>
+              <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Yêu cầu chờ xử lý</span>
+              <p style={{ fontSize: '24px', fontWeight: '900', color: pendingPayouts.length > 0 ? '#ef4444' : '#14532d' }}>{pendingPayouts.length}</p>
+           </div>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm">
+      {/* Requests Ledger */}
+      <div className="card-premium" style={{ padding: '0', overflow: 'hidden' }}>
+        <div style={{ padding: '24px 32px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9' }}>
+           <h3 style={{ fontSize: '14px', fontWeight: '900', color: '#475569', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Sổ Cái Yêu Cầu Thanh Khoản</h3>
+        </div>
+
         {pendingPayouts.length === 0 ? (
-          <div className="p-20 text-center text-slate-400 font-medium italic">
-            Mọi yêu cầu đã được xử lý sạch sẽ.
+          <div style={{ padding: '100px', textAlign: 'center' }}>
+            <ShieldCheck size={64} className="text-slate-100" style={{ marginBottom: '24px' }} />
+            <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#64748b' }}>Hệ thống đã đối soát sạch</h3>
+            <p style={{ color: '#94a3b8', marginTop: '8px' }}>Mọi yêu cầu rút tiền đã được xử lý hoặc từ chối hợp lệ.</p>
           </div>
         ) : (
-          <table className="w-full text-left">
-            <thead>
-              <tr className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
-                <th className="p-6 text-xs font-bold text-slate-400 uppercase">Đối tác</th>
-                <th className="p-6 text-xs font-bold text-slate-400 uppercase">Thông tin Ngân hàng</th>
-                <th className="p-6 text-xs font-bold text-slate-400 uppercase">Số tiền</th>
-                <th className="p-6 text-xs font-bold text-slate-400 uppercase text-right">Thao tác</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
-              {pendingPayouts.map(p => (
-                <tr key={p.id} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors">
-                  <td className="p-6">
-                    <div className="font-bold">{p.user.name}</div>
-                    <div className="text-[10px] text-blue-500 font-black uppercase tracking-tighter mt-1">{p.user.role}</div>
-                  </td>
-                  <td className="p-6">
-                    <div className="text-sm font-medium">{p.user.bankName || "Chưa cập nhật"}</div>
-                    <div className="text-xs text-slate-400">{p.user.bankAccountNumber}</div>
-                  </td>
-                  <td className="p-6 font-black text-emerald-600 text-lg">
-                    {Number(p.amount).toLocaleString()}đ
-                  </td>
-                  <td className="p-6 text-right">
-                    <div className="flex justify-end gap-2">
-                       <form action={async () => { "use server"; await rejectPayoutAction(p.id, "Thông tin không hợp lệ"); }}>
-                          <button className="px-4 py-2 text-xs font-bold text-red-500 hover:bg-red-50 rounded-lg transition-colors">Từ chối</button>
-                       </form>
-                       <form action={async () => { "use server"; await approvePayoutAction(p.id); }}>
-                          <button className="px-5 py-2 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-bold rounded-xl hover:scale-105 active:scale-95 transition-all shadow-lg shadow-slate-200 dark:shadow-none">
-                            Duyệt chi
-                          </button>
-                       </form>
-                    </div>
-                  </td>
+          <div style={{ overflowX: 'auto' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+              <thead>
+                <tr style={{ background: '#f8fafc' }}>
+                  <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đối tác / Đại lý</th>
+                  <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Chi tiết Ngân hàng</th>
+                  <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Giá trị giao dịch</th>
+                  <th style={{ padding: '20px 32px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', textAlign: 'right' }}>Hành động phê duyệt</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody style={{ background: 'white' }}>
+                {pendingPayouts.map(p => (
+                  <tr key={p.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                    <td style={{ padding: '24px 32px' }}>
+                      <div className="flex-row" style={{ gap: '12px' }}>
+                         <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#f1f5f9', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                            <User size={20} className="text-slate-400" />
+                         </div>
+                         <div className="flex-col">
+                            <span style={{ fontSize: '15px', fontWeight: '800', color: '#0f172a' }}>{p.user.name}</span>
+                            <span style={{ fontSize: '10px', fontWeight: '900', color: '#14532d', textTransform: 'uppercase', marginTop: '2px' }}>{p.user.role}</span>
+                         </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: '24px 32px' }}>
+                      <div className="flex-col" style={{ gap: '4px' }}>
+                         <span style={{ fontSize: '13px', fontWeight: '700', color: '#475569' }}>{p.user.bankName || "N/A"}</span>
+                         <div className="flex-row" style={{ gap: '6px' }}>
+                            <CreditCard size={12} className="text-slate-300" />
+                            <span style={{ fontSize: '12px', color: '#94a3b8', fontFamily: 'monospace' }}>{p.user.bankAccountNumber}</span>
+                         </div>
+                      </div>
+                    </td>
+                    <td style={{ padding: '24px 32px' }}>
+                      <span style={{ fontSize: '18px', fontWeight: '900', color: '#14532d' }}>
+                        {Number(p.amount).toLocaleString()} <span style={{ fontSize: '12px', opacity: 0.5 }}>₫</span>
+                      </span>
+                    </td>
+                    <td style={{ padding: '24px 32px', textAlign: 'right' }}>
+                      <div className="flex-row" style={{ gap: '12px', justifyContent: 'flex-end' }}>
+                         <form action={async () => { "use server"; await rejectPayoutAction(p.id, "Thông tin không hợp lệ"); }}>
+                            <button style={{ 
+                              padding: '10px 16px', background: 'transparent', border: '1px solid #fee2e2', 
+                              borderRadius: '8px', color: '#ef4444', fontSize: '11px', fontWeight: '800', cursor: 'pointer' 
+                            }}>
+                               <XCircle size={14} style={{ marginBottom: '-2px', marginRight: '6px' }} />
+                               TỪ CHỐI
+                            </button>
+                         </form>
+                         <form action={async () => { "use server"; await approvePayoutAction(p.id); }}>
+                            <button className="btn-primary" style={{ padding: '10px 20px', fontSize: '11px', fontWeight: '800' }}>
+                               <CheckCircle size={14} style={{ marginBottom: '-2px', marginRight: '6px' }} />
+                               PHÊ DUYỆT CHI
+                            </button>
+                         </form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
+      </div>
+
+      {/* Security Disclaimer */}
+      <div className="card-premium" style={{ background: '#f8fafc', borderStyle: 'dashed', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '32px' }}>
+         <p style={{ fontSize: '13px', color: '#94a3b8', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Activity size={16} /> Mọi lệnh giải ngân đều được ghi lại vào nhật ký hệ thống (Audit Log) để đối soát forensics định kỳ.
+         </p>
       </div>
     </div>
   );

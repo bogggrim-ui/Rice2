@@ -16,7 +16,9 @@ import {
   User,
   Navigation,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Activity,
+  Phone
 } from "lucide-react";
 
 interface Product {
@@ -104,209 +106,223 @@ export default function POSClient({ initialProducts }: { initialProducts: Produc
   };
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 items-start">
+    <div className="dashboard-grid">
       {/* Left Pane: Product Explorer */}
-      <div className="xl:col-span-8 space-y-6">
-        {/* Search Bar */}
-        <div className="relative group">
-          <Search className="absolute left-6 top-1/2 -translate-y-1/2 text-muted group-focus-within:text-accent transition-colors" size={20} />
-          <input 
-            placeholder="Tìm kiếm sản phẩm theo tên hoặc SKU..." 
-            className="w-full bg-white/5 border border-white/10 text-white pl-16 pr-6 py-6 rounded-[2rem] focus:outline-none focus:border-accent focus:bg-white/[0.07] transition-all text-lg font-medium shadow-inner"
-            value={searchTerm}
-            onChange={e => setSearchTerm(e.target.value)}
-          />
-        </div>
+      <div className="col-8">
+        <div className="flex-col" style={{ gap: '24px' }}>
+          {/* Search Bar */}
+          <div className="card-premium" style={{ padding: '12px' }}>
+             <div style={{ position: 'relative', display: 'flex', alignItems: 'center' }}>
+                <Search style={{ position: 'absolute', left: '20px', color: '#94a3b8' }} size={20} />
+                <input 
+                  placeholder="Tìm kiếm sản phẩm theo tên hoặc mã hiệu (SKU)..." 
+                  style={{ 
+                    width: '100%', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '16px',
+                    padding: '16px 16px 16px 56px', fontSize: '16px', fontWeight: '600', outline: 'none',
+                    transition: 'all 0.2s'
+                  }}
+                  className="pos-search-input"
+                  value={searchTerm}
+                  onChange={e => setSearchTerm(e.target.value)}
+                />
+             </div>
+          </div>
 
-        {/* Product Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filteredProducts.map(p => (
-            <div 
-              key={p.id} 
-              className="glass-card group p-6 cursor-pointer hover:border-accent hover:shadow-[0_0_40px_-10px_rgba(255,215,0,0.2)] transition-all active:scale-[0.98] relative overflow-hidden"
-              onClick={() => addToCart(p)}
-            >
-              <div className="flex justify-between items-start mb-6">
-                 <div className="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white/40 group-hover:text-accent transition-colors">
-                    <Package size={24} />
-                 </div>
-                 <span className={`text-[10px] font-black px-2 py-1 rounded-lg uppercase tracking-widest ${
-                   p.totalStock < 10 ? 'bg-danger/20 text-danger border border-danger/20' : 'bg-success/20 text-success border border-success/20'
-                 }`}>
-                   Kho: {p.totalStock}
-                 </span>
-              </div>
+          {/* Product Grid */}
+          <div className="dashboard-grid">
+            {filteredProducts.map(p => (
+              <div key={p.id} className="col-4">
+                <div 
+                  className="card-premium" 
+                  style={{ 
+                    padding: '24px', cursor: 'pointer', transition: 'transform 0.2s, box-shadow 0.2s',
+                    display: 'flex', flexDirection: 'column', gap: '16px', height: '100%'
+                  }}
+                  onClick={() => addToCart(p)}
+                >
+                  <div className="justify-between">
+                     <div style={{ 
+                       width: '48px', height: '48px', borderRadius: '12px', background: '#f8fafc', 
+                       display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#14532d',
+                       border: '1px solid #f1f5f9'
+                     }}>
+                        <Package size={24} />
+                     </div>
+                     <span style={{ 
+                       fontSize: '9px', fontWeight: '800', padding: '4px 8px', borderRadius: '4px',
+                       background: p.totalStock < 10 ? '#fef2f2' : '#f0fdf4',
+                       color: p.totalStock < 10 ? '#ef4444' : '#14532d',
+                       textTransform: 'uppercase'
+                     }}>
+                       Kho: {p.totalStock}
+                     </span>
+                  </div>
 
-              <div className="space-y-4">
-                 <div>
-                    <h3 className="text-xl font-display font-black text-white group-hover:text-accent transition-colors truncate">{p.name}</h3>
-                    <p className="text-[10px] font-black text-muted uppercase tracking-[0.2em]">{p.sku}</p>
-                 </div>
-                 
-                 <div className="flex items-end justify-between">
-                    <div className="font-display font-black text-2xl text-white tracking-tight">
-                       {Number(p.basePrice).toLocaleString()}
-                       <span className="text-xs ml-1 text-muted">₫</span>
+                  <div className="flex-col" style={{ gap: '4px' }}>
+                    <h3 style={{ fontSize: '16px', fontWeight: '900', color: '#0f172a', lineHeight: '1.2' }}>{p.name}</h3>
+                    <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>{p.sku}</span>
+                  </div>
+
+                  <div className="justify-between" style={{ marginTop: 'auto', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
+                    <div style={{ fontSize: '18px', fontWeight: '900', color: '#14532d' }}>
+                      {Number(p.basePrice).toLocaleString()}
+                      <span style={{ fontSize: '11px', marginLeft: '2px', opacity: 0.5 }}>₫</span>
                     </div>
-                    <div className="w-8 h-8 rounded-full bg-accent text-bg-primary flex items-center justify-center scale-0 group-hover:scale-100 transition-all duration-300">
-                       <Plus size={18} className="font-black" />
+                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: '#14532d', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                       <Plus size={18} />
                     </div>
-                 </div>
+                  </div>
+                </div>
               </div>
-
-              {/* Decorative Gradient Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-            </div>
-          ))}
-          
-          {filteredProducts.length === 0 && (
-            <div className="col-span-full py-20 text-center glass-card">
-               <AlertCircle className="mx-auto text-muted mb-4" size={48} />
-               <p className="text-muted font-bold uppercase tracking-widest">Không tìm thấy sản phẩm</p>
-            </div>
-          )}
+            ))}
+            
+            {filteredProducts.length === 0 && (
+              <div className="col-12" style={{ padding: '60px', textAlign: 'center' }}>
+                 <AlertCircle size={48} style={{ color: '#cbd5e1', marginBottom: '16px' }} />
+                 <p style={{ fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Không tìm thấy sản phẩm phù hợp</p>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
       {/* Right Pane: Checkout Sidebar */}
-      <div className="xl:col-span-4 h-full">
-        <div className="glass-card flex flex-col h-full sticky top-8 overflow-hidden border-t-4 border-t-accent shadow-2xl">
+      <div className="col-4">
+        <div className="card-premium" style={{ padding: '0', position: 'sticky', top: '24px', overflow: 'hidden' }}>
           {/* Cart Header */}
-          <div className="p-6 border-b border-white/10 flex justify-between items-center bg-white/[0.03]">
-            <div className="flex items-center gap-2">
-               <div className="w-10 h-10 rounded-xl bg-accent/20 flex items-center justify-center text-accent">
+          <div style={{ padding: '24px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="flex-row" style={{ gap: '12px' }}>
+               <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: '#14532d', color: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                   <ShoppingCart size={20} />
                </div>
-               <h3 className="font-display font-black text-white uppercase tracking-wider text-sm">Transaction</h3>
+               <h3 style={{ fontSize: '14px', fontWeight: '900', textTransform: 'uppercase', color: '#0f172a' }}>Chi Tiết Giao Dịch</h3>
             </div>
             {cart.length > 0 && (
               <button 
                 onClick={() => setCart([])} 
-                className="text-[10px] font-black text-muted hover:text-danger transition-colors flex items-center gap-1 uppercase tracking-widest"
+                style={{ fontSize: '11px', fontWeight: '800', color: '#ef4444', background: 'transparent', border: 'none', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}
               >
                 <Trash2 size={12} />
-                Clear
+                XÓA HẾT
               </button>
             )}
           </div>
 
           {/* Cart Items */}
-          <div className="flex-1 overflow-y-auto px-6 py-8 space-y-6 max-h-[calc(100vh-600px)] min-h-[250px]">
+          <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', maxHeight: '350px', overflowY: 'auto' }}>
             {cart.length === 0 && (
-               <div className="flex flex-col items-center justify-center h-full text-center space-y-4 opacity-30">
-                  <Package size={64} className="text-white" />
-                  <p className="text-sm font-black uppercase tracking-widest text-white">Cart is empty</p>
+               <div style={{ padding: '40px 0', textAlign: 'center', opacity: 0.3 }}>
+                  <Package size={48} style={{ margin: '0 auto 12px' }} />
+                  <p style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase' }}>Giỏ hàng đang trống</p>
                </div>
             )}
             {cart.map(item => (
-              <div key={item.id} className="relative group">
-                <div className="bg-white/5 p-5 rounded-2xl border border-white/5 flex justify-between items-center group-hover:bg-white/[0.08] transition-all">
-                  <div className="space-y-1">
-                    <p className="font-bold text-white text-sm line-clamp-1">{item.name}</p>
-                    <p className="text-xs font-black text-accent">{Number(item.basePrice).toLocaleString()}₫</p>
+              <div key={item.id} style={{ background: '#f8fafc', padding: '16px', borderRadius: '16px', border: '1px solid #f1f5f9', position: 'relative' }}>
+                <div className="justify-between">
+                  <div className="flex-col" style={{ gap: '2px', maxWidth: '60%' }}>
+                    <p style={{ fontWeight: '800', fontSize: '13px', color: '#0f172a' }} className="truncate">{item.name}</p>
+                    <p style={{ fontSize: '12px', fontWeight: '900', color: '#14532d' }}>{Number(item.basePrice).toLocaleString()}₫</p>
                   </div>
                   
-                  <div className="flex items-center gap-4">
-                    <div className="flex items-center gap-3 bg-bg-primary/50 p-1.5 rounded-xl border border-white/5">
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); updateQty(item.id, -1); }} 
-                        className="w-8 h-8 flex items-center justify-center bg-white/5 rounded-lg hover:bg-white/10 transition-colors text-white/50 hover:text-accent"
-                      >
-                        <Minus size={14} />
-                      </button>
-                      <span className="w-6 text-center text-sm font-black text-white">{item.cartQty}</span>
-                      <button 
-                        onClick={(e) => { e.stopPropagation(); updateQty(item.id, 1); }} 
-                        className="w-8 h-8 flex items-center justify-center bg-white/5 rounded-lg hover:bg-white/10 transition-colors text-white/50 hover:text-accent"
-                      >
-                        <Plus size={14} />
-                      </button>
-                    </div>
+                  <div className="flex-row" style={{ gap: '8px', background: 'white', padding: '4px', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                    <button 
+                      onClick={() => updateQty(item.id, -1)} 
+                      style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#f1f5f9', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                    >
+                      <Minus size={12} />
+                    </button>
+                    <span style={{ width: '20px', textAlign: 'center', fontSize: '13px', fontWeight: '900' }}>{item.cartQty}</span>
+                    <button 
+                      onClick={() => updateQty(item.id, 1)} 
+                      style={{ width: '28px', height: '28px', borderRadius: '6px', background: '#f1f5f9', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
+                    >
+                      <Plus size={12} />
+                    </button>
                   </div>
                 </div>
                 <button 
-                   onClick={(e) => { e.stopPropagation(); removeFromCart(item.id); }} 
-                   className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-danger text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity shadow-lg"
+                   onClick={() => removeFromCart(item.id)} 
+                   style={{ position: 'absolute', top: '-8px', right: '-8px', width: '20px', height: '20px', borderRadius: '50%', background: '#ef4444', color: 'white', border: 'none', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                 >
-                   <X size={12} />
+                   <X size={10} />
                 </button>
               </div>
             ))}
           </div>
 
           {/* Customer & Totals */}
-          <div className="p-8 bg-white/[0.02] border-t border-white/10 space-y-8">
-            {/* Customer Details */}
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-muted mb-2">
-                 <User size={14} />
-                 <span className="text-[10px] font-black uppercase tracking-widest">Recipient Details</span>
+          <div style={{ padding: '32px', background: '#f8fafc', borderTop: '1px solid #f1f5f9' }}>
+            <div className="flex-col" style={{ gap: '20px' }}>
+              <div className="flex-col" style={{ gap: '12px' }}>
+                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Thông Tin Người Nhận</span>
+                <div className="flex-col" style={{ gap: '8px' }}>
+                   <div style={{ position: 'relative' }}>
+                      <User size={14} style={{ position: 'absolute', left: '16px', top: '14px', color: '#94a3b8' }} />
+                      <input 
+                        placeholder="Tên khách hàng..." 
+                        style={{ width: '100%', background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 12px 12px 40px', fontSize: '14px', fontWeight: '600', outline: 'none' }}
+                        value={shipping.name}
+                        onChange={e => setShipping(s => ({ ...s, name: e.target.value }))}
+                      />
+                   </div>
+                   <div style={{ position: 'relative' }}>
+                      <Phone size={14} style={{ position: 'absolute', left: '16px', top: '14px', color: '#94a3b8' }} />
+                      <input 
+                        placeholder="Số điện thoại..." 
+                        style={{ width: '100%', background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 12px 12px 40px', fontSize: '14px', fontWeight: '600', outline: 'none' }}
+                        value={shipping.phone}
+                        onChange={e => setShipping(s => ({ ...s, phone: e.target.value }))}
+                      />
+                   </div>
+                   <div style={{ position: 'relative' }}>
+                      <MapPin size={14} style={{ position: 'absolute', left: '16px', top: '14px', color: '#94a3b8' }} />
+                      <textarea 
+                        placeholder="Địa chỉ giao hàng..." 
+                        style={{ width: '100%', background: 'white', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '12px 12px 12px 40px', fontSize: '14px', fontWeight: '600', outline: 'none', minHeight: '80px', resize: 'none' }}
+                        value={shipping.address}
+                        onChange={e => setShipping(s => ({ ...s, address: e.target.value }))}
+                      />
+                   </div>
+                </div>
+                <button 
+                  onClick={detectLocation} 
+                  style={{ width: '100%', padding: '12px', background: 'white', border: '1px solid #14532d', color: '#14532d', borderRadius: '12px', fontSize: '11px', fontWeight: '800', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}
+                >
+                  <Navigation size={12} />
+                  LẤY TỌA ĐỘ GPS
+                </button>
               </div>
-              <div className="grid grid-cols-1 gap-3">
-                 <div className="relative">
-                    <User className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={16} />
-                    <input 
-                      placeholder="Tên khách hàng..." 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-sm font-medium focus:border-accent transition-all outline-none"
-                      value={shipping.name}
-                      onChange={e => setShipping(s => ({ ...s, name: e.target.value }))}
-                    />
-                 </div>
-                 <div className="relative">
-                    <Navigation className="absolute left-4 top-1/2 -translate-y-1/2 text-muted" size={16} />
-                    <input 
-                      placeholder="Số điện thoại..." 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-sm font-medium focus:border-accent transition-all outline-none"
-                      value={shipping.phone}
-                      onChange={e => setShipping(s => ({ ...s, phone: e.target.value }))}
-                    />
-                 </div>
-                 <div className="relative">
-                    <MapPin className="absolute left-4 top-4 text-muted" size={16} />
-                    <textarea 
-                      placeholder="Địa chỉ giao hàng chi tiết..." 
-                      className="w-full bg-white/5 border border-white/10 rounded-xl pl-12 pr-4 py-3.5 text-sm font-medium h-24 focus:border-accent transition-all outline-none resize-none"
-                      value={shipping.address}
-                      onChange={e => setShipping(s => ({ ...s, address: e.target.value }))}
-                    />
-                 </div>
-              </div>
-              <button 
-                onClick={detectLocation} 
-                className="w-full py-3 text-[10px] text-accent font-black uppercase tracking-widest bg-accent/5 border border-accent/20 rounded-xl hover:bg-accent hover:text-bg-primary transition-all flex items-center justify-center gap-2 group"
-              >
-                <Navigation size={12} className="group-hover:animate-bounce" />
-                Lấy tọa độ từ GPS
-              </button>
-            </div>
 
-            {/* Total Area */}
-            <div className="pt-6 border-t border-white/10 space-y-6">
-              <div className="flex justify-between items-center">
-                <span className="text-[10px] font-black uppercase tracking-widest text-muted">Total Payable</span>
-                <span className="text-4xl font-display font-black text-accent tracking-tighter">
-                  {total.toLocaleString()}
-                  <span className="text-sm ml-1 text-muted">₫</span>
-                </span>
-              </div>
-              
-              <button 
-                className="w-full bg-info text-white font-display font-black py-6 rounded-2xl hover:shadow-[0_0_40px_-5px_rgba(59,130,246,0.4)] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-20 disabled:grayscale uppercase tracking-widest text-sm flex items-center justify-center gap-3" 
-                disabled={cart.length === 0 || loading}
-                onClick={handleCheckout}
-              >
-                {loading ? (
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-                    Processing...
+              <div style={{ paddingTop: '24px', borderTop: '1px solid #e2e8f0' }}>
+                <div className="justify-between" style={{ marginBottom: '24px' }}>
+                  <span style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Tổng Thanh Toán</span>
+                  <div style={{ textAlign: 'right' }}>
+                     <span style={{ fontSize: '32px', fontWeight: '900', color: '#14532d', letterSpacing: '-1px' }}>
+                        {total.toLocaleString()}
+                     </span>
+                     <span style={{ fontSize: '14px', marginLeft: '4px', fontWeight: '800', color: '#94a3b8' }}>₫</span>
                   </div>
-                ) : (
-                  <>
-                    <CreditCard size={18} />
-                    Hoàn tất Đơn hàng
-                  </>
-                )}
-              </button>
+                </div>
+                
+                <button 
+                  className="btn-primary" 
+                  style={{ width: '100%', padding: '20px', borderRadius: '16px', fontSize: '14px', fontWeight: '900', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px' }}
+                  disabled={cart.length === 0 || loading}
+                  onClick={handleCheckout}
+                >
+                  {loading ? (
+                    <>
+                      <div style={{ width: '16px', height: '16px', border: '2px solid white', borderTopColor: 'transparent', borderRadius: '50%' }} className="animate-spin" />
+                      ĐANG XỬ LÝ...
+                    </>
+                  ) : (
+                    <>
+                      <CreditCard size={20} />
+                      HOÀN TẤT ĐƠN HÀNG
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>

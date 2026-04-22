@@ -13,7 +13,6 @@ import {
   Activity,
   UserCheck
 } from "lucide-react";
-import "../../../admin.css";
 
 const creditService = new CreditService();
 
@@ -24,43 +23,43 @@ export default async function AdminAgenciesPage() {
   const agencies = await creditService.getAgenciesDebtOverview();
 
   return (
-    <div className="space-y-12 animate-in fade-in-0 slide-in-from-bottom-8 duration-1000 pb-20">
-      {/* Dynamic Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/5 pb-10">
-        <div className="space-y-2">
-           <div className="flex items-center gap-2 text-muted mb-2">
-              <Building2 size={14} className="text-accent" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em]">Network Architecture</span>
-           </div>
-           <h1 className="text-5xl font-display font-black text-white tracking-tighter">Agency Command</h1>
-           <p className="text-muted font-medium text-sm flex items-center gap-2">
-             <Activity className="w-4 h-4 text-accent" /> Monitoring credit thresholds and operational integrity of network nodes.
-           </p>
+    <div className="flex-col" style={{ gap: '40px' }}>
+      {/* Header */}
+      <div className="justify-between">
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <div className="flex-row">
+            <span style={{ 
+              background: '#f0fdf4', color: '#14532d', fontSize: '10px', fontWeight: '800', 
+              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
+            }}>Kiến Trúc Mạng Lưới</span>
+          </div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
+            Quản Trị <span style={{ color: '#14532d' }}>Hệ Thống Đại Lý</span>
+          </h1>
+          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Activity size={16} className="text-accent" /> Giám sát hạn mức tín dụng và tính toàn vẹn vận hành của các mắt xích trong mạng lưới.
+          </p>
         </div>
 
-        <div className="flex items-center gap-4">
-           <div className="glass-card px-8 py-6 flex flex-col items-end gap-1 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-2 opacity-5 scale-150 group-hover:scale-[2] transition-transform duration-700">
-                 <Wallet size={64} className="text-white" />
-              </div>
-              <span className="text-[10px] font-black text-muted uppercase tracking-widest relative z-10 text-right">Active Nodes</span>
-              <p className="text-3xl font-display font-black text-info tracking-tight relative z-10">{agencies.length}</p>
+        <div className="card-premium" style={{ padding: '16px 32px', display: 'flex', alignItems: 'center', gap: '24px' }}>
+           <div className="flex-col" style={{ alignItems: 'flex-end', gap: '2px' }}>
+              <span style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đại lý hoạt động</span>
+              <p style={{ fontSize: '28px', fontWeight: '900', color: '#14532d', lineHeight: '1' }}>{agencies.length}</p>
            </div>
+           <div style={{ width: '1px', height: '40px', background: '#e2e8f0' }} />
+           <Wallet size={32} className="text-slate-200" />
         </div>
       </div>
 
       {/* Agencies Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+      <div className="dashboard-grid">
         {agencies.length === 0 ? (
-          <div className="md:col-span-2 xl:col-span-3 glass-card p-32 flex flex-col items-center justify-center text-center space-y-6 relative overflow-hidden backdrop-blur-3xl group">
-             <div className="absolute inset-0 bg-gradient-to-tr from-accent/5 via-transparent to-transparent" />
-             <div className="w-24 h-24 rounded-[2rem] bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center text-white/10 mb-4 group-hover:border-accent/40 group-hover:text-accent/40 transition-all duration-700">
-                <Building2 size={48} />
-             </div>
-             <div className="space-y-2 relative z-10">
-                <h3 className="text-2xl font-display font-black text-white uppercase tracking-tighter">No Active Nodes</h3>
-                <p className="text-muted max-w-sm mx-auto text-sm font-medium italic">The network registry currently contains no high-tier agency installations.</p>
-             </div>
+          <div className="col-12">
+            <div className="card-premium" style={{ padding: '100px', textAlign: 'center', background: 'transparent', borderStyle: 'dashed' }}>
+              <Building2 size={64} className="text-slate-200" style={{ marginBottom: '24px' }} />
+              <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#64748b' }}>Chưa có đại lý nào hoạt động</h3>
+              <p style={{ color: '#94a3b8', marginTop: '8px' }}>Hệ thống chưa ghi nhận bất kỳ mắt xích phân phối cấp cao nào.</p>
+            </div>
           </div>
         ) : (
           agencies.map(agency => {
@@ -68,100 +67,89 @@ export default async function AdminAgenciesPage() {
             const isCritical = Number(agency.currentDebt) > Number(agency.creditLimit) * 0.9;
             
             return (
-              <div key={agency.id} className="glass-card group overflow-hidden border-0 relative flex flex-col hover:shadow-[0_0_80px_-20px_rgba(34,197,94,0.15)] transition-all active:scale-[0.99] hover:-translate-y-1">
-                {/* Visual Header Accent */}
-                <div className={`absolute top-0 left-0 right-0 h-1 transition-colors duration-500 ${isCritical ? 'bg-error shadow-[0_0_15px_#FF4D4D]' : 'bg-accent shadow-[0_0_15px_#FFD700]'}`} />
-                
-                {/* Card Content */}
-                <div className="p-8 space-y-8 flex-1">
-                  <div className="flex justify-between items-start">
-                    <div className="space-y-1">
-                       <h3 className="text-2xl font-display font-black text-white tracking-tighter leading-none group-hover:text-accent transition-colors">{agency.name}</h3>
-                       <div className="flex items-center gap-2">
-                          <UserCheck size={10} className="text-muted" />
-                          <span className="text-[9px] font-black text-muted uppercase tracking-widest">Protocol ID: {agency.id.slice(0, 8)}</span>
-                       </div>
-                    </div>
-                    <span className={`px-3 py-1 rounded-lg text-[9px] font-black uppercase tracking-widest border-2 ${
-                      agency.kycStatus === 'VERIFIED' 
-                        ? 'bg-success/20 text-success border-success/30 shadow-lg shadow-success/10' 
-                        : 'bg-secondary/20 text-secondary border-secondary/30 shadow-lg shadow-secondary/10'
-                    }`}>
-                      {agency.kycStatus}
-                    </span>
-                  </div>
-
-                  {/* Credit Debt Meter - Tactical View */}
-                  <div className="space-y-4">
-                    <div className="flex justify-between items-end">
-                       <div className="space-y-1">
-                          <label className="text-[9px] font-black text-muted uppercase tracking-[0.25em]">Exposure Level</label>
-                          <p className={`text-2xl font-display font-black tracking-tight ${isCritical ? 'text-error animate-pulse' : 'text-white'}`}>
-                             {Number(agency.currentDebt).toLocaleString()}
-                             <span className="text-xs ml-1 opacity-40">₫</span>
-                          </p>
-                       </div>
-                       <div className="text-right space-y-1">
-                          <label className="text-[9px] font-black text-muted uppercase tracking-[0.25em]">Utilization</label>
-                          <p className="text-xs font-black text-white/60">{usagePercent.toFixed(1)}%</p>
-                       </div>
+              <div key={agency.id} className="col-4">
+                <div className="card-premium" style={{ padding: '0', display: 'flex', flexDirection: 'column' }}>
+                  {/* Status Bar */}
+                  <div style={{ height: '4px', background: isCritical ? '#ef4444' : '#14532d', borderRadius: '20px 20px 0 0' }} />
+                  
+                  <div style={{ padding: '32px' }}>
+                    <div className="justify-between" style={{ marginBottom: '24px' }}>
+                      <div className="flex-col" style={{ gap: '4px' }}>
+                         <h3 style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a' }}>{agency.name}</h3>
+                         <div className="flex-row" style={{ gap: '6px' }}>
+                            <UserCheck size={12} className="text-slate-300" />
+                            <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>ID: {agency.id.slice(0, 8)}</span>
+                         </div>
+                      </div>
+                      <span style={{ 
+                        fontSize: '10px', fontWeight: '800', padding: '4px 10px', borderRadius: '6px',
+                        background: agency.kycStatus === 'VERIFIED' ? '#f0fdf4' : '#fef2f2',
+                        color: agency.kycStatus === 'VERIFIED' ? '#16a34a' : '#ef4444',
+                        border: '1px solid currentColor'
+                      }}>
+                        {agency.kycStatus === 'VERIFIED' ? 'ĐÃ XÁC MINH' : 'CHỜ DUYỆT'}
+                      </span>
                     </div>
 
-                    <div className="h-2.5 bg-white/5 rounded-full overflow-hidden border border-white/5 relative shadow-inner">
-                       <div 
-                         className={`h-full rounded-full transition-all duration-1000 ease-out relative ${
-                           isCritical ? 'bg-gradient-to-r from-error to-error/60' : 'bg-gradient-to-r from-accent to-accent/60'
-                         }`} 
-                         style={{ width: `${usagePercent}%` }} 
-                       >
-                         <div className="absolute top-0 right-0 bottom-0 w-2 bg-white/20 animate-pulse" />
-                       </div>
-                    </div>
+                    <div className="flex-col" style={{ gap: '16px' }}>
+                      <div className="justify-between" style={{ alignItems: 'flex-end' }}>
+                         <div className="flex-col" style={{ gap: '4px' }}>
+                            <label style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Mức độ dư nợ</label>
+                            <p style={{ fontSize: '22px', fontWeight: '900', color: isCritical ? '#ef4444' : '#0f172a' }}>
+                               {Number(agency.currentDebt).toLocaleString()}<span style={{ fontSize: '12px', marginLeft: '4px', opacity: 0.5 }}>₫</span>
+                            </p>
+                         </div>
+                         <div style={{ textAlign: 'right' }}>
+                            <label style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Hiệu suất</label>
+                            <p style={{ fontSize: '14px', fontWeight: '900', color: '#475569' }}>{usagePercent.toFixed(1)}%</p>
+                         </div>
+                      </div>
 
-                    <div className="flex justify-between items-center bg-white/[0.02] p-4 rounded-2xl border border-white/5 shadow-lg group-hover:bg-white/[0.04] transition-colors">
-                       <div className="flex items-center gap-2">
-                          <Lock size={12} className="text-muted" />
-                          <span className="text-[10px] font-black text-muted uppercase tracking-widest leading-none">Credit Pool</span>
-                       </div>
-                       <span className="text-sm font-black text-white/90">{Number(agency.creditLimit).toLocaleString()}₫</span>
+                      <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' }}>
+                         <div style={{ 
+                           height: '100%', width: `${usagePercent}%`, 
+                           background: isCritical ? '#ef4444' : '#14532d',
+                           transition: 'width 1s ease'
+                         }} />
+                      </div>
+
+                      <div className="justify-between" style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '12px', border: '1px solid #f1f5f9' }}>
+                         <div className="flex-row" style={{ gap: '8px' }}>
+                            <Lock size={14} className="text-slate-300" />
+                            <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748b' }}>Hạn mức tín dụng</span>
+                         </div>
+                         <span style={{ fontSize: '14px', fontWeight: '900', color: '#0f172a' }}>{Number(agency.creditLimit).toLocaleString()}₫</span>
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Tactical Footer Actions */}
-                <div className="p-6 bg-white/[0.02] border-t border-white/5 grid grid-cols-2 gap-4">
-                  <button className="flex items-center justify-center gap-2 py-4 bg-bg-primary border border-white/10 rounded-2xl text-[9px] font-black uppercase tracking-widest text-muted hover:text-white hover:border-white/30 hover:bg-white/5 transition-all">
-                    <TrendingUp size={14} />
-                    Adjust Limits
-                  </button>
-                  <button className="flex items-center justify-center gap-2 py-4 bg-accent/10 border border-accent/20 rounded-2xl text-[9px] font-black uppercase tracking-widest text-accent hover:bg-accent hover:text-bg-primary transition-all shadow-lg shadow-accent/5">
-                    <Database size={14} />
-                    Inventory Hub
-                    <ArrowUpRight size={12} className="opacity-40" />
-                  </button>
+                  <div style={{ padding: '20px 32px', background: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                    <button className="btn-outline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '11px', fontWeight: '800' }}>
+                      <TrendingUp size={14} />
+                      ĐIỀU CHỈNH
+                    </button>
+                    <button className="btn-primary" style={{ padding: '10px', fontSize: '11px', fontWeight: '800' }}>
+                      <Database size={14} />
+                      KHO HÀNG
+                    </button>
+                  </div>
                 </div>
-
-                {/* Abstract Background Element */}
-                <div className="absolute -bottom-8 -right-8 w-32 h-32 bg-accent/5 rounded-full blur-3xl opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
               </div>
             );
           })
         )}
       </div>
 
-      {/* Network Alert Module */}
-      <div className="glass-card p-10 bg-gradient-to-br from-white/[0.03] to-transparent border-l-4 border-l-secondary flex items-start gap-8 relative overflow-hidden group">
-         <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <ShieldCheck size={120} className="text-white" />
-         </div>
-         <div className="w-16 h-16 rounded-2xl bg-secondary/10 border border-secondary/20 flex items-center justify-center text-secondary shrink-0 shadow-lg shadow-secondary/5">
+      {/* Protocol Alert */}
+      <div className="card-premium" style={{ borderLeft: '4px solid #f59e0b', background: '#fffbeb', display: 'flex', alignItems: 'flex-start', gap: '24px' }}>
+         <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#fef3c7', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#d97706', flexShrink: 0 }}>
             <AlertCircle size={28} />
          </div>
-         <div className="space-y-3 relative z-10">
-            <h4 className="text-lg font-display font-black text-white uppercase tracking-widest">Insolvency Protocol</h4>
-            <p className="text-sm text-muted leading-relaxed max-w-3xl italic">
-              Nodes exceeding <strong className="text-secondary font-black">90% credit utilization</strong> are flagged for liquidity audit. 
-              Breaching the 100% threshold will result in automated inventory lockouts and terminal restrictions. 
+         <div className="flex-col" style={{ gap: '8px' }}>
+            <h4 style={{ fontSize: '18px', fontWeight: '900', color: '#92400e', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Giao Thức Kiểm Soát Nợ</h4>
+            <p style={{ fontSize: '14px', color: '#b45309', fontWeight: '500', lineHeight: '1.6' }}>
+              Các đại lý vượt ngưỡng <strong style={{ color: '#92400e', fontWeight: '900' }}>90% hạn mức tín dụng</strong> sẽ được đánh dấu để kiểm toán thanh khoản. 
+              Việc vi phạm ngưỡng 100% sẽ dẫn đến việc khóa kho hàng tự động và hạn chế quyền truy cập hệ thống. 
               Vui lòng thực hiện thanh toán đối soát công nợ trước khi tiếp tục nâng mức hạn mức tín dụng.
             </p>
          </div>

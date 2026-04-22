@@ -12,6 +12,7 @@ export function getMetadata(title?: string, description?: string, slug?: string)
   const url = slug ? `${SEO_CONFIG.baseUrl}/products/${slug}` : SEO_CONFIG.baseUrl;
 
   return {
+    metadataBase: new URL(SEO_CONFIG.baseUrl),
     title: finalTitle,
     description: finalDesc,
     openGraph: {

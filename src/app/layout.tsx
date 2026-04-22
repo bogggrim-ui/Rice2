@@ -15,9 +15,6 @@ export default function RootLayout({
   return (
     <html lang="vi">
       <body className="antialiased selection:bg-accent/30 selection:text-white">
-        <div className="light-leak light-leak-gold" />
-        <div className="light-leak light-leak-green" />
-        
         <Suspense fallback={null}>
           <ReferralTracker />
         </Suspense>

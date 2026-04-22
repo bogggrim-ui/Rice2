@@ -4,9 +4,12 @@ import { prisma } from "@/infrastructure/database/client";
 import authConfig from "./auth.config";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
-  session: { strategy: "jwt" },
   ...authConfig,
+  adapter: PrismaAdapter(prisma) as any,
+  session: { strategy: "jwt" },
+  secret: process.env.AUTH_SECRET,
+  trustHost: true,
+  debug: true,
   callbacks: {
     async jwt({ token, user }) {
       if (user) {

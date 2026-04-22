@@ -16,6 +16,14 @@ declare module "next-auth" {
   }
 }
 
+declare module "@auth/core/adapters" {
+  interface AdapterUser {
+    role: Role;
+    kycStatus: KycStatus;
+  }
+}
+
+
 declare module "next-auth/jwt" {
   interface JWT {
     role: Role;

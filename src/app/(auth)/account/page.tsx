@@ -1,12 +1,30 @@
 import { auth } from "@/infrastructure/auth/auth";
 import { AnalyticsService } from "@/application/use-cases/AnalyticsService";
 import { redirect } from "next/navigation";
-import { Shield, CreditCard } from "lucide-react";
+import { 
+  Shield, 
+  CreditCard, 
+  User, 
+  Copy, 
+  ChevronRight, 
+  TrendingUp, 
+  Clock, 
+  Users as UsersIcon,
+  Wallet,
+  Activity,
+  AlertCircle,
+  Home,
+  HelpCircle,
+  FileText,
+  CheckCircle2
+} from "lucide-react";
+import Link from "next/link";
 import { RefillService } from "@/application/services/RefillService";
 import { RefillPredictor } from "@/components/analytics/RefillPredictor";
 import { KycSubmission } from "@/components/marketplace/KycSubmission";
 import { PayoutWidget } from "@/components/marketplace/PayoutWidget";
-import "../../auth.css";
+import { ReferralWidget } from "@/components/marketplace/ReferralWidget";
+import "./account.css";
 
 const analyticsService = new AnalyticsService();
 const refillService = new RefillService();
@@ -26,134 +44,235 @@ export default async function AccountPage() {
 
   return (
     <div className="account-container">
+      {/* Background Decorative Elements */}
+      <div className="light-leak light-leak-gold" />
+      <div className="light-leak light-leak-green" />
+      
+      {/* Account Header Section */}
       <div className="account-header">
-        <div className="profile-hero">
-          <img src={session.user.image || `https://ui-avatars.com/api/?name=${session.user.name}`} alt="Avatar" />
-          <div>
-            <h1>Chào, {session.user.name}</h1>
-            <span className="role-badge">{session.user.role}</span>
+        <div className="flex-row" style={{ gap: '24px' }}>
+          <div className="avatar-wrapper">
+             <img 
+               src={session.user.image || `https://ui-avatars.com/api/?name=${session.user.name}`} 
+               alt="Avatar" 
+               className="avatar-img"
+             />
+             <div className="verified-badge">
+                <CheckCircle2 size={14} />
+             </div>
+          </div>
+          <div className="flex-col" style={{ gap: '4px' }}>
+            <div className="flex-row" style={{ gap: '12px' }}>
+               <h1 className="font-display-nexus" style={{ fontSize: '32px', fontWeight: '800', color: '#0f172a', letterSpacing: '-1px' }}>
+                  Chào {session.user.name?.split(' ')[0]}!
+               </h1>
+               <span className="status-pill success">
+                  {session.user.role}
+               </span>
+            </div>
+            <p style={{ color: '#64748b', fontWeight: '500', fontSize: '14px' }}>Hệ thống quản trị Rice ERP dành cho đối tác.</p>
           </div>
         </div>
-        
-        <div className="referral-box">
-          <label>Mã giới thiệu của bạn</label>
-          <div className="code-row">
-            <code>{user?.referralCode || "Chưa tạo"}</code>
-            <button className="btn-copy">Sao chép link</button>
-          </div>
-        </div>
+
+        <ReferralWidget code={user?.referralCode || "CHƯA TẠO"} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-           <div className="stats-grid">
-              <div className="stat-card gold">
-                <label>Số dư khả dụng</label>
-                <span className="val">{stats.balance.toLocaleString()}đ</span>
-              </div>
-              <div className="stat-card blue">
-                <label>Đang chờ duyệt</label>
-                <span className="val">{stats.pendingBalance.toLocaleString()}đ</span>
-              </div>
-              <div className="stat-card green">
-                <label>Tổng thu nhập</label>
-                <span className="val">{stats.totalEarned.toLocaleString()}đ</span>
-              </div>
-              <div className="stat-card purple">
-                <label>Mạng lưới</label>
-                <span className="val">{stats.networkSize} thành viên</span>
-              </div>
-           </div>
+      <div className="dashboard-grid">
+        {/* Main Workspace */}
+        <div className="col-8">
+          <div className="flex-col" style={{ gap: '32px' }}>
+             
+             {/* Dynamic Stats Row */}
+             <div className="stat-grid-3">
+                <MemberStat 
+                  label="Số Dư Khả Dụng" 
+                  value={stats.balance} 
+                  icon={<Wallet size={20} />} 
+                  color="#14532d" 
+                  bg="#f0fdf4"
+                />
+                <MemberStat 
+                  label="Đang Chờ Duyệt" 
+                  value={stats.pendingBalance} 
+                  icon={<Clock size={20} />} 
+                  color="#d97706" 
+                  bg="#fffbeb"
+                />
+                <MemberStat 
+                  label="Tổng Thu Nhập" 
+                  value={stats.totalEarned} 
+                  icon={<TrendingUp size={20} />} 
+                  color="#3b82f6" 
+                  bg="#eff6ff"
+                />
+             </div>
 
-           {/* KYC Section */}
-           <KycSubmission currentStatus={user?.kycStatus || "NONE"} />
+             {/* KYC Protocol Card */}
+             <div className="card-premium" style={{ background: '#f8fafc', border: '1px dashed #cbd5e1' }}>
+                <KycSubmission currentStatus={user?.kycStatus || "NONE"} />
+             </div>
 
-           <div className="history-grid">
-              <div className="history-section">
-                <h3>Thành viên mới trong mạng lưới</h3>
-                <div className="list-card">
-                  {downlines.length === 0 ? (
-                    <p className="empty">Bạn chưa có thành viên nào.</p>
-                  ) : (
-                    downlines.map(d => (
-                      <div key={d.id} className="list-item">
-                        <div className="d-info">
-                          <span>{d.name}</span>
-                          <small>{new Date(d.createdAt).toLocaleDateString()}</small>
-                        </div>
-                        <span className="d-role">{d.role}</span>
+             {/* Network & Activity Grid */}
+             <div className="dashboard-grid" style={{ marginTop: 0 }}>
+                <div className="col-6">
+                   <div className="card-premium" style={{ padding: '0', overflow: 'hidden' }}>
+                      <div className="justify-between" style={{ padding: '20px 24px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9' }}>
+                         <div className="flex-row">
+                            <UsersIcon size={16} className="text-accent" />
+                            <h3 className="section-label" style={{ marginBottom: 0 }}>Thành Viên Mới</h3>
+                         </div>
                       </div>
-                    ))
-                  )}
-                </div>
-              </div>
-
-              <div className="history-section">
-                <h3>Hoa hồng gần đây</h3>
-                <div className="list-card">
-                  {recentCommissions.length === 0 ? (
-                    <p className="empty">Chưa có dữ liệu hoa hồng.</p>
-                  ) : (
-                    recentCommissions.map(c => (
-                      <div key={c.id} className="list-item">
-                        <div className="d-info">
-                          <span>Đơn hàng #{c.order.orderNumber}</span>
-                          <small>Cấp độ F{c.level}</small>
-                        </div>
-                        <span className="c-amt">+{Number(c.amount).toLocaleString()}đ</span>
+                      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', minHeight: '300px' }}>
+                         {downlines.length === 0 ? (
+                            <EmptyState icon={<UsersIcon size={40} />} text="Bạn chưa có thành viên nào trong mạng lưới." />
+                         ) : (
+                            downlines.map(d => (
+                              <div key={d.id} className="member-list-item">
+                                 <div className="flex-row" style={{ gap: '12px' }}>
+                                    <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'white', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '900', color: '#14532d' }}>
+                                       {(d.name || "User").slice(0, 2).toUpperCase()}
+                                    </div>
+                                    <div className="flex-col" style={{ gap: '2px' }}>
+                                       <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>{d.name}</span>
+                                       <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '600' }}>{new Date(d.createdAt).toLocaleDateString()}</span>
+                                    </div>
+                                 </div>
+                                 <span className="status-pill success" style={{ fontSize: '9px' }}>{d.role}</span>
+                              </div>
+                            ))
+                         )}
                       </div>
-                    ))
-                  )}
+                   </div>
                 </div>
-              </div>
-           </div>
+
+                <div className="col-6">
+                   <div className="card-premium" style={{ padding: '0', overflow: 'hidden' }}>
+                      <div className="justify-between" style={{ padding: '20px 24px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9' }}>
+                         <div className="flex-row">
+                            <Activity size={16} className="text-accent" />
+                            <h3 className="section-label" style={{ marginBottom: 0 }}>Hoa Hồng Gần Đây</h3>
+                         </div>
+                      </div>
+                      <div style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '12px', minHeight: '300px' }}>
+                         {recentCommissions.length === 0 ? (
+                            <EmptyState icon={<Activity size={40} />} text="Chưa có dữ liệu hoa hồng gần đây." />
+                         ) : (
+                            recentCommissions.map(c => (
+                              <div key={c.id} className="member-list-item">
+                                 <div className="flex-col" style={{ gap: '2px' }}>
+                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>Đơn hàng #{c.order.orderNumber}</span>
+                                    <span style={{ fontSize: '10px', color: '#14532d', fontWeight: '800' }}>Cấp độ F{c.level}</span>
+                                 </div>
+                                 <span className="font-display-nexus" style={{ fontSize: '14px', fontWeight: '900', color: '#14532d' }}>+{Number(c.amount).toLocaleString()}₫</span>
+                              </div>
+                            ))
+                         )}
+                      </div>
+                   </div>
+                </div>
+             </div>
+          </div>
         </div>
 
-        {/* Profile Settings Sidepane */}
-        <div className="bg-white dark:bg-slate-900 p-8 rounded-3xl border border-slate-200 dark:border-slate-800 h-fit">
-           <h3 className="font-bold text-lg mb-6 flex items-center gap-2">
-             <Shield className="text-blue-500" />
-             Thông tin cá nhân
-           </h3>
-           <form className="space-y-4">
-              <div>
-                <label className="text-xs font-bold text-slate-400 uppercase">Họ và tên</label>
-                <input type="text" name="name" defaultValue={user?.name || ""} className="w-full mt-1 p-3 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm" />
-              </div>
+        {/* Sidebar Panel */}
+        <div className="col-4">
+           <div className="flex-col" style={{ gap: '32px' }}>
               
-              <div className="pt-4 border-t border-slate-100 dark:border-slate-800">
-                <label className="text-xs font-bold text-blue-500 uppercase flex items-center gap-2 mb-3">
-                  <CreditCard size={14} />
-                  Thông tin Ngân hàng
-                </label>
-                <div className="space-y-3">
-                  <input type="text" placeholder="Tên Ngân hàng" defaultValue={user?.bankName || ""} className="w-full p-3 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm placeholder:text-slate-400" />
-                  <input type="text" placeholder="Số tài khoản" defaultValue={user?.bankAccountNumber || ""} className="w-full p-3 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm placeholder:text-slate-400" />
-                  <input type="text" placeholder="Chủ tài khoản" defaultValue={user?.bankAccountOwner || ""} className="w-full p-3 bg-slate-50 dark:bg-slate-800 border-none rounded-xl text-sm placeholder:text-slate-400" />
-                </div>
+              <div className="card-premium">
+                 <h3 className="flex-row font-display-nexus" style={{ fontSize: '14px', fontWeight: '900', color: '#0f172a', marginBottom: '24px', gap: '10px' }}>
+                    <Shield size={18} className="text-accent" />
+                    THÔNG TIN CÁ NHÂN
+                 </h3>
+                 <form className="flex-col" style={{ gap: '20px' }}>
+                    <div className="flex-col" style={{ gap: '8px' }}>
+                       <label className="section-label">Họ và tên</label>
+                       <input 
+                         type="text" 
+                         defaultValue={user?.name || ""} 
+                         className="input-premium"
+                       />
+                    </div>
+                    
+                    <div className="bank-section">
+                       <label className="bank-label">
+                          <CreditCard size={14} />
+                          THÔNG TIN NGÂN HÀNG
+                       </label>
+                       <div className="flex-col" style={{ gap: '12px' }}>
+                          <input placeholder="Tên Ngân hàng" defaultValue={user?.bankName || ""} className="input-premium" />
+                          <input placeholder="Số tài khoản" defaultValue={user?.bankAccountNumber || ""} className="input-premium" />
+                          <input placeholder="Chủ tài khoản" defaultValue={user?.bankAccountOwner || ""} className="input-premium" />
+                       </div>
+                    </div>
+
+                    <RefillPredictor data={refillData} />
+
+                    <div style={{ marginTop: '20px' }}>
+                       <PayoutWidget 
+                         balance={Number(user?.balance || 0)} 
+                         kycStatus={user?.kycStatus || "NONE"}
+                         hasBankInfo={!!(user?.bankAccountNumber && user?.bankName)}
+                       />
+                    </div>
+                 </form>
               </div>
 
-              <div className="pt-6">
-                <RefillPredictor data={refillData} />
+              {/* Utility Buttons */}
+              <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
+                 <Link href="/" className="footer-utility-btn">
+                    <Home size={14} />
+                    <span>Về Trang chủ</span>
+                 </Link>
+                 <Link href="/admin/support" className="footer-utility-btn">
+                    <HelpCircle size={14} />
+                    <span>Hỗ trợ</span>
+                 </Link>
+                 <Link href="/privacy" className="footer-utility-btn">
+                    <FileText size={14} />
+                    <span>Chính sách</span>
+                 </Link>
               </div>
 
-              <div className="pt-8 mt-8 border-t border-slate-100 dark:border-slate-800">
-                <PayoutWidget 
-                  balance={Number(user?.balance || 0)} 
-                  kycStatus={user?.kycStatus || "NONE"}
-                  hasBankInfo={!!(user?.bankAccountNumber && user?.bankName)}
-                />
+              {/* Danger Zone */}
+              <div className="danger-card">
+                 <div className="flex-row" style={{ gap: '10px', color: '#e11d48', marginBottom: '12px' }}>
+                    <AlertCircle size={16} />
+                    <span className="section-label" style={{ color: '#e11d48', marginBottom: 0 }}>Khu Vực Nguy Hiểm</span>
+                 </div>
+                 <button className="btn-danger-outline">
+                    XÓA TÀI KHOẢN
+                 </button>
               </div>
-           </form>
 
-           <div className="mt-12 bg-red-50 dark:bg-red-900/10 p-6 rounded-2xl">
-             <h4 className="text-xs font-black text-red-500 uppercase mb-4 tracking-widest">Khu vực nguy hiểm</h4>
-             <button className="w-full py-3 text-red-600 text-xs font-bold border border-red-200 dark:border-red-900/30 rounded-xl hover:bg-red-100 transition-colors">
-               Xóa tài khoản
-             </button>
            </div>
         </div>
       </div>
     </div>
   );
+}
+
+function MemberStat({ label, value, icon, color, bg }: any) {
+  return (
+    <div className="card-premium" style={{ borderLeft: `4px solid ${color}`, padding: '24px' }}>
+       <div className="justify-between" style={{ marginBottom: '16px' }}>
+          <div style={{ width: '40px', height: '40px', borderRadius: '10px', background: bg, color: color, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+             {icon}
+          </div>
+          <span className="section-label" style={{ marginBottom: 0 }}>{label}</span>
+       </div>
+       <div className="flex-row" style={{ alignItems: 'flex-end', gap: '4px' }}>
+          <span className="font-display-nexus" style={{ fontSize: '26px', fontWeight: '900', color: '#0f172a' }}>{Number(value).toLocaleString()}</span>
+          {typeof value === 'number' && <span style={{ fontSize: '12px', fontWeight: '700', color: '#94a3b8', marginBottom: '4px' }}>₫</span>}
+       </div>
+    </div>
+  );
+}
+
+function EmptyState({ icon, text }: any) {
+   return (
+      <div className="flex-col" style={{ alignItems: 'center', justifyContent: 'center', padding: '60px 0', opacity: 0.3, textAlign: 'center' }}>
+         <div style={{ marginBottom: '16px' }}>{icon}</div>
+         <p className="section-label" style={{ maxWidth: '200px', marginBottom: 0 }}>{text}</p>
+      </div>
+   );
 }

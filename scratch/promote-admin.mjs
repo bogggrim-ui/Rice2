@@ -1,0 +1,15 @@
+import { PrismaClient } from '@prisma/client';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  const user = await prisma.user.update({
+    where: { email: 'coziplavn@gmail.com' },
+    data: { role: 'ADMIN' }
+  });
+  console.log(`Success: User ${user.email} is now an ADMIN.`);
+}
+
+main()
+  .catch(e => console.error(e))
+  .finally(async () => await prisma.$disconnect());

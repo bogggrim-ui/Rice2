@@ -6,14 +6,14 @@ import {
   Mail, 
   Phone, 
   Hash, 
-  Calendar,
   CheckCircle2,
   AlertCircle,
   Building2,
   Users,
   Fingerprint,
-  FileCheck,
-  Zap
+  Zap,
+  Activity,
+  FileSearch
 } from "lucide-react";
 
 const onboardingService = new OnboardingService();
@@ -22,140 +22,142 @@ export default async function AdminKycPage() {
   const pendingUsers = await onboardingService.getPendingKyc();
 
   return (
-    <div className="space-y-12 animate-in fade-in-0 slide-in-from-bottom-8 duration-1000 pb-20">
-      {/* Dynamic Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 border-b border-white/5 pb-10">
-        <div className="space-y-2">
-           <div className="flex items-center gap-2 text-muted mb-2">
-              <Fingerprint size={14} className="text-accent" />
-              <span className="text-[10px] font-black uppercase tracking-[0.3em]">Identity Protocol</span>
-           </div>
-           <h1 className="text-5xl font-display font-black text-white tracking-tighter">Trust & Safety</h1>
-           <p className="text-muted font-medium text-sm flex items-center gap-2">
-             <ShieldCheck className="w-4 h-4 text-accent" /> Validating new architectural nodes for network expansion.
-           </p>
+    <div className="flex-col" style={{ gap: '40px' }}>
+      {/* Header Section */}
+      <div className="justify-between">
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <div className="flex-row">
+            <span style={{ 
+              background: '#f0fdf4', color: '#14532d', fontSize: '10px', fontWeight: '800', 
+              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
+            }}>Giao Thức Định Danh</span>
+          </div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
+            Xác Minh <span style={{ color: '#14532d' }}>Đối Tác & Đại Lý</span>
+          </h1>
+          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <ShieldCheck size={16} className="text-accent" /> Xác minh các mắt xích mới để đảm bảo tính an toàn và minh bạch của mạng lưới.
+          </p>
         </div>
 
-        <div className="flex items-center gap-4">
-           <div className="glass-card px-8 py-6 flex flex-col items-end gap-1 relative overflow-hidden group">
-              <div className="absolute top-0 right-0 p-2 opacity-5 scale-150 group-hover:scale-[2] transition-transform duration-700">
-                 <ShieldCheck size={64} className="text-white" />
-              </div>
-              <span className="text-[10px] font-black text-muted uppercase tracking-widest relative z-10 text-right">Pending Validation</span>
-              <p className="text-3xl font-display font-black text-info tracking-tight relative z-10">{pendingUsers.length}</p>
+        <div className="card-premium" style={{ padding: '16px 24px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+           <div className="flex-col" style={{ alignItems: 'flex-end' }}>
+              <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Hàng đợi chờ duyệt</span>
+              <p style={{ fontSize: '24px', fontWeight: '900', color: pendingUsers.length > 0 ? '#ef4444' : '#14532d' }}>{pendingUsers.length}</p>
            </div>
         </div>
       </div>
 
-      {/* Main Queue Segment */}
-      <div className="grid grid-cols-1 gap-8">
+      {/* Main Queue */}
+      <div className="flex-col" style={{ gap: '24px' }}>
         {pendingUsers.length === 0 ? (
-          <div className="glass-card p-32 flex flex-col items-center justify-center text-center space-y-6 relative overflow-hidden backdrop-blur-3xl group">
-             <div className="absolute inset-0 bg-gradient-to-tr from-success/5 via-transparent to-transparent" />
-             <div className="w-24 h-24 rounded-[2rem] bg-white/5 border-2 border-dashed border-white/10 flex items-center justify-center text-white/10 mb-4 group-hover:border-success/40 group-hover:text-success/40 transition-all duration-700">
-                <CheckCircle2 size={48} />
-             </div>
-             <div className="space-y-2 relative z-10">
-                <h3 className="text-2xl font-display font-black text-white uppercase tracking-tighter">Queue Terminal Empty</h3>
-                <p className="text-muted max-w-sm mx-auto text-sm font-medium italic">No active nodes awaiting identity verification at this cycle.</p>
-             </div>
+          <div className="card-premium" style={{ padding: '100px', textAlign: 'center', borderStyle: 'dashed' }}>
+             <CheckCircle2 size={64} className="text-slate-100" style={{ marginBottom: '24px' }} />
+             <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#64748b' }}>Hàng đợi hiện đang trống</h3>
+             <p style={{ color: '#94a3b8', marginTop: '8px' }}>Mọi yêu cầu gia nhập mạng lưới đã được xử lý xong.</p>
           </div>
         ) : (
           pendingUsers.map((u) => (
-            <div key={u.id} className="glass-card group overflow-hidden border-0 relative hover:shadow-[0_0_60px_-15px_rgba(34,197,94,0.1)] transition-all active:scale-[0.995]">
-              {/* Strategic Accent Bar */}
-              <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b from-info via-accent to-secondary opacity-50 group-hover:opacity-100 transition-opacity" />
-              
-              <div className="p-10 flex flex-col xl:flex-row xl:items-center justify-between gap-10 relative z-10">
-                {/* User Architecture View */}
-                <div className="flex items-start gap-8">
-                   <div className="relative">
-                      <div className="w-20 h-20 rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center text-white/20 group-hover:text-accent group-hover:border-accent/40 transition-all duration-500 shadow-inner group-hover:shadow-accent/5">
-                         <UserPlus size={40} />
-                      </div>
-                      <div className="absolute -bottom-2 -right-2 w-10 h-10 rounded-2xl bg-bg-primary text-secondary border border-white/10 flex items-center justify-center shadow-2xl">
-                         <Hash size={16} className="font-black" />
-                      </div>
-                   </div>
-                   <div className="space-y-4">
-                      <div className="space-y-1">
-                         <h3 className="text-3xl font-display font-black text-white tracking-tighter group-hover:translate-x-1 transition-transform">{u.name}</h3>
-                         <p className="text-[10px] font-black text-muted uppercase tracking-[0.3em] flex items-center gap-2">
-                           <Zap size={10} className="text-accent" /> Node Initialization Request
-                         </p>
-                      </div>
-                      <div className="flex flex-wrap gap-x-8 gap-y-3">
-                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted"><Mail size={14} /></div>
-                            <span className="text-sm font-bold text-white/70">{u.email}</span>
-                         </div>
-                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-white/5 flex items-center justify-center text-muted"><Phone size={14} /></div>
-                            <span className="text-sm font-bold text-white/70">{u.phone}</span>
-                         </div>
-                         <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-accent/10 flex items-center justify-center text-accent"><Hash size={14} /></div>
-                            <span className="text-sm font-black text-accent tracking-widest uppercase">ID: {(u as any).kycIdNumber || "NOT_SUPPLIED"}</span>
-                         </div>
-                      </div>
-                   </div>
-                </div>
+            <div key={u.id} className="card-premium" style={{ padding: '32px' }}>
+               <div className="justify-between" style={{ flexWrap: 'wrap', gap: '32px' }}>
+                  {/* User Profile Info */}
+                  <div className="flex-row" style={{ gap: '24px', flex: 1, minWidth: '300px' }}>
+                     <div style={{ position: 'relative' }}>
+                        <div style={{ 
+                          width: '80px', height: '80px', borderRadius: '24px', background: '#f8fafc', 
+                          border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                          color: '#14532d'
+                        }}>
+                           <UserPlus size={40} />
+                        </div>
+                        <div style={{ 
+                          position: 'absolute', bottom: '-8px', right: '-8px', width: '32px', height: '32px', 
+                          borderRadius: '10px', background: 'white', border: '1px solid #e2e8f0',
+                          display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#14532d',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.05)'
+                        }}>
+                           <Fingerprint size={16} />
+                        </div>
+                     </div>
 
-                {/* Tactical Actions Grid */}
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-6">
-                  <div className="px-8 py-4 bg-white/5 border border-white/10 rounded-2xl hidden xl:flex flex-col justify-center gap-1 group-hover:bg-white/[0.08] transition-colors">
-                     <span className="text-[9px] font-black text-muted uppercase tracking-[0.25em]">Compliance Status</span>
-                     <div className="flex items-center gap-2">
-                        <div className="w-2 h-2 rounded-full bg-info shadow-[0_0_8px_#3B82F6]" />
-                        <span className="text-[10px] font-black text-info uppercase tracking-widest">Awaiting Protocol</span>
+                     <div className="flex-col" style={{ gap: '12px' }}>
+                        <div className="flex-col" style={{ gap: '4px' }}>
+                           <h3 style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a', letterSpacing: '-0.5px' }}>{u.name}</h3>
+                           <div className="flex-row" style={{ gap: '8px' }}>
+                              <span style={{ fontSize: '10px', fontWeight: '800', color: '#14532d', background: '#f0fdf4', padding: '2px 8px', borderRadius: '4px', textTransform: 'uppercase' }}>
+                                 Yêu cầu Gia Nhập
+                              </span>
+                              <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '600' }}>ID: {u.id.slice(0, 8)}</span>
+                           </div>
+                        </div>
+
+                        <div className="flex-row" style={{ gap: '24px', flexWrap: 'wrap' }}>
+                           <div className="flex-row" style={{ gap: '8px' }}>
+                              <Mail size={14} className="text-slate-300" />
+                              <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>{u.email}</span>
+                           </div>
+                           <div className="flex-row" style={{ gap: '8px' }}>
+                              <Phone size={14} className="text-slate-300" />
+                              <span style={{ fontSize: '13px', fontWeight: '600', color: '#64748b' }}>{u.phone}</span>
+                           </div>
+                           <div className="flex-row" style={{ gap: '8px' }}>
+                              <Hash size={14} className="text-accent" />
+                              <span style={{ fontSize: '13px', fontWeight: '800', color: '#14532d' }}>
+                                 CMND/CCCD: {(u as any).kycIdNumber || "CHƯA CUNG CẤP"}
+                              </span>
+                           </div>
+                        </div>
                      </div>
                   </div>
-                  
-                  <div className="flex gap-4">
-                    <form action={async (formData) => { "use server"; await approveKycAction(formData); }} className="flex-1 sm:flex-none">
-                      <input type="hidden" name="userId" value={u.id} />
-                      <input type="hidden" name="role" value="PARTNER" />
-                      <button type="submit" className="w-full sm:px-10 py-5 bg-white/5 border border-white/10 text-white font-display font-black rounded-2xl hover:bg-white/10 hover:border-white/20 transition-all flex items-center justify-center gap-3 uppercase tracking-widest text-[10px]">
-                        <Users size={18} className="text-muted group-hover:text-white" />
-                        Duyệt Partner
-                      </button>
-                    </form>
-                    
-                    <form action={async (formData) => { "use server"; await approveKycAction(formData); }} className="flex-1 sm:flex-none">
-                      <input type="hidden" name="userId" value={u.id} />
-                      <input type="hidden" name="role" value="AGENCY" />
-                      <button type="submit" className="w-full sm:px-10 py-5 bg-accent text-bg-primary font-display font-black rounded-2xl hover:shadow-[0_0_50px_-5px_rgba(255,215,0,0.4)] hover:scale-[1.03] active:scale-[0.98] transition-all flex items-center justify-center gap-3 shadow-2xl uppercase tracking-widest text-[10px]">
-                        <Building2 size={18} />
-                        Duyệt Agency
-                      </button>
-                    </form>
+
+                  {/* Action Buttons */}
+                  <div className="flex-row" style={{ gap: '12px', alignItems: 'center' }}>
+                     <div style={{ paddingRight: '24px', marginRight: '24px', borderRight: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
+                        <span style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Trạng thái tuân thủ</span>
+                        <div className="flex-row" style={{ gap: '8px', marginTop: '4px' }}>
+                           <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#0284c7' }} />
+                           <span style={{ fontSize: '11px', fontWeight: '800', color: '#0284c7', textTransform: 'uppercase' }}>Đang chờ duyệt</span>
+                        </div>
+                     </div>
+
+                     <div className="flex-row" style={{ gap: '12px' }}>
+                        <form action={async (formData) => { "use server"; await approveKycAction(formData); }}>
+                           <input type="hidden" name="userId" value={u.id} />
+                           <input type="hidden" name="role" value="PARTNER" />
+                           <button type="submit" className="btn-outline" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 20px', fontSize: '11px', fontWeight: '800' }}>
+                              <Users size={16} />
+                              DUYỆT ĐỐI TÁC (CTV)
+                           </button>
+                        </form>
+                        
+                        <form action={async (formData) => { "use server"; await approveKycAction(formData); }}>
+                           <input type="hidden" name="userId" value={u.id} />
+                           <input type="hidden" name="role" value="AGENCY" />
+                           <button type="submit" className="btn-primary" style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '14px 20px', fontSize: '11px', fontWeight: '800' }}>
+                              <Building2 size={16} />
+                              DUYỆT ĐẠI LÝ
+                           </button>
+                        </form>
+                     </div>
                   </div>
-                </div>
-              </div>
-              
-              {/* Dynamic Abstract Background Elements */}
-              <div className="absolute top-0 right-0 w-96 h-96 bg-accent/5 rounded-full blur-[100px] -mr-48 -mt-48 opacity-0 group-hover:opacity-100 transition-opacity" />
-              <div className="absolute bottom-0 left-0 w-96 h-96 bg-info/5 rounded-full blur-[100px] -ml-48 -mb-48 opacity-0 group-hover:opacity-100 transition-opacity" />
+               </div>
             </div>
           ))
         )}
       </div>
 
-      {/* Protocol Advisory Segment */}
-      <div className="glass-card p-10 bg-gradient-to-br from-white/[0.03] to-transparent border-l-4 border-l-accent flex items-start gap-8 relative overflow-hidden group">
-         <div className="absolute top-0 right-0 p-4 opacity-5 group-hover:opacity-10 transition-opacity">
-            <FileCheck size={120} className="text-white" />
+      {/* Compliance Advisory */}
+      <div className="card-premium" style={{ background: '#f8fafc', borderLeft: '4px solid #14532d', display: 'flex', alignItems: 'flex-start', gap: '24px' }}>
+         <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#14532d', flexShrink: 0 }}>
+            <FileSearch size={28} />
          </div>
-         <div className="w-16 h-16 rounded-2xl bg-accent/10 border border-accent/20 flex items-center justify-center text-accent shrink-0 shadow-lg shadow-accent/5">
-            <AlertCircle size={28} />
-         </div>
-         <div className="space-y-3 relative z-10">
-            <h4 className="text-lg font-display font-black text-white uppercase tracking-widest">Protocol Advisory</h4>
-            <p className="text-sm text-muted leading-relaxed max-w-3xl italic">
-              Verification triggers systemic shifts in the network architecture. 
-              <strong className="text-accent ml-1 font-black">Partner nodes</strong> activate Tier 1-2 commission protocols automatically. 
-              <strong className="text-secondary ml-1 font-black">Agency nodes</strong> unlock child-terminal management and premium liquidation rates. 
-              Always cross-reference institutional tax IDs before node initialization.
+         <div className="flex-col" style={{ gap: '8px' }}>
+            <h4 style={{ fontSize: '18px', fontWeight: '900', color: '#14532d', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Hướng Dẫn Tuân Thủ KYC</h4>
+            <p style={{ fontSize: '14px', color: '#475569', fontWeight: '500', lineHeight: '1.6' }}>
+               Việc phê duyệt sẽ kích hoạt các quyền lợi hệ thống ngay lập tức. 
+               <strong style={{ color: '#14532d', fontWeight: '900', marginLeft: '4px' }}>Đối tác (CTV)</strong> sẽ được tham gia vào cơ chế hoa hồng đa tầng. 
+               <strong style={{ color: '#14532d', fontWeight: '900', marginLeft: '4px' }}>Đại lý</strong> sẽ được cấp quyền quản lý kho hàng và hạn mức tín dụng riêng. 
+               Vui lòng đối chiếu kỹ số định danh cá nhân (CMND/CCCD) với thông tin ngân hàng trước khi xác nhận.
             </p>
          </div>
       </div>

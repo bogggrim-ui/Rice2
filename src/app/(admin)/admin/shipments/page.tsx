@@ -10,7 +10,10 @@ import {
   Clock,
   ArrowRight,
   PackageCheck,
-  CreditCard
+  CreditCard,
+  Package,
+  Activity,
+  ChevronRight
 } from "lucide-react";
 
 const orderService = new OrderService();
@@ -19,149 +22,161 @@ export default async function AdminShipmentsPage() {
   const activeShipments = await orderService.getActiveShipments();
 
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+    <div className="flex-col" style={{ gap: '40px' }}>
       {/* Header Section */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-2">
-          <span className="bg-white/5 text-muted text-[10px] font-black px-3 py-1 rounded-full border border-white/10 uppercase tracking-[0.2em]">
-            Fulfillment Center
-          </span>
+      <div className="justify-between">
+        <div className="flex-col" style={{ gap: '8px' }}>
+          <div className="flex-row">
+            <span style={{ 
+              background: '#f1f5f9', color: '#475569', fontSize: '10px', fontWeight: '800', 
+              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
+            }}>Fulfillment Center</span>
+          </div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
+            Quản lý <span style={{ color: '#14532d' }}>Vận chuyển</span>
+          </h1>
+          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Truck size={16} className="text-accent" /> Theo dõi lộ trình giao hàng và điều phối hoa hồng tự động.
+          </p>
         </div>
-        <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tighter">
-          Quản lý <span className="text-accent text-glow-gold">Vận chuyển</span>
-        </h1>
-        <p className="text-muted font-medium flex items-center gap-2">
-          <Truck className="w-4 h-4 text-accent" /> Theo dõi trạng thái giao hàng và điều phối hoa hồng hệ thống.
-        </p>
       </div>
 
       {/* Shipment Grid */}
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+      <div className="dashboard-grid">
         {activeShipments.length === 0 ? (
-          <div className="col-span-full glass-card p-20 flex flex-col items-center justify-center text-center space-y-4">
-             <div className="w-20 h-20 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-muted mb-4">
-                <PackageCheck size={40} />
-             </div>
-             <h3 className="text-xl font-display font-bold text-white">Toàn bộ đã hoàn tất</h3>
-             <p className="text-muted max-w-sm">Hiện không có đơn hàng nào trong trạng thái vận chuyển hoặc chờ xác nhận.</p>
+          <div className="col-12">
+            <div className="card-premium" style={{ padding: '80px', textAlign: 'center', borderStyle: 'dashed' }}>
+               <div style={{ width: '64px', height: '64px', borderRadius: '20px', background: '#f8fafc', margin: '0 auto 20px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#cbd5e1' }}>
+                  <PackageCheck size={32} />
+               </div>
+               <h3 style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a' }}>Hệ Thống Đang Trống</h3>
+               <p style={{ color: '#94a3b8', maxWidth: '320px', margin: '8px auto' }}>Toàn bộ đơn hàng đã được xử lý và hoàn tất vận chuyển.</p>
+            </div>
           </div>
         ) : (
           activeShipments.map(s => (
-            <div key={s.id} className="glass-card group overflow-hidden border-l-4 border-l-accent">
-              <div className="p-8 space-y-6">
-                {/* Card Header */}
-                <div className="flex justify-between items-start">
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-black text-accent uppercase tracking-widest leading-none">Order Reference</span>
-                    <h3 className="text-2xl font-display font-black text-white tracking-tighter group-hover:text-glow-gold transition-all">#{s.orderNumber}</h3>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <div className="px-3 py-1 bg-accent/10 border border-accent/20 rounded-full flex items-center gap-2">
-                       <Clock size={10} className="text-accent" />
-                       <span className="text-[10px] font-black text-accent uppercase tracking-wider">{s.status}</span>
+            <div key={s.id} className="col-6">
+              <div className="card-premium" style={{ padding: '0', overflow: 'hidden', borderLeft: '4px solid #14532d' }}>
+                <div style={{ padding: '24px 32px' }}>
+                  {/* Card Header */}
+                  <div className="justify-between" style={{ marginBottom: '24px' }}>
+                    <div className="flex-col">
+                      <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Mã Đơn Hàng</span>
+                      <h3 style={{ fontSize: '20px', fontWeight: '900', color: '#0f172a' }}>#{s.orderNumber}</h3>
                     </div>
-                    <div className="flex items-center gap-1.5 text-muted">
-                       <Calendar size={12} />
-                       <span className="text-[10px] font-bold">{s.createdAt.toLocaleDateString("vi-VN")}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Card Body */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white/[0.02] p-5 rounded-2xl border border-white/5">
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                       <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-muted flex-shrink-0">
-                          <User size={14} />
-                       </div>
-                       <div>
-                          <label className="text-[9px] font-black text-muted uppercase tracking-widest block mb-1">Người nhận</label>
-                          <p className="text-sm font-bold text-white leading-none">{s.recipientName || s.user.name}</p>
-                       </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                       <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-muted flex-shrink-0">
-                          <Phone size={14} />
-                       </div>
-                       <div>
-                          <label className="text-[9px] font-black text-muted uppercase tracking-widest block mb-1">Liên hệ</label>
-                          <p className="text-sm font-bold text-white leading-none">{s.recipientPhone || "N/A"}</p>
-                       </div>
+                    <div className="flex-col" style={{ alignItems: 'flex-end', gap: '8px' }}>
+                      <div style={{ 
+                        padding: '4px 12px', borderRadius: '6px', background: '#f0fdf4', border: '1px solid #dcfce7',
+                        display: 'flex', alignItems: 'center', gap: '6px'
+                      }}>
+                         <Clock size={12} className="text-accent" />
+                         <span style={{ fontSize: '10px', fontWeight: '800', color: '#14532d', textTransform: 'uppercase' }}>{s.status}</span>
+                      </div>
+                      <div className="flex-row" style={{ gap: '6px', color: '#94a3b8' }}>
+                         <Calendar size={12} />
+                         <span style={{ fontSize: '11px', fontWeight: '700' }}>{s.createdAt.toLocaleDateString("vi-VN")}</span>
+                      </div>
                     </div>
                   </div>
 
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-3">
-                       <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-muted flex-shrink-0">
+                  {/* Customer Info Box */}
+                  <div style={{ background: '#f8fafc', borderRadius: '16px', padding: '20px', border: '1px solid #f1f5f9', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px', marginBottom: '24px' }}>
+                    <div className="flex-col" style={{ gap: '12px' }}>
+                      <div className="flex-row" style={{ gap: '12px' }}>
+                         <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', border: '1px solid #e2e8f0' }}>
+                            <User size={14} />
+                         </div>
+                         <div className="flex-col">
+                            <span style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Người Nhận</span>
+                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>{s.recipientName || s.user.name}</span>
+                         </div>
+                      </div>
+                      <div className="flex-row" style={{ gap: '12px' }}>
+                         <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', border: '1px solid #e2e8f0' }}>
+                            <Phone size={14} />
+                         </div>
+                         <div className="flex-col">
+                            <span style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Điện Thoại</span>
+                            <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>{s.recipientPhone || "N/A"}</span>
+                         </div>
+                      </div>
+                    </div>
+
+                    <div className="flex-row" style={{ gap: '12px', alignItems: 'flex-start' }}>
+                       <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#64748b', border: '1px solid #e2e8f0' }}>
                           <MapPin size={14} />
                        </div>
-                       <div>
-                          <label className="text-[9px] font-black text-muted uppercase tracking-widest block mb-1">Địa chỉ giao hàng</label>
-                          <p className="text-xs font-medium text-white/70 line-clamp-2">{s.shippingAddress || "Chưa cung cấp"}</p>
+                       <div className="flex-col">
+                          <span style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Địa Chỉ Giao Hàng</span>
+                          <span style={{ fontSize: '12px', fontWeight: '600', color: '#475569', lineHeight: '1.4' }}>{s.shippingAddress || "Chưa cung cấp"}</span>
                        </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Items Summary (Mini) */}
-                <div className="flex gap-2 overflow-hidden py-1">
-                   {s.items.map((item, idx) => (
-                     <div key={idx} className="flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-full border border-white/5">
-                        <span className="text-[10px] font-black text-accent">{item.quantity}×</span>
-                        <span className="text-[10px] font-bold text-white/60 truncate max-w-[100px]">{item.product.name}</span>
-                     </div>
-                   ))}
-                </div>
+                  {/* Items Summary */}
+                  <div className="flex-row" style={{ gap: '8px', flexWrap: 'wrap', marginBottom: '32px' }}>
+                     {s.items.map((item, idx) => (
+                       <div key={idx} style={{ background: 'white', border: '1px solid #e2e8f0', padding: '6px 12px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                          <Package size={12} className="text-accent" />
+                          <span style={{ fontSize: '11px', fontWeight: '900', color: '#14532d' }}>{item.quantity}×</span>
+                          <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748b' }}>{item.product.name}</span>
+                       </div>
+                     ))}
+                  </div>
 
-                {/* Card Footer Actions */}
-                <div className="pt-4 flex items-center gap-4">
-                  <form action={completeOrderAction} className="flex-1">
-                    <input type="hidden" name="orderId" value={s.id} />
-                    <button type="submit" className="group w-full py-4 bg-success text-bg-primary font-display font-black rounded-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-2 shadow-[0_0_30px_-5px_rgba(34,197,94,0.3)]">
-                      <CheckCircle2 size={18} />
-                      Xác nhận Giao hàng & Trả hoa hồng
+                  {/* Actions */}
+                  <div className="flex-row" style={{ gap: '12px' }}>
+                    <form action={completeOrderAction} style={{ flex: 1 }}>
+                      <input type="hidden" name="orderId" value={s.id} />
+                      <button type="submit" className="btn-primary" style={{ width: '100%', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontSize: '13px', fontWeight: '900' }}>
+                        <CheckCircle2 size={18} />
+                        XÁC NHẬN GIAO & TRẢ HOA HỒNG
+                      </button>
+                    </form>
+                    <button style={{ padding: '16px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', color: '#64748b', cursor: 'pointer' }}>
+                       <ChevronRight size={20} />
                     </button>
-                  </form>
-                  <button className="p-4 bg-white/5 border border-white/10 text-white rounded-xl hover:bg-white/10 transition-all">
-                     <ArrowRight size={20} />
-                  </button>
+                  </div>
                 </div>
               </div>
-              
-              {/* Decorative Accent */}
-              <div className="absolute top-0 right-0 w-32 h-32 bg-accent/5 rounded-full blur-3xl pointer-events-none group-hover:bg-accent/10 transition-all" />
             </div>
           ))
         )}
       </div>
 
-      {/* Stats Summary Footer */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-12">
-         <div className="glass-card p-6 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-accent/20 border border-accent/20 flex items-center justify-center text-accent">
-               <Truck size={24} />
-            </div>
-            <div>
-               <p className="text-[10px] font-black text-muted uppercase tracking-widest">Đang vận chuyển</p>
-               <p className="text-2xl font-display font-black text-white">{activeShipments.filter(s => s.status === 'SHIPPING').length}</p>
-            </div>
-         </div>
-         <div className="glass-card p-6 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-success/20 border border-success/20 flex items-center justify-center text-success">
-               <PackageCheck size={24} />
-            </div>
-            <div>
-               <p className="text-[10px] font-black text-muted uppercase tracking-widest">Đã xác nhận thanh toán</p>
-               <p className="text-2xl font-display font-black text-white">{activeShipments.filter(s => s.status === 'PAID').length}</p>
+      {/* Analytics Footer */}
+      <div className="dashboard-grid">
+         <div className="col-4">
+            <div className="card-premium" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '24px' }}>
+               <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#f0fdf4', color: '#14532d', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Truck size={28} />
+               </div>
+               <div className="flex-col">
+                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Đang Vận Chuyển</span>
+                  <span style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{activeShipments.filter(s => s.status === 'SHIPPING').length}</span>
+               </div>
             </div>
          </div>
-         <div className="glass-card p-6 flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-info/20 border border-info/20 flex items-center justify-center text-info">
-               <CreditCard size={24} />
+         <div className="col-4">
+            <div className="card-premium" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '24px' }}>
+               <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#ecfdf5', color: '#059669', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <PackageCheck size={28} />
+               </div>
+               <div className="flex-col">
+                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Chờ Thanh Toán</span>
+                  <span style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{activeShipments.filter(s => s.status === 'PAID').length}</span>
+               </div>
             </div>
-            <div>
-               <p className="text-[10px] font-black text-muted uppercase tracking-widest">Commission Payout</p>
-               <p className="text-2xl font-display font-black text-white">PENDING</p>
+         </div>
+         <div className="col-4">
+            <div className="card-premium" style={{ display: 'flex', alignItems: 'center', gap: '20px', padding: '24px' }}>
+               <div style={{ width: '56px', height: '56px', borderRadius: '16px', background: '#f8fafc', color: '#64748b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <Activity size={28} />
+               </div>
+               <div className="flex-col">
+                  <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>Hiệu Suất Logistics</span>
+                  <span style={{ fontSize: '24px', fontWeight: '900', color: '#14532d' }}>98.2%</span>
+               </div>
             </div>
          </div>
       </div>

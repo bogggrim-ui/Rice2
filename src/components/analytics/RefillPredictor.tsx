@@ -14,8 +14,8 @@ interface RefillData {
 export function RefillPredictor({ data }: { data: RefillData }) {
   if (data.isEstimated) {
     return (
-      <div className="bg-slate-50 dark:bg-slate-800/50 p-6 rounded-3xl border border-dashed border-slate-200 dark:border-slate-700">
-        <p className="text-sm text-slate-500 italic">{data.prediction}</p>
+      <div className="refill-predictor" style={{ borderStyle: 'dashed', textAlign: 'center' }}>
+        <p style={{ fontSize: '12px', color: '#64748b', fontStyle: 'italic', lineHeight: '1.5' }}>{data.prediction}</p>
       </div>
     );
   }
@@ -23,43 +23,39 @@ export function RefillPredictor({ data }: { data: RefillData }) {
   const isCritical = (data.daysRemaining || 0) < 5;
 
   return (
-    <div className={`p-6 rounded-3xl border transition-all ${
-      isCritical 
-        ? "bg-red-50 border-red-100 dark:bg-red-900/10 dark:border-red-900/30 shadow-lg shadow-red-500/10" 
-        : "bg-emerald-50 border-emerald-100 dark:bg-emerald-900/10 dark:border-emerald-900/30"
-    }`}>
-      <div className="flex justify-between items-start mb-6">
-        <div className={`p-3 rounded-2xl ${isCritical ? "bg-red-500 text-white" : "bg-emerald-500 text-white"}`}>
+    <div className={`refill-predictor ${isCritical ? 'critical' : 'safe'}`}>
+      <div className="justify-between" style={{ marginBottom: '24px', alignItems: 'flex-start' }}>
+        <div className={`refill-icon-box ${isCritical ? 'critical' : 'safe'}`}>
           <Droplets size={20} />
         </div>
-        <div className="text-right">
-          <div className="text-[10px] font-black uppercase tracking-widest opacity-50 mb-1">Dự báo Refill AI</div>
-          <div className={`text-2xl font-black ${isCritical ? "text-red-600" : "text-emerald-600"}`}>
+        <div className="flex-col" style={{ alignItems: 'flex-end', gap: '2px' }}>
+          <span className="section-label" style={{ marginBottom: 0, fontSize: '9px', opacity: 0.6 }}>Dự báo Refill AI</span>
+          <div className={`refill-days font-display-nexus ${isCritical ? 'critical' : 'safe'}`}>
             {data.daysRemaining} Ngày
           </div>
         </div>
       </div>
 
-      <div className="space-y-3">
-        <div className="flex items-center gap-3">
-          <Calendar size={14} className="text-slate-400" />
-          <span className="text-xs font-medium text-slate-600 dark:text-slate-400">
-            Ngày hết dự kiến: <strong className="text-slate-900 dark:text-white">
+      <div className="flex-col" style={{ gap: '10px' }}>
+        <div className="refill-info-row">
+          <Calendar size={14} style={{ opacity: 0.5 }} />
+          <span>
+            Hết dự kiến: <strong style={{ color: '#0f172a' }}>
               {data.refillDate ? new Date(data.refillDate).toLocaleDateString("vi-VN") : "N/A"}
             </strong>
           </span>
         </div>
-        <div className="flex items-center gap-3">
-          <div className="w-1 h-1 rounded-full bg-slate-300" />
-          <span className="text-xs text-slate-500">
-            Mức tiêu thụ: <strong>{data.dailyUsageKg}kg / ngày</strong>
+        <div className="refill-info-row" style={{ marginTop: 0 }}>
+          <div style={{ width: '4px', height: '4px', borderRadius: '50%', background: '#cbd5e1', marginLeft: '5px' }} />
+          <span>
+            Mức tiêu thụ: <strong style={{ color: '#0f172a' }}>{data.dailyUsageKg}kg / ngày</strong>
           </span>
         </div>
       </div>
 
       {isCritical && (
-        <button className="w-full mt-6 py-3 bg-red-600 text-white text-xs font-bold rounded-xl hover:bg-red-700 transition-colors shadow-lg shadow-red-500/20">
-          Mua nhanh ngay
+        <button className="btn-primary" style={{ width: '100%', marginTop: '24px', background: '#e11d48', borderRadius: '14px', fontSize: '12px' }}>
+          MUA GẠO NGAY
         </button>
       )}
     </div>
