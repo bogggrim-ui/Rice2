@@ -120,7 +120,7 @@ export default async function OrderDetailsPage({
                         <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Số Lượng</span>
                      </div>
                      <div className="flex-row" style={{ alignItems: 'flex-end', gap: '4px' }}>
-                        <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{order.items.reduce((sum, i) => sum + i.quantity, 0)}</p>
+                        <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{order.items.reduce((sum: number, i: { quantity: number }) => sum + i.quantity, 0)}</p>
                         <span style={{ fontSize: '12px', fontWeight: '700', color: '#94a3b8', marginBottom: '4px' }}>Sản phẩm</span>
                      </div>
                   </div>
@@ -135,7 +135,7 @@ export default async function OrderDetailsPage({
                         <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Hoa Hồng</span>
                      </div>
                      <div className="flex-row" style={{ alignItems: 'flex-end', gap: '4px' }}>
-                        <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{order.commissions.reduce((sum, c) => sum + Number(c.amount), 0).toLocaleString()}</p>
+                        <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a' }}>{order.commissions.reduce((sum: number, c: { amount: any }) => sum + Number(c.amount), 0).toLocaleString()}</p>
                         <span style={{ fontSize: '12px', fontWeight: '700', color: '#94a3b8', marginBottom: '4px' }}>₫</span>
                      </div>
                   </div>

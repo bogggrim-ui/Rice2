@@ -23,7 +23,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
   if (!p) notFound();
 
-  const totalStock = p.batches.reduce((sum, b) => sum + Number(b.quantity), 0);
+  const totalStock = p.batches.reduce((sum: number, b: { quantity: number }) => sum + Number(b.quantity), 0);
 
   return (
     <div className="product-detail-container">
