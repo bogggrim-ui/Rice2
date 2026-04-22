@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/request';
+import type { NextRequest } from 'next/server';
 import { auth } from "./infrastructure/auth/auth";
 
 export async function middleware(request: NextRequest) {

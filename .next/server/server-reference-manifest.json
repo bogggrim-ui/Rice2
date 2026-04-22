@@ -1,14 +1,25 @@
 {
   "node": {
-    "001f4d3f59af772b97aca6a09e5e94d0631e9502bd": {
+    "401f4d3f59af772b97aca6a09e5e94d0631e9502bd": {
       "workers": {
-        "app/(auth)/register/partner/page": {
-          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22E%3A%5C%5CPJ%5C%5CRice2%5C%5Csrc%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%5B%22001f4d3f59af772b97aca6a09e5e94d0631e9502bd%22%2C%22loginWithGoogle%22%5D%5D%5D%5D&__client_imported__=true!",
+        "app/(auth)/login/page": {
+          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22E%3A%5C%5CPJ%5C%5CRice2%5C%5Csrc%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%5B%22601f4d3f59af772b97aca6a09e5e94d0631e9502bd%22%2C%22loginWithGoogle%22%5D%5D%5D%5D&__client_imported__=true!",
           "async": false
         }
       },
       "layer": {
-        "app/(auth)/register/partner/page": "action-browser"
+        "app/(auth)/login/page": "action-browser"
+      }
+    },
+    "601f4d3f59af772b97aca6a09e5e94d0631e9502bd": {
+      "workers": {
+        "app/(auth)/login/page": {
+          "moduleId": "(action-browser)/./node_modules/next/dist/build/webpack/loaders/next-flight-action-entry-loader.js?actions=%5B%5B%22E%3A%5C%5CPJ%5C%5CRice2%5C%5Csrc%5C%5Capp%5C%5Cactions%5C%5Cauth.ts%22%2C%5B%5B%22601f4d3f59af772b97aca6a09e5e94d0631e9502bd%22%2C%22loginWithGoogle%22%5D%5D%5D%5D&__client_imported__=true!",
+          "async": false
+        }
+      },
+      "layer": {
+        "app/(auth)/login/page": "action-browser"
       }
     }
   },

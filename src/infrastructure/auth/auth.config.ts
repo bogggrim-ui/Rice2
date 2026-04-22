@@ -3,7 +3,9 @@ import Google from "next-auth/providers/google";
 
 export default {
   providers: [
-    Google,
+    Google({
+      allowDangerousEmailAccountLinking: true,
+    }),
   ],
   pages: {
     signIn: "/login",

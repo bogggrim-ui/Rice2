@@ -15,6 +15,9 @@ export function getMetadata(title?: string, description?: string, slug?: string)
     metadataBase: new URL(SEO_CONFIG.baseUrl),
     title: finalTitle,
     description: finalDesc,
+    icons: {
+      icon: "/favicon.png",
+    },
     openGraph: {
       title: finalTitle,
       description: finalDesc,

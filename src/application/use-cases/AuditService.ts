@@ -36,10 +36,7 @@ export class AuditService {
   async getRecentLogs(limit = 50) {
     return prisma.auditLog.findMany({
       take: limit,
-      orderBy: { createdAt: "desc" },
-      include: {
-        // userId: true would be nice but AuditLog table stores string ID only
-      }
+      orderBy: { createdAt: "desc" }
     });
   }
 }

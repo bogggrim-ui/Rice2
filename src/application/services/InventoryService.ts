@@ -15,7 +15,7 @@ export class InventoryService {
     const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
     // 1. Mark strictly expired
-    const expiredResult = await prisma.inventoryBatch.updateMany({
+    const expiredResult = await prisma.batch.updateMany({
       where: {
         status: "AVAILABLE",
         expiryDate: { lt: now }
@@ -36,7 +36,7 @@ export class InventoryService {
     }
 
     // 2. Find batches expiring soon
-    const expiringSoon = await prisma.inventoryBatch.findMany({
+    const expiringSoon = await prisma.batch.findMany({
       where: {
         status: "AVAILABLE",
         expiryDate: {
@@ -49,7 +49,7 @@ export class InventoryService {
 
     return {
       expiredCount: expiredResult.count,
-      expiringSoonList: expiringSoon.map(b => ({
+      expiringSoonList: expiringSoon.map((b: any) => ({
         id: b.id,
         product: b.product.name,
         expiryDate: b.expiryDate,
@@ -62,7 +62,7 @@ export class InventoryService {
    * Get global inventory levels by product.
    */
   async getStockLevels() {
-    const levels = await prisma.inventoryBatch.groupBy({
+    const levels = await prisma.batch.groupBy({
       by: ["productId"],
       where: { status: "AVAILABLE" },
       _sum: { quantity: true }
