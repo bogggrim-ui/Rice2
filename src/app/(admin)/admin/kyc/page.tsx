@@ -164,3 +164,5 @@ export default async function AdminKycPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

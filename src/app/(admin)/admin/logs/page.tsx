@@ -130,3 +130,5 @@ function getActionIconStyled(action: string) {
   }
   return <div style={{ color: '#94a3b8' }}><Info size={16} /></div>;
 }
+
+export const runtime = 'edge';

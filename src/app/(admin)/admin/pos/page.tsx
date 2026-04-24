@@ -65,3 +65,5 @@ export default async function AdminPOSPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

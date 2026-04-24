@@ -260,3 +260,5 @@ function EmptyState({ message }: { message: string }) {
     </div>
   );
 }
+
+export const runtime = 'edge';

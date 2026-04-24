@@ -422,3 +422,5 @@ function SuccessStep() {
     </div>
   );
 }
+
+export const runtime = 'edge';

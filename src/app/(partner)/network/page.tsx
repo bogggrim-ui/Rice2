@@ -112,3 +112,5 @@ export default async function NetworkTreePage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

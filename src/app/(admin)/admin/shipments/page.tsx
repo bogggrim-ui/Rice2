@@ -183,3 +183,5 @@ export default async function AdminShipmentsPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

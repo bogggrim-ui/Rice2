@@ -157,3 +157,5 @@ export default async function AdminAgenciesPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

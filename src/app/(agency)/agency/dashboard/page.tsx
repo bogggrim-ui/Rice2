@@ -204,3 +204,5 @@ export default async function AgencyDashboardPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

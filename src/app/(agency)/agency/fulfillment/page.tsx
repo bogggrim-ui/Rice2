@@ -135,3 +135,5 @@ export default function AgencyFulfillment() {
     </div>
   );
 }
+
+export const runtime = 'edge';

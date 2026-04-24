@@ -155,3 +155,5 @@ export default async function OwnerAnalyticsPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

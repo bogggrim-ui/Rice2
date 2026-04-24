@@ -178,3 +178,5 @@ export default async function AdminCommissionsPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

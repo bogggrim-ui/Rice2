@@ -102,3 +102,5 @@ function InventoryStat({ label, value, icon, color, bg, alert }: any) {
     </div>
   );
 }
+
+export const runtime = 'edge';

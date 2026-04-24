@@ -145,3 +145,5 @@ export default async function AdminWarehousesPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

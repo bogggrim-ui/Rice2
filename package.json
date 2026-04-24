@@ -17,8 +17,10 @@
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.4",
     "@google/generative-ai": "^0.24.1",
-    "@prisma/adapter-pg": "7.7.0",
-    "@prisma/client": "^7.7.0",
+    "@neondatabase/serverless": "^1.1.0",
+    "@prisma/adapter-neon": "^7.8.0",
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
     "@tensorflow/tfjs": "^4.22.0",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
@@ -43,8 +45,11 @@
     "eslint": "^9.16.0",
     "eslint-config-next": "15.2.0",
     "postcss": "^8.4.49",
-    "prisma": "^7.7.0",
+    "prisma": "^7.8.0",
     "tsx": "^4.21.0",
     "typescript": "^5.7.2"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
   }
 }

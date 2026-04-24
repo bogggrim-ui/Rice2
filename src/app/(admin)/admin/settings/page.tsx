@@ -197,3 +197,5 @@ function AuditItem({ title, user, time }: any) {
     </div>
   );
 }
+
+export const runtime = 'edge';

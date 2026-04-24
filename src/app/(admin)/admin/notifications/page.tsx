@@ -119,3 +119,5 @@ export default function AdminNotificationsPage() {
   );
 }
 
+
+export const runtime = 'edge';

@@ -199,3 +199,5 @@ function Badge({ icon, title, active = false, locked = false }: { icon: string, 
     </div>
   );
 }
+
+export const runtime = 'edge';

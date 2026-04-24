@@ -1,3 +1,4 @@
+export const runtime = 'edge';
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
 import { notFound } from "next/navigation";

@@ -76,3 +76,5 @@ export default async function ReplenishPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

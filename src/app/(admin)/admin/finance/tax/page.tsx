@@ -172,3 +172,5 @@ export default async function TaxDashboardPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

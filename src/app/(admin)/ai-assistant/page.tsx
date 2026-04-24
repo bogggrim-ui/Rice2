@@ -101,3 +101,5 @@ export default function AIAssistantPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

@@ -104,3 +104,5 @@ export default function CreativeHubPage() {
     </div>
   );
 }
+
+export const runtime = 'edge';

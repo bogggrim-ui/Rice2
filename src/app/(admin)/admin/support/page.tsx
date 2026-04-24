@@ -122,3 +122,5 @@ function ContactItem({ icon, label, value, active }: any) {
   );
 }
 
+
+export const runtime = 'edge';
