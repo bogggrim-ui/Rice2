@@ -19,7 +19,7 @@ import {
   MapIcon
 } from "lucide-react";
 import Link from "next/link";
-import { loginWithGoogle, registerWithCredentials } from "@/app/actions/auth";
+import { registerWithCredentials } from "@/app/actions/auth";
 import "../partner-onboarding.css";
 
 export default function PartnerOnboarding() {
@@ -92,10 +92,7 @@ function IdentityStep({
   });
 
   const handleGoogleLogin = () => {
-    setIsLoggingIn(true);
-    startTransition(() => {
-      loginWithGoogle(formData.role, formData.referralCode);
-    });
+    setError("Đăng ký Google hiện đang tạm khóa. Vui lòng liên hệ Admin.");
   };
 
   const handleManualRegister = async () => {
