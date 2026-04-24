@@ -200,4 +200,4 @@ function Badge({ icon, title, active = false, locked = false }: { icon: string, 
   );
 }
 
-export const runtime = 'edge';
+

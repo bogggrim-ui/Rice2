@@ -261,4 +261,4 @@ function EmptyState({ message }: { message: string }) {
   );
 }
 
-export const runtime = 'edge';
+

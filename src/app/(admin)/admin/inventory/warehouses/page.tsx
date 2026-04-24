@@ -146,4 +146,4 @@ export default async function AdminWarehousesPage() {
   );
 }
 
-export const runtime = 'edge';
+

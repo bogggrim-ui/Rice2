@@ -135,4 +135,4 @@ export default async function AdminPayoutsPage() {
   );
 }
 
-export const runtime = 'edge';
+

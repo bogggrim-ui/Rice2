@@ -66,4 +66,4 @@ export default async function AdminPOSPage() {
   );
 }
 
-export const runtime = 'edge';
+

@@ -83,4 +83,4 @@ export default async function OwnerAdminsPage() {
   );
 }
 
-export const runtime = 'edge';
+

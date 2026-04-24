@@ -136,4 +136,4 @@ export default function AgencyFulfillment() {
   );
 }
 
-export const runtime = 'edge';
+

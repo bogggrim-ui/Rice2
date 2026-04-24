@@ -105,4 +105,4 @@ export default function CreativeHubPage() {
   );
 }
 
-export const runtime = 'edge';
+

@@ -102,4 +102,4 @@ export default function AIAssistantPage() {
   );
 }
 
-export const runtime = 'edge';
+

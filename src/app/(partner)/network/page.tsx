@@ -113,4 +113,4 @@ export default async function NetworkTreePage() {
   );
 }
 
-export const runtime = 'edge';
+

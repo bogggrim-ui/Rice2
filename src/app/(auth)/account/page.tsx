@@ -278,4 +278,4 @@ function EmptyState({ icon, text }: any) {
 }
 
 
-export const runtime = 'edge';
+

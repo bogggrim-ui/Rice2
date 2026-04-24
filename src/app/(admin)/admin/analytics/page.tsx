@@ -204,4 +204,4 @@ function KPICard({ title, value, change, icon, color }: any) {
   );
 }
 
-export const runtime = 'edge';
+

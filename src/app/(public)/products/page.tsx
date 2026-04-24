@@ -89,4 +89,4 @@ export default async function MarketplacePage({
 
 
 
-export const runtime = 'edge';
+

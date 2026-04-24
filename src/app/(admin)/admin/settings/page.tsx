@@ -198,4 +198,4 @@ function AuditItem({ title, user, time }: any) {
   );
 }
 
-export const runtime = 'edge';
+

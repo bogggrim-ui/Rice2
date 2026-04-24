@@ -179,4 +179,4 @@ export default async function AdminCommissionsPage() {
   );
 }
 
-export const runtime = 'edge';
+

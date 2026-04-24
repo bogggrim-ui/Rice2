@@ -1,4 +1,4 @@
-export const runtime = 'edge';
+
 import { OrderService } from "@/application/use-cases/OrderService";
 import { VietQRService } from "@/application/services/VietQRService";
 import { confirmPaymentAction } from "@/app/actions/orders";

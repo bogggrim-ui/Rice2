@@ -170,4 +170,4 @@ function StatCard({ title, value, change, isUp, icon, subtext, isSpecial }: any)
   );
 }
 
-export const runtime = 'edge';
+

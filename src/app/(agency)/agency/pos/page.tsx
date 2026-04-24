@@ -214,4 +214,4 @@ export default function AgencyPOS() {
 }
 
 
-export const runtime = 'edge';
+

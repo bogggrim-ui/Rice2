@@ -154,4 +154,4 @@ function AdvantageCard({ icon, title, desc }: any) {
   );
 }
 
-export const runtime = 'edge';
+
