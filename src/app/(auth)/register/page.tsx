@@ -1,31 +1,19 @@
 "use client";
 
-import { signIn } from "next-auth/react";
 import { 
-  UserPlus, 
+  Users,
   ChevronRight, 
-  Sparkles, 
   Leaf,
   Home,
   HelpCircle,
   FileText,
   ShieldCheck,
-  Globe,
-  Loader2,
-  Briefcase
+  Globe
 } from "lucide-react";
-import { useState } from "react";
 import Link from "next/link";
 import "./register.css";
 
 export default function RegisterPage() {
-  const [isLoggingIn, setIsLoggingIn] = useState(false);
-  
-  const handleGoogleSignIn = () => {
-    setIsLoggingIn(true);
-    signIn("google");
-  };
-
   return (
     <div className="register-container">
       
@@ -75,41 +63,51 @@ export default function RegisterPage() {
           {/* Header */}
           <div className="flex-col" style={{ gap: '12px' }}>
              <div className="status-pill success" style={{ width: 'fit-content', letterSpacing: '1px' }}>
-                <Sparkles size={12} style={{ marginRight: '8px', display: 'inline' }} />
-                ONBOARDING
+                <ShieldCheck size={12} style={{ marginRight: '8px', display: 'inline' }} />
+                PRIVATE SYSTEM
              </div>
-             <h2 className="font-display-nexus" style={{ fontSize: '36px', fontWeight: '800', color: '#0f172a', letterSpacing: '-1px' }}>Đăng ký đối tác</h2>
-             <p style={{ color: '#64748b', fontSize: '15px', fontWeight: '500' }}>Tham gia mạng lưới nông nghiệp số lớn nhất Việt Nam chỉ với vài bước đơn giản.</p>
+             <h2 className="font-display-nexus" style={{ fontSize: '36px', fontWeight: '800', color: '#0f172a', letterSpacing: '-1px' }}>Đăng ký tài khoản</h2>
+             <p style={{ color: '#64748b', fontSize: '15px', fontWeight: '500' }}>Hệ thống AgriSystem hiện đang hoạt động theo mô hình quản lý nội bộ.</p>
           </div>
 
-          {/* Registration Info Card */}
-          <div className="onboarding-card">
+          {/* Info Card */}
+          <div className="onboarding-card" style={{ background: '#f8fafc', border: '1px solid #e2e8f0' }}>
              <div className="flex-col" style={{ position: 'relative', zIndex: 1, gap: '16px' }}>
-                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: 'white', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#14532d', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}>
-                   <UserPlus size={24} />
-                </div>
-                <div className="flex-col" style={{ gap: '4px' }}>
-                   <span className="font-display-nexus" style={{ fontSize: '16px', fontWeight: '900', color: '#0f172a' }}>Tiện lợi & Bảo mật</span>
-                   <p style={{ fontSize: '13px', color: '#64748b', lineHeight: '1.5', fontWeight: '500' }}>
-                      Chúng tôi sử dụng Google Auth để đảm bảo danh tính của bạn được bảo vệ tốt nhất và tiết kiệm thời gian nhập liệu.
+                <div style={{ width: '48px', height: '48px', borderRadius: '14px', background: '#1e293b', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}>
+                   <Users size={24} />
+                 </div>
+                <div className="flex-col" style={{ gap: '8px' }}>
+                   <span className="font-display-nexus" style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a' }}>Hệ thống giới hạn</span>
+                   <p style={{ fontSize: '14px', color: '#64748b', lineHeight: '1.6', fontWeight: '500' }}>
+                      Để đảm bảo tính bảo mật và quản lý đúng phân cấp, tài khoản người dùng (Đại lý & CTV) sẽ được **Admin** hoặc **Người giới thiệu** trực tiếp khởi tạo.
                    </p>
                 </div>
              </div>
           </div>
 
-          {/* Action Button */}
+          {/* Action Button - Contact */}
           <div className="flex-col" style={{ gap: '24px' }}>
-             <button 
-               onClick={() => window.location.href = '/register/partner'}
-               className="btn-register-main"
+             <div 
+               style={{ 
+                 background: '#14532d', 
+                 color: 'white', 
+                 padding: '20px', 
+                 borderRadius: '20px', 
+                 textAlign: 'center',
+                 display: 'flex',
+                 alignItems: 'center',
+                 justifyContent: 'center',
+                 gap: '12px',
+                 fontWeight: '800',
+                 boxShadow: '0 10px 25px rgba(20, 83, 45, 0.2)'
+               }}
              >
-                <Briefcase size={20} />
-                Đăng ký trở thành đại lý
-             </button>
+                <HelpCircle size={20} />
+                LIÊN HỆ QUẢN TRỊ VIÊN
+             </div>
 
-             <p style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8', fontWeight: '500', lineHeight: '1.6' }}>
-                Bằng cách đăng ký, bạn xác nhận đã đọc và đồng ý với <br/>
-                <Link href="/privacy" style={{ color: '#14532d', fontWeight: '800', textDecoration: 'none' }}>Chính sách nền tảng</Link> của AgriSystem.
+             <p style={{ textAlign: 'center', fontSize: '14px', color: '#475569', fontWeight: '600', lineHeight: '1.6' }}>
+                Vui lòng liên hệ với Admin khu vực hoặc Đại lý trực tiếp của bạn để nhận thông tin đăng nhập và bắt đầu kinh doanh.
              </p>
           </div>
 
@@ -150,7 +148,7 @@ export default function RegisterPage() {
                 <span style={{ fontSize: '13px', fontWeight: '900', letterSpacing: '0.5px' }}>CHƯƠNG TRÌNH ĐỐI TÁC</span>
              </div>
              <p style={{ fontSize: '13px', color: '#166534', fontWeight: '600', lineHeight: '1.5' }}>
-                Đăng ký làm Đại lý hoặc CTV để hưởng chiết khấu lên tới 25% và được đào tạo bài bản.
+                Tìm hiểu thêm về chính sách chiết khấu và quyền lợi của Đại lý & CTV trong hệ thống AgriSystem.
              </p>
              <Link href="/partner" className="partner-link-hover" style={{ 
                color: '#14532d', 
@@ -163,7 +161,7 @@ export default function RegisterPage() {
                marginTop: '4px',
                cursor: 'pointer'
              }}>
-                TÌM HIỂU THÊM <ChevronRight size={16} />
+                XEM CHI TIẾT <ChevronRight size={16} />
              </Link>
           </div>
 

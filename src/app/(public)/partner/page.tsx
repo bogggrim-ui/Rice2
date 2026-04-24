@@ -44,8 +44,8 @@ export default function PartnerLandingPage() {
             </p>
             
             <div className="flex-row" style={{ gap: '20px', marginTop: '16px' }}>
-              <Link href="/register/partner" className="btn-primary" style={{ padding: '20px 40px', fontSize: '16px', borderRadius: '20px' }}>
-                 Bắt đầu ngay <ChevronRight size={20} />
+              <Link href="/register" className="btn-primary" style={{ padding: '20px 40px', fontSize: '16px', borderRadius: '20px' }}>
+                 Tìm hiểu cách tham gia <ChevronRight size={20} />
               </Link>
               <button className="flex-row" style={{ background: 'white', border: '1px solid #e2e8f0', padding: '18px 32px', borderRadius: '20px', gap: '12px', fontWeight: '700', fontSize: '15px', cursor: 'pointer' }}>
                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#14532d' }}>
@@ -133,8 +133,8 @@ export default function PartnerLandingPage() {
          }}>
             <div style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', opacity: 0.1, backgroundImage: 'url("https://www.transparenttextures.com/patterns/paddy.png")' }} />
             <h2 className="font-display-nexus" style={{ fontSize: '48px', fontWeight: '800', color: 'white', marginBottom: '24px', position: 'relative' }}>Sẵn sàng gieo mầm thành công?</h2>
-            <Link href="/register/partner" className="btn-primary" style={{ background: 'white', color: '#14532d', padding: '20px 48px', fontSize: '18px', display: 'inline-flex', position: 'relative' }}>
-               THAM GIA MẠNG LƯỚI NGAY <ChevronRight size={20} />
+            <Link href="/register" className="btn-primary" style={{ background: 'white', color: '#14532d', padding: '20px 48px', fontSize: '18px', display: 'inline-flex', position: 'relative' }}>
+               LIÊN HỆ THAM GIA MẠNG LƯỚI <ChevronRight size={20} />
             </Link>
          </div>
       </section>

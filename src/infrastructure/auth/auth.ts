@@ -14,10 +14,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     ...authConfig.providers,
     Credentials({
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) return null;
+        if (!credentials?.identifier || !credentials?.password) return null;
 
-        const user = (await prisma.user.findUnique({
-          where: { email: credentials.email as string },
+        const identifier = credentials.identifier as string;
+
+        // Search by email OR phone
+        const user = (await prisma.user.findFirst({
+          where: {
+            OR: [
+              { email: identifier },
+              { phone: identifier },
+            ],
+          },
         })) as any;
 
         if (!user || !user.password) {
@@ -54,62 +62,14 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma) as any,
   events: {
     async createUser({ user }) {
-      try {
-        const cookieStore = await cookies();
-        const pendingRole = cookieStore.get("pending_role")?.value;
-        const adminReferral = cookieStore.get("admin_referral")?.value;
-        
-        if (pendingRole) {
-          // Map UI role to Database Role
-          let dbRole: Role = "CUSTOMER";
-          if (pendingRole === "admin") dbRole = "ADMIN";
-          else if (pendingRole === "agency") dbRole = "AGENCY";
-          else if (pendingRole === "ctv") dbRole = "PARTNER";
-
-          // Only Customer is APPROVED by default. Agency and Partner start as PENDING.
-          const status = (dbRole === "AGENCY" || dbRole === "PARTNER") ? "PENDING" : "APPROVED";
-
-          // If they used an admin referral code, we might want to link them
-          let managedById = null;
-          if (adminReferral) {
-             const admin = await prisma.user.findUnique({ where: { referralCode: adminReferral } });
-             if (admin && admin.role === "ADMIN") {
-               managedById = admin.id;
-             }
-          }
-
-          await prisma.user.update({
-            where: { id: user.id },
-            data: { 
-              role: dbRole,
-              status: status,
-              managedById: managedById
-            } as any
-          });
-          
-          console.log(`[Auth] User ${user.email} created with role ${dbRole}, status ${status}`);
-          cookieStore.delete("pending_role");
-          cookieStore.delete("admin_referral");
-        }
-      } catch (error) {
-        console.error("[Auth] Error in createUser event:", error);
-      }
+      // This event is mostly for OAuth. 
+      // Since we use manual creation, this part can be simplified or removed.
+      console.log(`[Auth] User ${user.email} created.`);
     }
   },
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account }) {
-      if (account?.provider === "google") {
-        // For existing users logging in via Google
-        const dbUser = (await prisma.user.findUnique({
-          where: { email: user.email as string },
-          select: { status: true, role: true } as any
-        })) as any;
-        
-        if (dbUser && dbUser.status === "PENDING") {
-          return false; // Prevents sign in
-        }
-      }
       return true;
     },
     async jwt({ token, user }) {

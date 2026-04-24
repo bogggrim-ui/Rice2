@@ -7,36 +7,13 @@ import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
 import { AuthError } from "next-auth";
 
-export async function loginWithGoogle(role: string, adminReferral?: string, redirectTo: string = "/") {
-  const cookieStore = await cookies();
-  
-  // Store the selected role in a cookie for the OAuth callback to read
-  cookieStore.set("pending_role", role, { 
-    maxAge: 60 * 10, // 10 minutes
-    path: "/",
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax"
-  });
-
-  if (adminReferral) {
-    cookieStore.set("admin_referral", adminReferral, {
-      maxAge: 60 * 10,
-      path: "/",
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax"
-    });
-  }
-
-  await signIn("google", { redirectTo });
-}
-
 export async function loginWithCredentials(formData: FormData) {
-  const email = formData.get("email") as string;
+  const identifier = formData.get("identifier") as string;
   const password = formData.get("password") as string;
 
   try {
     await signIn("credentials", {
-      email,
+      identifier,
       password,
       redirectTo: "/",
     });
