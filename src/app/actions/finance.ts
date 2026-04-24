@@ -17,7 +17,8 @@ export async function approvePayoutAction(payoutId: string) {
 
   return prisma.$transaction(async (tx) => {
     const payout = await tx.payoutRequest.findUnique({
-      where: { id: payoutId }
+      where: { id: payoutId },
+      include: { user: true }
     });
 
     if (!payout || payout.status !== "PENDING") {
@@ -36,9 +37,9 @@ export async function approvePayoutAction(payoutId: string) {
         userId: payout.userId,
         amount: -Number(payout.amount), // Negative for debit
         type: "DEBIT",
-        description: `Rút tiền thành công: ${payout.amount.toLocaleString()}đ`,
-        referenceId: payoutId,
-        relatedEntity: "PAYOUT"
+        balanceAfter: Number(payout.user?.balance || 0), // balance was decremented at request time
+        reason: `Rút tiền thành công: ${payout.amount.toLocaleString()}đ`,
+        relatedEntity: payoutId
       }
     });
 

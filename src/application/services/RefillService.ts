@@ -36,12 +36,12 @@ export class RefillService {
     let totalKg = 0;
     orders.forEach(o => {
       o.items.forEach(item => {
-        totalKg += (item.product.weightKg || 10) * item.quantity;
+        totalKg += (Number(item.product.weightKg) || 10) * item.quantity;
       });
     });
 
     const dailyUsage = totalKg / totalDays;
-    const lastOrderKg = orders[orders.length - 1].items.reduce((s, i) => s + (i.product.weightKg || 10) * i.quantity, 0);
+    const lastOrderKg = orders[orders.length - 1].items.reduce((s, i) => s + (Number(i.product.weightKg) || 10) * i.quantity, 0);
     const daysSinceLast = (Date.now() - lastOrderDate.getTime()) / (1000 * 3600 * 24);
     
     const daysRemaining = (lastOrderKg / dailyUsage) - daysSinceLast;

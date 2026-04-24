@@ -104,10 +104,10 @@ export default async function AdminCommissionsPage() {
                   <td style={{ padding: '20px 32px' }}>
                     <div className="flex-row" style={{ gap: '12px' }}>
                       <div style={{ width: '36px', height: '36px', borderRadius: '50%', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '900', color: '#14532d' }}>
-                        {c.user.name.slice(0, 2).toUpperCase()}
+                        {(c.user.name || "User").slice(0, 2).toUpperCase()}
                       </div>
                       <div className="flex-col">
-                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>{c.user.name}</span>
+                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>{c.user.name || "Người dùng"}</span>
                         <span style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '500' }}>{c.user.email}</span>
                       </div>
                     </div>
@@ -126,7 +126,7 @@ export default async function AdminCommissionsPage() {
                           <span>#{c.order.orderNumber}</span>
                           <ArrowUpRight size={12} />
                        </div>
-                       <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '600' }}>Nguồn: {c.order.user.name}</span>
+                       <span style={{ fontSize: '10px', color: '#94a3b8', fontWeight: '600' }}>Nguồn: {c.order.user.name || "Khách hàng"}</span>
                     </div>
                   </td>
                   <td style={{ padding: '20px 32px', textAlign: 'right' }}>

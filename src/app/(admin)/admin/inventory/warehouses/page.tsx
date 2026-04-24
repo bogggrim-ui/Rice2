@@ -91,7 +91,7 @@ export default async function AdminWarehousesPage() {
                        </div>
                        <div className="flex-row" style={{ gap: '6px' }}>
                           <MapPin size={12} className="text-slate-300" />
-                          <span style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8' }}>{w.latitude.toFixed(4)}, {w.longitude.toFixed(4)}</span>
+                          <span style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8' }}>{w.latitude?.toFixed(4) || "0.0000"}, {w.longitude?.toFixed(4) || "0.0000"}</span>
                        </div>
                     </div>
                     <Warehouse size={32} className="text-slate-100" />

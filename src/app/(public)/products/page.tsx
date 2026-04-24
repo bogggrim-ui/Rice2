@@ -5,19 +5,51 @@ import "../../marketplace.css";
 
 export const metadata = getMetadata();
 
-export default async function MarketplacePage() {
+export default async function MarketplacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const categories = await prisma.category.findMany({
+    orderBy: { name: "asc" },
+  });
+
+  const categorySlug = (await searchParams).category;
+
   const products = await prisma.product.findMany({
-    where: { isActive: true },
+    where: { 
+      isActive: true,
+      category: categorySlug ? { slug: categorySlug } : undefined
+    },
+    include: { category: true },
     orderBy: { createdAt: "desc" }
   });
 
   return (
     <div className="products-container">
       <header className="marketplace-header">
-        <div className="nexus-badge-protocol mb-6 mx-auto">Rice ERP Distribution</div>
-        <h1>Gạo Sạch & Đặc Sản Việt</h1>
-        <p className="text-slate-400 text-lg">Hệ thống phân phối uy tín, chất lượng vàng từ tâm. Mỗi hạt gạo là một lời cam kết về sức khỏe và hương vị truyền thống.</p>
+        <div className="nexus-badge-protocol mb-6 mx-auto">AgriSystem Distribution</div>
+        <h1>Nông Sản Sạch & Đặc Sản Việt</h1>
+        <p className="text-slate-400 text-lg">Hệ thống phân phối uy tín, chất lượng vàng từ tâm. Đa dạng danh mục nông sản sạch phục vụ mọi gia đình.</p>
       </header>
+
+      <div className="category-filter-bar">
+        <Link 
+          href="/products"
+          className={`category-filter-item ${!categorySlug ? 'active' : ''}`}
+        >
+          Tất cả
+        </Link>
+        {categories.map((cat: { id: string; name: string; slug: string }) => (
+          <Link 
+            key={cat.id}
+            href={`/products?category=${cat.slug}`}
+            className={`category-filter-item ${categorySlug === cat.slug ? 'active' : ''}`}
+          >
+            {cat.name}
+          </Link>
+        ))}
+      </div>
 
       <div className="products-grid">
         {products.map(p => (
@@ -54,4 +86,5 @@ export default async function MarketplacePage() {
     </div>
   );
 }
+
 

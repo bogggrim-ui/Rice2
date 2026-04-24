@@ -1,4 +1,4 @@
-/* Rice ERP Public Navbar Styles - "Digital Harvest" Aesthetic */
+/* AgriSystem Public Navbar Styles - "Digital Harvest" Aesthetic */
 
 :root {
   --nav-bg-scrolled: rgba(6, 78, 59, 0.98); 
@@ -185,3 +185,4 @@
 @media (max-width: 1024px) {
   .nav-menu-center { display: none; }
 }
+

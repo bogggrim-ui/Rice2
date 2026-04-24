@@ -19,7 +19,7 @@ import {
   MapIcon
 } from "lucide-react";
 import Link from "next/link";
-import { loginWithGoogle } from "@/app/actions/auth";
+import { loginWithGoogle, registerWithCredentials } from "@/app/actions/auth";
 import "../partner-onboarding.css";
 
 export default function PartnerOnboarding() {
@@ -79,12 +79,46 @@ function IdentityStep({
   setIsLoggingIn: (val: boolean) => void 
 }) {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    address: "",
+    password: "",
+    confirmPassword: "",
+    referralCode: "",
+    role: "ctv"
+  });
 
   const handleGoogleLogin = () => {
     setIsLoggingIn(true);
     startTransition(() => {
-      loginWithGoogle();
+      loginWithGoogle(formData.role, formData.referralCode);
     });
+  };
+
+  const handleManualRegister = async () => {
+    if (formData.password !== formData.confirmPassword) {
+      setError("Mật khẩu xác nhận không khớp");
+      return;
+    }
+
+    setIsLoggingIn(true);
+    const result = await registerWithCredentials({
+      email: formData.email,
+      password: formData.password,
+      name: formData.name,
+      role: formData.role,
+      adminReferral: formData.referralCode
+    });
+
+    setIsLoggingIn(false);
+    if (result.error) {
+      setError(result.error);
+    } else {
+      onNext();
+    }
   };
 
   return (
@@ -92,7 +126,47 @@ function IdentityStep({
       <div className="form-card animate-fade-in">
         <div className="form-card-header">
           <User size={20} color="#14532d" />
-          <h3 className="form-card-title">Thông tin cá nhân</h3>
+          <h3 className="form-card-title">Thông tin cá nhân & Tài khoản</h3>
+        </div>
+
+        {error && (
+          <div style={{ padding: '12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '13px', marginBottom: '20px', fontWeight: '600' }}>
+            {error}
+          </div>
+        )}
+
+        <div className="input-group">
+          <label className="input-label">Bạn đăng ký với vai trò <span>*</span></label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+             <button 
+               onClick={() => setFormData({...formData, role: 'ctv'})}
+               style={{ 
+                 padding: '12px', 
+                 borderRadius: '8px', 
+                 border: formData.role === 'ctv' ? '2px solid #14532d' : '1px solid #e2e8f0',
+                 background: formData.role === 'ctv' ? '#f0fdf4' : 'white',
+                 fontWeight: '800',
+                 fontSize: '13px',
+                 color: formData.role === 'ctv' ? '#14532d' : '#64748b'
+               }}
+             >
+                CỘNG TÁC VIÊN
+             </button>
+             <button 
+               onClick={() => setFormData({...formData, role: 'agency'})}
+               style={{ 
+                 padding: '12px', 
+                 borderRadius: '8px', 
+                 border: formData.role === 'agency' ? '2px solid #14532d' : '1px solid #e2e8f0',
+                 background: formData.role === 'agency' ? '#f0fdf4' : 'white',
+                 fontWeight: '800',
+                 fontSize: '13px',
+                 color: formData.role === 'agency' ? '#14532d' : '#64748b'
+               }}
+             >
+                ĐẠI LÝ PHÂN PHỐI
+             </button>
+          </div>
         </div>
 
         <button 
@@ -100,7 +174,7 @@ function IdentityStep({
           onClick={handleGoogleLogin}
           disabled={isPending || isLoggingIn}
           className="btn-google"
-          style={{ width: '100%' }}
+          style={{ width: '100%', marginTop: '20px' }}
         >
           {isPending || isLoggingIn ? (
             <Loader2 className="animate-spin" size={20} />
@@ -120,23 +194,81 @@ function IdentityStep({
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
           <div className="input-group">
             <label className="input-label">Họ và Tên <span>*</span></label>
-            <input type="text" placeholder="Như trên CCCD/CMND" className="input-premium-light" />
+            <input 
+              type="text" 
+              placeholder="Như trên CCCD/CMND" 
+              className="input-premium-light" 
+              value={formData.name}
+              onChange={(e) => setFormData({...formData, name: e.target.value})}
+            />
           </div>
           <div className="input-group">
             <label className="input-label">Số Điện Thoại <span>*</span></label>
-            <input type="text" placeholder="+84" className="input-premium-light" />
+            <input 
+              type="text" 
+              placeholder="+84" 
+              className="input-premium-light" 
+              value={formData.phone}
+              onChange={(e) => setFormData({...formData, phone: e.target.value})}
+            />
           </div>
         </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
           <div className="input-group">
-            <label className="input-label">Địa Chỉ Email</label>
-            <input type="email" placeholder="your@email.com" className="input-premium-light" />
+            <label className="input-label">Địa Chỉ Email <span>*</span></label>
+            <input 
+              type="email" 
+              placeholder="your@email.com" 
+              className="input-premium-light" 
+              value={formData.email}
+              onChange={(e) => setFormData({...formData, email: e.target.value})}
+            />
           </div>
           <div className="input-group">
-            <label className="input-label">Địa Chỉ Thường Trú <span>*</span></label>
-            <input type="text" placeholder="Số nhà, Phường/Xã, Quận/Huyện, Tỉnh/Thành" className="input-premium-light" />
+            <label className="input-label">Mã Giới Thiệu (Admin)</label>
+            <input 
+              type="text" 
+              placeholder="Nhập mã nếu có" 
+              className="input-premium-light" 
+              value={formData.referralCode}
+              onChange={(e) => setFormData({...formData, referralCode: e.target.value})}
+            />
           </div>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
+          <div className="input-group">
+            <label className="input-label">Mật Khẩu <span>*</span></label>
+            <input 
+              type="password" 
+              placeholder="••••••••" 
+              className="input-premium-light" 
+              value={formData.password}
+              onChange={(e) => setFormData({...formData, password: e.target.value})}
+            />
+          </div>
+          <div className="input-group">
+            <label className="input-label">Xác Nhận Mật Khẩu <span>*</span></label>
+            <input 
+              type="password" 
+              placeholder="••••••••" 
+              className="input-premium-light" 
+              value={formData.confirmPassword}
+              onChange={(e) => setFormData({...formData, confirmPassword: e.target.value})}
+            />
+          </div>
+        </div>
+
+        <div className="input-group">
+          <label className="input-label">Địa Chỉ Thường Trú <span>*</span></label>
+          <input 
+            type="text" 
+            placeholder="Số nhà, Phường/Xã, Quận/Huyện, Tỉnh/Thành" 
+            className="input-premium-light" 
+            value={formData.address}
+            onChange={(e) => setFormData({...formData, address: e.target.value})}
+          />
         </div>
       </div>
 
@@ -173,8 +305,12 @@ function IdentityStep({
 
       <div className="actions-footer">
         <button className="btn-draft">Lưu Nháp</button>
-        <button onClick={onNext} className="onboarding-btn-next">
-          Tiếp tục đến Thỏa thuận <ChevronRight size={16} />
+        <button 
+          onClick={handleManualRegister} 
+          disabled={isLoggingIn || !formData.email || !formData.password}
+          className="onboarding-btn-next"
+        >
+          {isLoggingIn ? <Loader2 className="animate-spin" size={16} /> : "Đăng ký & Tiếp tục"} <ChevronRight size={16} />
         </button>
       </div>
     </>

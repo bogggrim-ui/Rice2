@@ -65,7 +65,7 @@ export default function PrivacyPage() {
                      <h2 className="font-display-nexus" style={{ fontSize: '24px', fontWeight: '800' }}>3. Quyền của người dùng</h2>
                   </div>
                   <p style={{ color: '#64748b', lineHeight: '1.8', fontSize: '15px' }}>
-                     Bạn có toàn quyền truy cập, chỉnh sửa hoặc yêu cầu xóa dữ liệu cá nhân của mình bất kỳ lúc nào thông qua Cổng quản trị Rice ERP.
+                     Bạn có toàn quyền truy cập, chỉnh sửa hoặc yêu cầu xóa dữ liệu cá nhân của mình bất kỳ lúc nào thông qua Cổng quản trị AgriSystem.
                   </p>
                </div>
 
@@ -93,3 +93,4 @@ export default function PrivacyPage() {
     </div>
   );
 }
+

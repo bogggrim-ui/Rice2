@@ -35,7 +35,7 @@ export function NotificationBell({ count = 0 }: { count?: number }) {
              ) : (
                <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-2xl">
                  <div className="text-xs font-bold text-blue-600 mb-1">Hệ thống</div>
-                 <p className="text-sm font-medium">Chào mừng bạn đã gia nhập Rice ERP! Hãy bắt đầu chia sẻ link để nhận hoa hồng.</p>
+                 <p className="text-sm font-medium">Chào mừng bạn đã gia nhập AgriSystem! Hãy bắt đầu chia sẻ link để nhận hoa hồng.</p>
                  <small className="text-[10px] text-slate-400 mt-2 block">Vừa xong</small>
                </div>
              )}
@@ -49,3 +49,4 @@ export function NotificationBell({ count = 0 }: { count?: number }) {
     </div>
   );
 }
+

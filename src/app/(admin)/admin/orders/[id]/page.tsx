@@ -277,10 +277,10 @@ export default async function OrderDetailsPage({
                            <div key={c.userId} style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                               <div className="flex-row" style={{ gap: '12px' }}>
                                  <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'white', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '900', color: '#14532d' }}>
-                                    {c.user.name.slice(0, 2).toUpperCase()}
+                                    {(c.user.name || "User").slice(0, 2).toUpperCase()}
                                  </div>
                                  <div className="flex-col">
-                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>{c.user.name}</span>
+                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>{c.user.name || "Người dùng"}</span>
                                     <span style={{ fontSize: '9px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Cấp độ F{c.level}</span>
                                  </div>
                               </div>
@@ -328,7 +328,7 @@ export default async function OrderDetailsPage({
                             </div>
                          </div>
 
-                         <form action={confirmPaymentAction} className="flex-col" style={{ gap: '12px' }}>
+                         <form action={async (formData) => { await confirmPaymentAction(formData); }} className="flex-col" style={{ gap: '12px' }}>
                            <input type="hidden" name="orderId" value={order.id} />
                            <div style={{ position: 'relative' }}>
                               <FileText size={16} style={{ position: 'absolute', left: '16px', top: '16px', color: '#94a3b8' }} />

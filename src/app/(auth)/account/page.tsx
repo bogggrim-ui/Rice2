@@ -70,7 +70,7 @@ export default async function AccountPage() {
                   {session.user.role}
                </span>
             </div>
-            <p style={{ color: '#64748b', fontWeight: '500', fontSize: '14px' }}>Hệ thống quản trị Rice ERP dành cho đối tác.</p>
+            <p style={{ color: '#64748b', fontWeight: '500', fontSize: '14px' }}>Hệ thống quản trị AgriSystem dành cho đối tác.</p>
           </div>
         </div>
 
@@ -276,3 +276,4 @@ function EmptyState({ icon, text }: any) {
       </div>
    );
 }
+

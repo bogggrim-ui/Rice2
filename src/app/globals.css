@@ -9,9 +9,13 @@
   --color-text-secondary: #475569;
   --color-text-muted:    #94a3b8;
 
-  --color-accent:        #14532d;
-  --color-accent-hover:  #166534;
-  --color-accent-subtle: #f0fdf4;
+  --color-accent:        #fbbf24;
+  --color-accent-hover:  #f59e0b;
+  --color-accent-subtle: rgba(251, 191, 36, 0.1);
+  
+  --color-success:       #059669;
+  --color-primary:       #064e3b;
+  --color-emerald:       #10b981;
 
   --color-border:        #e2e8f0;
   --color-danger:        #ef4444;

@@ -15,7 +15,7 @@ export default function AdminNotificationsPage() {
     {
       id: 1,
       title: "Lô hàng Gạo ST25 vừa nhập kho",
-      desc: "Kho Tổng Rice ERP đã tiếp nhận 5,000kg gạo từ nhà cung cấp Sóc Trăng.",
+      desc: "Kho Tổng AgriSystem đã tiếp nhận 5,000kg gạo từ nhà cung cấp Sóc Trăng.",
       time: "15 phút trước",
       type: "inventory",
       icon: <Package size={18} />,
@@ -59,7 +59,7 @@ export default function AdminNotificationsPage() {
       <div className="justify-between items-end">
         <div className="flex-col" style={{ gap: '8px' }}>
            <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>Trung Tâm Thông Báo</h1>
-           <p style={{ color: '#64748b', fontWeight: '500' }}>Cập nhật các biến động quan trọng từ hệ thống Rice ERP.</p>
+           <p style={{ color: '#64748b', fontWeight: '500' }}>Cập nhật các biến động quan trọng từ hệ thống AgriSystem.</p>
         </div>
         <button style={{ padding: '12px 24px', borderRadius: '12px', background: '#f1f5f9', border: 'none', color: '#475569', fontSize: '13px', fontWeight: '800', cursor: 'pointer' }}>
           ĐÁNH DẤU ĐÃ ĐỌC TẤT CẢ
@@ -118,3 +118,4 @@ export default function AdminNotificationsPage() {
     </div>
   );
 }
+

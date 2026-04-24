@@ -19,8 +19,10 @@ export function PublicNavbar() {
   }, []);
 
   const isHiddenPath = 
+    pathname === "/" ||
     pathname?.startsWith("/admin") || 
     pathname?.startsWith("/agency") || 
+    pathname?.startsWith("/partner") || 
     pathname?.includes("/login") || 
     pathname?.includes("/register") || 
     pathname?.includes("/account") ||
@@ -40,9 +42,9 @@ export function PublicNavbar() {
             </div>
             <div className="brand-text-group">
               <span className="brand-name">
-                RICE<span>ERP</span>
+                AGRI<span>SYSTEM</span>
               </span>
-              <span className="brand-tagline">Digital Harvest</span>
+              <span className="brand-tagline">Nông Sản Số</span>
             </div>
           </Link>
 

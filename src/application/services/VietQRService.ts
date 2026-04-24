@@ -1,7 +1,7 @@
 export class VietQRService {
   private bankId = "MB"; // Default Bank: MB Bank
   private accountNo = "0903333333"; // Placeholder Account
-  private accountName = "CONG TY RICE ERP";
+  private accountName = "CONG TY AgriSystem";
 
   /**
    * Generates a payment URL based on the VietQR.io API.
@@ -22,3 +22,4 @@ export class VietQRService {
     };
   }
 }
+

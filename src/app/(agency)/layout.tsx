@@ -23,41 +23,52 @@ export default async function AgencyLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#0f172a]">
+    <div style={{ minHeight: '100vh', backgroundColor: '#020a05', color: 'white', position: 'relative' }}>
       {/* Agency Top Navbar */}
-      <header className="sticky top-0 z-50 bg-[#0f172a]/90 backdrop-blur-md border-b border-white/10">
-        <div className="container mx-auto px-4 h-20 flex items-center justify-between">
-          <div className="flex items-center gap-8">
-            <Link href="/agency/dashboard" className="flex items-center gap-2 text-white">
-              <Store className="text-accent" size={24} />
-              <span className="font-display font-black text-xl tracking-tight">RICE<span className="text-accent">AGENCY</span></span>
+      <header style={{ 
+        position: 'sticky', 
+        top: 0, 
+        zIndex: 100, 
+        backgroundColor: 'rgba(2, 10, 5, 0.8)', 
+        backdropFilter: 'blur(16px)', 
+        borderBottom: '1px solid rgba(255, 255, 255, 0.05)' 
+      }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 40px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '48px' }}>
+            <Link href="/agency/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'white' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#064e3b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Store size={24} color="#fbbf24" style={{ margin: 'auto' }} />
+              </div>
+              <span style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 900, fontSize: '20px', letterSpacing: '-0.02em' }}>
+                RICE<span style={{ color: '#fbbf24' }}>AGENCY</span>
+              </span>
             </Link>
 
-            <nav className="hidden md:flex items-center gap-2">
-              <Link href="/agency/dashboard" className="px-4 py-2 rounded-xl text-sm font-bold text-white/70 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
-                <LayoutDashboard size={16} /> Tổng quan
+            <nav style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Link href="/agency/dashboard" style={navItemStyle}>
+                <LayoutDashboard size={16} /> <span>Tổng quan</span>
               </Link>
-              <Link href="/agency/pos" className="px-4 py-2 rounded-xl text-sm font-bold text-white/70 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
-                <ShoppingCart size={16} /> Điểm bán POS
+              <Link href="/agency/pos" style={navItemStyle}>
+                <ShoppingCart size={16} /> <span>Điểm bán POS</span>
               </Link>
-              <Link href="/agency/fulfillment" className="px-4 py-2 rounded-xl text-sm font-bold text-white/70 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
-                <CheckSquare size={16} /> Đơn trực tuyến
+              <Link href="/agency/fulfillment" style={navItemStyle}>
+                <CheckSquare size={16} /> <span>Đơn trực tuyến</span>
               </Link>
-              <Link href="/agency/inventory" className="px-4 py-2 rounded-xl text-sm font-bold text-white/70 hover:text-white hover:bg-white/5 transition-all flex items-center gap-2">
-                <Package size={16} /> Kho hàng
+              <Link href="/agency/inventory" style={navItemStyle}>
+                <Package size={16} /> <span>Kho hàng</span>
               </Link>
             </nav>
           </div>
 
-          <div className="flex items-center gap-4">
-             <div className="text-right hidden sm:block">
-               <p className="text-sm font-bold text-white">{session.user.name}</p>
-               <p className="text-[10px] text-accent uppercase tracking-widest font-black">Agency Partner</p>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+             <div style={{ textAlign: 'right' }}>
+               <p style={{ fontSize: '14px', fontWeight: '800', color: 'white', margin: 0 }}>{session.user.name}</p>
+               <p style={{ fontSize: '10px', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Agency Partner</p>
              </div>
-             <div className="w-10 h-10 rounded-full bg-white/10 border border-white/20 flex items-center justify-center text-white">
+             <div style={{ width: '40px', height: '40px', borderRadius: '100px', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                <User size={18} />
              </div>
-             <Link href="/api/auth/signout" className="w-10 h-10 rounded-full hover:bg-error/20 hover:text-error transition-colors flex items-center justify-center text-white/50">
+             <Link href="/api/auth/signout" style={{ width: '40px', height: '40px', borderRadius: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.3)', transition: 'all 0.2s' }}>
                <LogOut size={18} />
              </Link>
           </div>
@@ -65,9 +76,22 @@ export default async function AgencyLayout({
       </header>
 
       {/* Main Area */}
-      <main className="container mx-auto px-4 py-8">
+      <main>
         {children}
       </main>
     </div>
   );
 }
+
+const navItemStyle: React.CSSProperties = {
+  padding: '10px 20px',
+  borderRadius: '12px',
+  fontSize: '13px',
+  fontWeight: 700,
+  color: 'rgba(255, 255, 255, 0.6)',
+  textDecoration: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '10px',
+  transition: 'all 0.2s'
+};

@@ -126,7 +126,7 @@ export default async function AdminShipmentsPage() {
 
                   {/* Actions */}
                   <div className="flex-row" style={{ gap: '12px' }}>
-                    <form action={completeOrderAction} style={{ flex: 1 }}>
+                    <form action={async (formData) => { await completeOrderAction(formData); }} style={{ flex: 1 }}>
                       <input type="hidden" name="orderId" value={s.id} />
                       <button type="submit" className="btn-primary" style={{ width: '100%', padding: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px', fontSize: '13px', fontWeight: '900' }}>
                         <CheckCircle2 size={18} />

@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import { Search, ShoppingBag, Plus, Minus, Trash2, CreditCard, ScanLine, X, QrCode } from "lucide-react";
 import "../pos.css";
 
-// Dummy data for Rice ERP products
+// Dummy data for AgriSystem products
 const MOCK_PRODUCTS = [
   { id: "P001", name: "Gạo ST25 Ông Cua Lúa Tôm", price: 180000, img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=300", stock: 150, barcode: "ST25-01" },
   { id: "P002", name: "Gạo Lứt Đỏ Điện Biên", price: 45000, img: "https://images.unsplash.com/photo-1536304929831-ee1ca9d44906?auto=format&fit=crop&q=80&w=300", stock: 80, barcode: "LD-02" },
@@ -212,3 +212,4 @@ export default function AgencyPOS() {
     </div>
   );
 }
+

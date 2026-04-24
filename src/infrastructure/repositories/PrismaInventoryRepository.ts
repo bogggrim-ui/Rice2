@@ -1,7 +1,7 @@
 import { prisma } from "../database/client";
 import { IInventoryRepository } from "../../domain/repositories/inventory";
 import { Product, Batch, Warehouse } from "../../domain/entities/inventory";
-import { Decimal } from "@prisma/client/runtime/library";
+
 
 export class PrismaInventoryRepository implements IInventoryRepository {
   async createProduct(data: any): Promise<Product> {

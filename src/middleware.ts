@@ -1,25 +1,37 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-import { auth } from "./infrastructure/auth/auth";
+import { auth } from "./infrastructure/auth/auth.config";
 
 export async function middleware(request: NextRequest) {
   const session = await auth();
+  const path = request.nextUrl.pathname;
 
   // 1. Path-based Rate Limiting (Shell for Upstash/Local cache)
-  if (request.nextUrl.pathname.startsWith('/admin/payouts')) {
+  if (path.startsWith('/admin/payouts')) {
     // In production, integrate Upstash Ratelimit here
-    // Example: const { success } = await ratelimit.limit(request.ip);
-    // if (!success) return new NextResponse("Too many requests", { status: 429 });
   }
 
   // 2. Role-based Redirects
-  if (request.nextUrl.pathname.startsWith('/admin') && session?.user?.role !== 'ADMIN') {
-    return NextResponse.redirect(new URL('/login', request.url));
+  
+  // Protect Owner Routes
+  if (path.startsWith('/owner')) {
+    if (session?.user?.role !== 'OWNER') {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+  }
+
+  // Protect Admin Routes
+  if (path.startsWith('/admin')) {
+    // We allow OWNER to access /admin if needed, but per requirements OWNER "doesn't need remaining functions"
+    // So let's restrict /admin strictly to ADMIN role.
+    if (session?.user?.role !== 'ADMIN') {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
   }
 
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/api/payouts/:path*'],
+  matcher: ['/admin/:path*', '/owner/:path*', '/api/payouts/:path*'],
 };

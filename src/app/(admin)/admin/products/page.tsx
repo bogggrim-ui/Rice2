@@ -69,7 +69,7 @@ export default async function AdminProductsPage() {
                     <div className="flex-row" style={{ gap: '16px' }}>
                       <div style={{ position: 'relative' }}>
                         {p.images && p.images[0] ? (
-                          <img src={p.images[0]} style={{ width: '48px', height: '48px', borderRadius: '12px', objectCover: 'cover', background: '#f8fafc', border: '1px solid #e2e8f0' }} alt={p.name} />
+                          <img src={p.images[0]} style={{ width: '48px', height: '48px', borderRadius: '12px', objectFit: 'cover', background: '#f8fafc', border: '1px solid #e2e8f0' }} alt={p.name} />
                         ) : (
                           <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: '#f8fafc', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#94a3b8' }}>
                              <ImageIcon size={20} />
@@ -97,7 +97,7 @@ export default async function AdminProductsPage() {
                     <div style={{ 
                       display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '6px 12px', borderRadius: '8px', 
                       fontSize: '13px', fontWeight: '800', background: p.stock > 100 ? '#f0fdf4' : '#fef2f2', 
-                      color: p.stock > 100 ? '#16a34a' : '#ef4444', border: '1px solid currentColor', borderOpacity: '0.1'
+                      color: p.stock > 100 ? '#16a34a' : '#ef4444', border: '1px solid currentColor'
                     }}>
                       <Package size={14} />
                       {p.stock.toLocaleString()}

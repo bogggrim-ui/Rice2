@@ -12,7 +12,8 @@ import {
   ShieldAlert, 
   Settings,
   LogOut,
-  FileText
+  FileText,
+  BarChart3
 } from "lucide-react";
 
 export function AdminSidebar() {
@@ -20,6 +21,7 @@ export function AdminSidebar() {
   
   const navItems = [
     { label: "Bảng Điều Khiển", href: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
+    { label: "Analytics Intelligence", href: "/admin/analytics", icon: <BarChart3 size={18} /> },
     { label: "Danh Mục Sản Phẩm", href: "/admin/products", icon: <Package size={18} /> },
     { label: "Quản Lý Kho Hàng", href: "/admin/inventory", icon: <Home size={18} /> },
     { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: <ClipboardList size={18} /> },
@@ -38,7 +40,7 @@ export function AdminSidebar() {
             display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '900', fontSize: '20px'
           }}>A</div>
           <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.5px' }}>Rice ERP</h2>
+            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.5px' }}>AgriSystem</h2>
             <p style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>Hệ Thống Quản Trị</p>
           </div>
         </div>

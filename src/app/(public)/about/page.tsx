@@ -31,7 +31,7 @@ export default function AboutPage() {
             <div className="image-container glass-card">
               <img 
                 src="/about-hero.png" 
-                alt="Rice ERP Vision" 
+                alt="AgriSystem Vision" 
                 className="hero-img"
               />
               <div className="image-overlay" />
@@ -69,7 +69,7 @@ export default function AboutPage() {
           <div className="glass-card story-body">
             <h2>Sứ Mệnh Của Chúng Tôi</h2>
             <p>
-              Hệ thống Rice ERP (Luminous Agronomy) ra đời với mục tiêu giải quyết triệt để các bài toán 
+              Hệ thống AgriSystem (Luminous Agronomy) ra đời với mục tiêu giải quyết triệt để các bài toán 
               quản trị cốt lõi trong ngành lúa gạo: từ quản lý kho đa điểm theo thời gian thực, 
               đến việc xây dựng mạng lưới CTV đa tầng minh bạch.
             </p>
@@ -109,3 +109,4 @@ export default function AboutPage() {
     </main>
   );
 }
+

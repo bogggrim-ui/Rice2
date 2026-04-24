@@ -36,7 +36,7 @@ export default function RegisterPage() {
              <div style={{ width: '48px', height: '48px', borderRadius: '12px', background: 'rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
                 <Leaf size={28} />
              </div>
-             <h2 className="font-display-nexus" style={{ fontSize: '32px', fontWeight: '900', color: 'white', letterSpacing: '-1px' }}>Rice ERP</h2>
+             <h2 className="font-display-nexus" style={{ fontSize: '32px', fontWeight: '900', color: 'white', letterSpacing: '-1px' }}>AgriSystem</h2>
           </div>
 
           <div className="flex-col" style={{ gap: '24px', maxWidth: '480px' }}>
@@ -44,7 +44,7 @@ export default function RegisterPage() {
               Bắt đầu <br/> hành trình <span style={{ color: '#bbf7d0' }}>mới</span>
             </h1>
             <p style={{ fontSize: '18px', color: 'rgba(255,255,255,0.7)', lineHeight: '1.6', fontWeight: '500' }}>
-              Trở thành một phần của hệ sinh thái nông nghiệp kỹ thuật số lớn nhất Việt Nam. Kết nối, tăng trưởng và thịnh vượng cùng Rice ERP.
+              Trở thành một phần của hệ sinh thái nông nghiệp kỹ thuật số lớn nhất Việt Nam. Kết nối, tăng trưởng và thịnh vượng cùng AgriSystem.
             </p>
             
             <div className="flex-row" style={{ gap: '32px', marginTop: '48px' }}>
@@ -109,7 +109,7 @@ export default function RegisterPage() {
 
              <p style={{ textAlign: 'center', fontSize: '13px', color: '#94a3b8', fontWeight: '500', lineHeight: '1.6' }}>
                 Bằng cách đăng ký, bạn xác nhận đã đọc và đồng ý với <br/>
-                <Link href="/privacy" style={{ color: '#14532d', fontWeight: '800', textDecoration: 'none' }}>Chính sách nền tảng</Link> của Rice ERP.
+                <Link href="/privacy" style={{ color: '#14532d', fontWeight: '800', textDecoration: 'none' }}>Chính sách nền tảng</Link> của AgriSystem.
              </p>
           </div>
 
@@ -188,10 +188,11 @@ export default function RegisterPage() {
         </div>
 
         <div style={{ marginTop: 'auto', textAlign: 'center', opacity: 0.5, fontSize: '11px', fontWeight: '700', color: '#94a3b8', letterSpacing: '0.5px' }}>
-           © 2024 RICE ERP SYSTEM. ENTERPRISE GRADE SECURITY.
+           © 2024 AgriSystem SYSTEM. ENTERPRISE GRADE SECURITY.
         </div>
       </div>
 
     </div>
   );
 }
+

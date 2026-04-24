@@ -16,6 +16,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import confetti from "canvas-confetti";
+import "@/app/partner.css";
 
 export default function PartnerDashboard() {
   const [balance, setBalance] = useState(12450000);
@@ -38,150 +39,126 @@ export default function PartnerDashboard() {
   }, []);
 
   return (
-    <div className="space-y-12 animate-in fade-in slide-in-from-bottom-4 duration-1000">
-      {/* Header & Status Section */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-8">
+    <div className="partner-container">
+      <div className="dot-pattern" style={{ position: 'fixed', inset: 0, backgroundImage: 'radial-gradient(rgba(255,255,255,0.03) 1px, transparent 1px)', backgroundSize: '24px 24px', pointerEvents: 'none', zIndex: -1 }} />
+      
+      {/* Header Section */}
+      <div className="partner-header">
         <div className="space-y-3">
-          <div className="flex items-center gap-3">
-            <span className="bg-accent/10 text-accent text-[10px] font-black px-3 py-1.5 rounded-full border border-accent/20 flex items-center gap-2 tracking-[0.2em] shadow-[0_0_15px_rgba(255,215,0,0.1)]">
-              <Star size={12} fill="currentColor" className="text-accent" />
-              ĐẠI LÝ BẠC
-            </span>
-            <span className="text-muted text-[10px] font-bold uppercase tracking-widest">Season 12</span>
+          <div className="header-status-badge">
+            <Star size={12} fill="currentColor" />
+            ĐẠI LÝ BẠC — SEASON 12
           </div>
-          <h1 className="text-4xl md:text-5xl font-display font-black text-white tracking-tighter">
-            Hưng thịnh, <span className="text-accent text-glow-gold">Bách Thành!</span>
+          <h1 className="partner-title">
+            Hưng thịnh, <span style={{ color: '#fbbf24' }}>Bách Thành!</span>
           </h1>
-          <p className="text-muted font-medium flex items-center gap-2">
-            <Activity className="w-4 h-4 text-accent" /> Mục tiêu hôm nay: Vượt ngưỡng 50 đơn hàng.
+          <p style={{ color: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px' }}>
+            <Activity size={16} color="#fbbf24" /> Mục tiêu hôm nay: Vượt ngưỡng 50 đơn hàng.
           </p>
         </div>
         
-        <button 
-          onClick={triggerConfetti}
-          className="group relative px-8 py-4 bg-accent text-bg-primary rounded-2xl font-bold flex items-center gap-3 hover:scale-105 active:scale-95 transition-all shadow-[0_0_30px_-5px_rgba(255,215,0,0.4)]"
-        >
+        <button onClick={triggerConfetti} className="partner-btn-withdraw">
           <Zap size={20} fill="currentColor" />
-          <span className="font-display uppercase tracking-wider text-xs">Rút tiền về Ví</span>
-          <ArrowRight size={18} className="translate-x-0 group-hover:translate-x-1 transition-all" />
+          <span>RÚT TIỀN VỀ VÍ</span>
+          <ArrowRight size={18} />
         </button>
       </div>
 
-      {/* Main Wealth & Performance Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        <div className="glass-card p-1 bg-gradient-to-br from-accent/20 to-transparent">
-          <div className="bg-bg-secondary/40 backdrop-blur-3xl p-8 rounded-[2.5rem] relative overflow-hidden group h-full flex flex-col justify-between">
-            <div className="relative z-10">
-              <p className="text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-2">Số dư khả dụng</p>
-              <h2 className="text-4xl font-display font-black text-white text-glow-gold">
-                {balance.toLocaleString()}đ
-              </h2>
-              <div className="mt-4 flex items-center gap-2 text-success text-xs font-black uppercase tracking-widest">
-                <TrendingUp size={14} />
-                +2.4M Tuần này
-              </div>
+      {/* Stats Grid */}
+      <div className="partner-stats-grid">
+        <div className="stat-glass-card" style={{ borderLeft: '4px solid #fbbf24' }}>
+          <div>
+            <div className="stat-label">Số dư khả dụng</div>
+            <div className="stat-value" style={{ color: '#fbbf24' }}>{balance.toLocaleString()}đ</div>
+            <div className="stat-trend">
+              <TrendingUp size={14} />
+              +2.4M TUẦN NÀY
             </div>
-            <Wallet className="absolute -bottom-8 -right-8 w-32 h-32 text-white/5 transition-transform duration-700 group-hover:scale-110 group-hover:rotate-6 group-hover:text-accent/10" />
-            
-            <div className="pt-8 mt-8 border-t border-white/5">
-               <button className="text-[10px] font-bold text-accent uppercase tracking-widest hover:underline flex items-center gap-1 group">
-                 Lịch sử giao dịch <ChevronRight size={12} className="group-hover:translate-x-1 transition-all" />
-               </button>
-            </div>
+          </div>
+          <div style={{ paddingTop: '24px', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
+            <button style={{ background: 'none', border: 'none', color: '#fbbf24', fontSize: '10px', fontWeight: '900', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              LỊCH SỬ GIAO DỊCH <ChevronRight size={12} />
+            </button>
           </div>
         </div>
 
-        <div className="glass-card p-8 bg-gradient-to-b from-white/[0.05] to-transparent flex flex-col justify-between">
+        <div className="stat-glass-card">
           <div>
-            <p className="text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-2">Tiến trình thăng hạng</p>
-            <h2 className="text-4xl font-display font-black text-white">
-              {salesCount} <span className="text-xs uppercase text-muted italic font-body font-bold">đơn</span>
-            </h2>
-          </div>
-          
-          <div className="space-y-4 pt-10">
-            <div className="w-full h-2 bg-white/5 rounded-full overflow-hidden border border-white/5">
-              <div className="h-full bg-accent shadow-[0_0_10px_theme(colors.accent)] transition-all duration-1000" style={{ width: "75%" }} />
+            <div className="stat-label">Tiến trình thăng hạng</div>
+            <div className="stat-value">
+              {salesCount} <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', fontWeight: 'bold' }}>ĐƠN</span>
             </div>
-            <p className="text-[10px] text-muted font-bold uppercase tracking-widest flex items-center gap-2">
-              <Target size={12} className="text-accent" />
-              Còn 12 đơn nữa để lên <span className="text-white">Đại lý Vàng</span>
+            
+            <div className="progress-track">
+              <div className="progress-fill" style={{ width: '75%' }} />
+            </div>
+            <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.5)', marginTop: '16px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <Target size={12} color="#fbbf24" /> CÒN 12 ĐƠN NỮA ĐỂ LÊN ĐẠI LÝ VÀNG
             </p>
           </div>
         </div>
 
-        <div className="glass-card p-8 bg-gradient-to-br from-white/[0.05] to-transparent flex flex-col justify-between relative overflow-hidden">
+        <div className="stat-glass-card">
           <div>
-            <p className="text-[10px] font-black text-muted uppercase tracking-[0.2em] mb-2">Đội ngũ (Network)</p>
-            <h2 className="text-4xl font-display font-black text-white">12 <span className="text-xs uppercase text-muted italic font-body font-bold">chiêu nạp</span></h2>
+            <div className="stat-label">Đội ngũ (Network)</div>
+            <div className="stat-value">12 <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', fontWeight: 'bold' }}>THÀNH VIÊN</span></div>
           </div>
-          
-          <div className="flex items-center gap-3 pt-10">
-            <div className="flex -space-x-3">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '32px' }}>
+            <div style={{ display: 'flex', marginLeft: '12px' }}>
               {[1,2,3,4].map(i => (
-                <div key={i} className="w-10 h-10 rounded-2xl border-2 border-bg-primary bg-bg-secondary flex items-center justify-center text-[10px] font-bold overflow-hidden">
-                   <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i * 123}`} alt="avatar" />
+                <div key={i} style={{ width: '40px', height: '40px', borderRadius: '12px', border: '2px solid #020a05', marginLeft: '-12px', overflow: 'hidden', backgroundColor: '#064e3b' }}>
+                  <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${i * 123}`} alt="avatar" style={{ width: '100%' }} />
                 </div>
               ))}
-              <div className="w-10 h-10 rounded-2xl border-2 border-bg-primary bg-accent/20 backdrop-blur-md text-accent text-[10px] flex items-center justify-center font-black">
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', border: '2px solid #020a05', marginLeft: '-12px', backgroundColor: 'rgba(251,191,36,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '900', color: '#fbbf24' }}>
                 +8
               </div>
             </div>
-            <button className="w-10 h-10 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-white hover:bg-white/10 transition-all">
-               <ChevronRight size={16} />
-            </button>
           </div>
-          
-          <Sparkles className="absolute top-4 right-4 w-12 h-12 text-accent/5" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Intelligence Hub / Customer Lifecycles */}
-        <div className="glass-card bg-gradient-to-b from-white/[0.03] to-transparent p-0 overflow-hidden">
-          <div className="p-8 border-b border-white/5 flex justify-between items-center bg-white/[0.02]">
-            <h3 className="text-xl font-display font-bold text-white flex items-center gap-3">
-              <Target className="text-accent" />
-              Dự báo tái đơn hàng
+      <div className="partner-dual-grid">
+        {/* Retention / Intelligence Hub */}
+        <div className="intelligence-hub">
+          <div className="hub-header">
+            <h3 style={{ fontSize: '18px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Target color="#fbbf24" /> Dự báo tái đơn hàng
             </h3>
-            <span className="text-[10px] font-black text-accent bg-accent/10 px-3 py-1.5 rounded-xl border border-accent/20 uppercase tracking-widest">Oryza AI</span>
+            <span style={{ fontSize: '10px', fontWeight: '900', color: '#fbbf24', background: 'rgba(251,191,36,0.1)', padding: '6px 12px', borderRadius: '10px' }}>ORYZA AI</span>
           </div>
           
-          <div className="p-8 space-y-6">
+          <div className="retention-list">
              <RetentionCard name="Nguyễn Thị Lan" product="Gạo ST25 Cao Cấp" daysLeft={3} avatarSeed="Lan" />
              <RetentionCard name="Trần Văn Hùng" product="Gạo Lài Miên Thơm" daysLeft={7} avatarSeed="Hung" />
              <RetentionCard name="Lê Hoàng Nam" product="Gạo Nhật Koshi" daysLeft={12} avatarSeed="Nam" />
              
-             <div className="mt-4 p-5 bg-accent/5 rounded-[2rem] border border-accent/10 flex gap-4 items-start">
-               <div className="w-10 h-10 rounded-full bg-accent/20 flex items-center justify-center shrink-0">
-                  <Sparkles size={18} className="text-accent" />
+             <div className="ai-suggestion">
+               <div style={{ width: '40px', height: '40px', borderRadius: '100px', backgroundColor: 'rgba(251,191,36,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                  <Sparkles size={18} color="#fbbf24" />
                </div>
-               <p className="text-[11px] leading-relaxed text-muted font-medium italic">
+               <p>
                  Hệ thống phân tích thói quen tiêu dùng (0.4kg/ngày). 
-                 <span className="text-white font-bold ml-1">Đề xuất:</span> Gửi tin nhắn chăm sóc khách hàng ngay để duy trì tần suất tái đơn.
+                 <strong style={{ color: 'white', marginLeft: '4px' }}>Đề xuất:</strong> Gửi tin nhắn chăm sóc khách hàng ngay để duy trì tần suất tái đơn.
                </p>
              </div>
           </div>
         </div>
 
-        {/* Status & Achievements */}
-        <div className="glass-card p-8 flex flex-col items-center text-center justify-center space-y-10 relative overflow-hidden">
-          <div className="relative z-10 w-full">
-            <h3 className="text-xl font-display font-bold text-white mb-8 text-left flex items-center gap-3">
-              <Award className="text-accent" />
-              Hệ thống danh vọng
-            </h3>
-            <div className="grid grid-cols-3 gap-6">
-               <Badge icon="🌱" title="Khởi đầu" active />
-               <Badge icon="🚀" title="Thần tốc" active />
-               <Badge icon="💎" title="Kỷ lục" />
-               <Badge icon="🤝" title="Đồng đội" active />
-               <Badge icon="📦" title="100 Đơn" />
-               <Badge icon="👑" title="Thủ lĩnh" />
-             </div>
-          </div>
+        {/* Achievements */}
+        <div className="intelligence-hub" style={{ padding: '32px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '32px' }}>
+            <Award color="#fbbf24" /> Hệ thống danh vọng
+          </h3>
           
-          <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-accent/5 rounded-full blur-[100px]" />
+          <div className="badge-grid">
+             <Badge icon="🌱" title="Khởi đầu" active />
+             <Badge icon="🚀" title="Thần tốc" active />
+             <Badge icon="💎" title="Kỷ lục" locked />
+             <Badge icon="🤝" title="Đồng đội" active />
+             <Badge icon="📦" title="100 Đơn" locked />
+             <Badge icon="👑" title="Thủ lĩnh" locked />
+           </div>
         </div>
       </div>
     </div>
@@ -191,37 +168,34 @@ export default function PartnerDashboard() {
 function RetentionCard({ name, product, daysLeft, avatarSeed }: { name: string, product: string, daysLeft: number, avatarSeed: string }) {
   const isUrgent = daysLeft <= 3;
   return (
-    <div className="group flex justify-between items-center p-5 rounded-[2rem] border border-white/5 bg-white/[0.01] hover:bg-white/5 transition-all duration-300">
-      <div className="flex items-center gap-4">
-        <div className="relative">
-          <div className="w-12 h-12 rounded-2xl bg-bg-secondary border border-white/10 overflow-hidden">
-             <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`} alt="avatar" />
-          </div>
-          {isUrgent && <div className="absolute -top-1 -right-1 w-3 h-3 bg-error rounded-full border-2 border-bg-primary animate-ping" />}
+    <div className="retention-card">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+        <div className="avatar-box">
+          <img src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${avatarSeed}`} alt="avatar" />
         </div>
         <div>
-          <p className="text-sm font-bold text-white group-hover:text-accent transition-colors tracking-tight">{name}</p>
-          <p className="text-[10px] text-muted font-bold uppercase tracking-widest mt-0.5">{product}</p>
+          <p style={{ fontSize: '14px', fontWeight: '900', color: 'white' }}>{name}</p>
+          <p style={{ fontSize: '10px', color: 'rgba(255,255,255,0.4)', fontWeight: '800', textTransform: 'uppercase', marginTop: '4px' }}>{product}</p>
         </div>
       </div>
-      <div className="text-right space-y-3">
-        <div className={`text-xs font-black flex items-center justify-end gap-1 ${isUrgent ? "text-error" : "text-accent text-glow-gold"}`}>
+      <div style={{ textAlign: 'right' }}>
+        <div style={{ fontSize: '11px', fontWeight: '900', color: isUrgent ? '#ef4444' : '#fbbf24', display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'flex-end', marginBottom: '8px' }}>
           {isUrgent && <AlertCircle size={12} />}
-          {daysLeft} Ngày còn lại
+          {daysLeft} NGÀY CÒN LẠI
         </div>
-        <button className="px-4 py-1.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-xl text-[10px] font-black text-white uppercase tracking-widest transition-all">
-          Liên hệ
+        <button style={{ padding: '8px 16px', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '12px', color: 'white', fontSize: '10px', fontWeight: '900', cursor: 'pointer' }}>
+          LIÊN HỆ
         </button>
       </div>
     </div>
   );
 }
 
-function Badge({ icon, title, active = false }: { icon: string, title: string, active?: boolean }) {
+function Badge({ icon, title, active = false, locked = false }: { icon: string, title: string, active?: boolean, locked?: boolean }) {
   return (
-    <div className={`group flex flex-col items-center gap-3 p-5 rounded-[2rem] transition-all duration-500 border ${active ? "bg-white/[0.03] border-white/10 scale-100 shadow-[0_10px_20px_-10px_rgba(0,0,0,0.5)]" : "opacity-20 grayscale border-transparent hover:opacity-40"}`}>
-      <span className={`text-3xl transition-transform duration-500 ${active ? "group-hover:scale-125 group-hover:rotate-12" : ""}`}>{icon}</span>
-      <span className="text-[10px] font-black text-white uppercase tracking-widest">{title}</span>
+    <div className={`badge-item ${active ? 'active' : ''} ${locked ? 'locked' : ''}`}>
+      <span style={{ fontSize: '32px' }}>{icon}</span>
+      <span style={{ fontSize: '10px', fontWeight: '900', textTransform: 'uppercase', color: 'white', textAlign: 'center' }}>{title}</span>
     </div>
   );
 }

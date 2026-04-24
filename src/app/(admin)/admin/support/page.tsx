@@ -75,7 +75,7 @@ export default function AdminSupportPage() {
                      <ContactItem 
                        icon={<Mail size={18} />} 
                        label="Gửi Email" 
-                       value="support@rice-erp.vn" 
+                       value="support@agri-system.vn" 
                      />
                      <ContactItem 
                        icon={<Phone size={18} />} 
@@ -96,7 +96,7 @@ export default function AdminSupportPage() {
 
 function HelpCard({ title, desc }: any) {
   return (
-    <div className="card-premium" style={{ cursor: 'pointer', transition: 'all 0.2s' }} className="help-card">
+    <div className="card-premium help-card" style={{ cursor: 'pointer', transition: 'all 0.2s' }}>
        <h4 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           {title} <ExternalLink size={14} style={{ color: '#cbd5e1' }} />
        </h4>
@@ -121,3 +121,4 @@ function ContactItem({ icon, label, value, active }: any) {
     </div>
   );
 }
+

@@ -1,9 +1,9 @@
 export const SEO_CONFIG = {
-  siteName: "Rice ERP - Hệ thống phân phối Gạo cao cấp",
-  defaultDescription: "Mua sắm gạo ngon, chất lượng cao từ mạng lưới đại lý tin cậy trên toàn quốc. Giao hàng nhanh chóng và uy tín.",
-  baseUrl: process.env.NEXT_PUBLIC_BASE_URL || "https://rice-erp.vn",
+  siteName: "AgriSystem - Nền tảng nông sản số Việt Nam",
+  defaultDescription: "Mua sắm nông sản sạch, chất lượng cao từ mạng lưới đại lý tin cậy trên toàn quốc. Giao hàng nhanh chóng và uy tín.",
+  baseUrl: process.env.NEXT_PUBLIC_BASE_URL || "https://agrisystem.vn",
   defaultOgImage: "/og-image.jpg",
-  twitterHandle: "@riceerp",
+  twitterHandle: "@agrisystem",
 };
 
 export function getMetadata(title?: string, description?: string, slug?: string) {

@@ -11,7 +11,9 @@ export class AIService {
     const model = genAI.getGenerativeModel({ model: "gemini-2.5-flash" });
 
     const prompt = `
-      You are a data analyst for Rice ERP, a smart logistics and distribution system for rice.
+      You are a data analyst for AgriSystem, a smart logistics and distribution system for multiple agricultural categories including Rice, Coffee, Cashew, Pepper, Fruits, and Vegetables.
+      Your goal is to provide insights on inventory, sales, and market trends to help users optimize their agricultural business.
+      
       The system has entities like: User (MLM Network), Order, Product, Batch (FEFO), Warehouse, Commission, Payment, AuditLog.
       
       User roles: ADMIN, AGENCY, PARTNER, CUSTOMER.

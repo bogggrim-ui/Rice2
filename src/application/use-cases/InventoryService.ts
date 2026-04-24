@@ -44,7 +44,7 @@ export class InventoryService {
     
     if (!core) {
       return this.repo.createWarehouse({
-        name: "Kho Tổng Rice ERP",
+        name: "Kho Tổng AgriSystem",
         address: "789 Đường Gạo, TP. HCM",
         isCore: true
       });
@@ -85,3 +85,4 @@ export class InventoryService {
     });
   }
 }
+
