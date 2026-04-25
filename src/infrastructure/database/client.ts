@@ -16,8 +16,11 @@ const createPrismaClient = () => {
   } 
   
   // Handle Node.js Runtime (Local dev / Standard server)
-  const { Pool } = require("pg");
-  const { PrismaPg } = require("@prisma/adapter-pg");
+  // We use eval('require') to hide these from the Edge bundler
+  const dynamicRequire = eval('require');
+  const { Pool } = dynamicRequire("pg");
+  const { PrismaPg } = dynamicRequire("@prisma/adapter-pg");
+
   const pool = new Pool({ 
     connectionString,
     max: 10,
