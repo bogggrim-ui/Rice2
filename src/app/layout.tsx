@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+export const runtime = "edge";
+
 import { Suspense } from "react";
 import { getMetadata } from "@/infrastructure/seo/config";
 import { ReferralTracker } from "@/components/marketplace/ReferralTracker";
