@@ -17,7 +17,7 @@ const createPrismaClient = () => {
   // Use Neon Adapter for better serverless performance
   // This works on both Netlify (Node.js) and Edge
   const pool = new Pool({ connectionString });
-  const adapter = new PrismaNeon(pool);
+  const adapter = new PrismaNeon(pool as any);
   
   return new PrismaClient({
     adapter,
