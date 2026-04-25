@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-export const runtime = "edge";
+
 
 import { AIService } from "@/application/services/AIService";
 import { auth } from "@/infrastructure/auth/auth";

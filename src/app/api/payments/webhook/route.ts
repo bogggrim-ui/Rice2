@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-export const runtime = "edge";
+
 
 import { OrderService } from "@/application/use-cases/OrderService";
 import { AuditService } from "@/application/use-cases/AuditService";

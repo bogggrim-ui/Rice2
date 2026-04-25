@@ -1,4 +1,12 @@
 import { PrismaClient } from "@prisma/client";
+import { Pool, neonConfig } from "@neondatabase/serverless";
+import { PrismaNeon } from "@prisma/adapter-neon";
+import ws from "ws";
+
+// Set up WebSocket for Neon in serverless environments (Node.js)
+if (!process.env.NEXT_RUNTIME) {
+  neonConfig.webSocketConstructor = ws;
+}
 
 const createPrismaClient = () => {
   const connectionString = process.env.DATABASE_URL;
@@ -6,28 +14,11 @@ const createPrismaClient = () => {
     throw new Error("DATABASE_URL is not defined");
   }
 
-  // Handle Edge Runtime (Cloudflare Pages)
-  if (process.env.NEXT_RUNTIME === "edge") {
-    const { Pool } = require("@neondatabase/serverless");
-    const { PrismaNeon } = require("@prisma/adapter-neon");
-    const pool = new Pool({ connectionString });
-    const adapter = new PrismaNeon(pool);
-    return new PrismaClient({ adapter });
-  } 
+  // Use Neon Adapter for better serverless performance
+  // This works on both Netlify (Node.js) and Edge
+  const pool = new Pool({ connectionString });
+  const adapter = new PrismaNeon(pool);
   
-  // Handle Node.js Runtime (Local dev / Standard server)
-  // We use eval('require') to hide these from the Edge bundler
-  const dynamicRequire = eval('require');
-  const { Pool } = dynamicRequire("pg");
-  const { PrismaPg } = dynamicRequire("@prisma/adapter-pg");
-
-  const pool = new Pool({ 
-    connectionString,
-    max: 10,
-    idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 2000,
-  });
-  const adapter = new PrismaPg(pool);
   return new PrismaClient({
     adapter,
     log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
@@ -41,4 +32,3 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma = globalForPrisma.prisma ?? createPrismaClient();
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;
-

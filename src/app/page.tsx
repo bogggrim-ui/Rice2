@@ -1,5 +1,5 @@
 import { auth } from "@/infrastructure/auth/auth";
-export const runtime = "edge";
+
 
 import { redirect } from "next/navigation";
 import Link from "next/link";

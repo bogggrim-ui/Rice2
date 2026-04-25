@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
     "postinstall": "prisma generate",
@@ -12,8 +12,7 @@
     "db:up": "node scripts/check-docker.js",
     "db:down": "docker compose down",
     "build:local": "cross-env NODE_ENV=production next build",
-    "start:local": "cross-env NODE_ENV=production next start",
-    "pages:build": "npx @cloudflare/next-on-pages"
+    "start:local": "cross-env NODE_ENV=production next start"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.7.4",
@@ -33,7 +32,8 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.8.1",
-    "slugify": "^1.6.9"
+    "slugify": "^1.6.9",
+    "ws": "^8.20.0"
   },
   "devDependencies": {
     "@cloudflare/next-on-pages": "^1.13.16",
