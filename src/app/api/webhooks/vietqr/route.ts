@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
+export const runtime = "edge";
+
 import { OrderService } from "@/application/use-cases/OrderService";
 
 const orderService = new OrderService();
