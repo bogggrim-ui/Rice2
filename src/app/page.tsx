@@ -22,6 +22,7 @@ export default async function Home() {
     if (role === "ADMIN") redirect("/admin/dashboard");
     if (role === "AGENCY") redirect("/agency/dashboard");
     if (role === "PARTNER") redirect("/partner/dashboard");
+    if (role === "OWNER") redirect("/owner/analytics");
   }
 
   return (
