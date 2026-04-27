@@ -1,28 +1,40 @@
 import { PrismaClient } from "@prisma/client";
-import { Pool, neonConfig } from "@neondatabase/serverless";
-import { PrismaNeon } from "@prisma/adapter-neon";
-import ws from "ws";
-
-// Set up WebSocket for Neon in serverless environments (Node.js)
-if (!process.env.NEXT_RUNTIME) {
-  neonConfig.webSocketConstructor = ws;
-}
+import { PrismaPg } from "@prisma/adapter-pg";
+import pg from "pg";
 
 const createPrismaClient = () => {
-  const connectionString = process.env.DATABASE_URL;
+  const connectionString = process.env.DATABASE_URL || process.env.DIRECT_URL;
+  
   if (!connectionString) {
-    throw new Error("DATABASE_URL is not defined");
+    // During build on Netlify, if vars are missing, we log a warning but don't crash
+    // to allow build to potentially continue if some pages don't need DB.
+    console.warn("⚠️ DATABASE_URL or DIRECT_URL is not defined. Prisma initialization will fallback to standard mode.");
+    return new PrismaClient({
+      log: ["error"],
+    });
   }
 
-  // Use Neon Adapter for better serverless performance
-  // This works on both Netlify (Node.js) and Edge
-  const pool = new Pool({ connectionString });
-  const adapter = new PrismaNeon(pool as any);
-  
-  return new PrismaClient({
-    adapter,
-    log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
-  });
+  try {
+    // Use standard pg Pool for Supabase (compatible with both Node.js and Serverless)
+    const pool = new pg.Pool({ 
+      connectionString,
+      max: 10,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 2000,
+    });
+    
+    const adapter = new PrismaPg(pool);
+    
+    return new PrismaClient({
+      adapter,
+      log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+    });
+  } catch (error) {
+    console.error("❌ Failed to initialize Prisma with adapter:", error);
+    return new PrismaClient({
+      log: ["error"],
+    });
+  }
 };
 
 const globalForPrisma = globalThis as unknown as {
