@@ -141,7 +141,9 @@ export default function LoginPage() {
           <div className="flex-col" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
             <form action={async (formData) => {
               const result = await loginWithCredentials(formData);
-              if (result?.error) {
+              if (result?.success) {
+                window.location.href = "/";
+              } else if (result?.error) {
                 alert(result.error);
               }
             }} className="flex-col" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>

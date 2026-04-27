@@ -13,11 +13,17 @@ export async function loginWithCredentials(formData: FormData) {
   const password = formData.get("password") as string;
 
   try {
-    await signIn("credentials", {
+    const result = await signIn("credentials", {
       identifier,
       password,
-      redirectTo: "/",
+      redirect: false,
     });
+
+    if (result?.error) {
+       // Handled in catch or below
+    }
+    
+    return { success: true };
   } catch (error: any) {
     if (error instanceof AuthError) {
       switch (error.type) {
