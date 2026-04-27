@@ -1,5 +1,4 @@
 import type { NextAuthConfig } from "next-auth";
-import NextAuth from "next-auth";
 
 export const authConfig = {
   providers: [],
@@ -31,5 +30,4 @@ export const authConfig = {
   },
 } satisfies NextAuthConfig;
 
-export const { auth } = NextAuth(authConfig);
 export default authConfig;
