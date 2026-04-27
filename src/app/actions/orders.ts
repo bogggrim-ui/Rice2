@@ -4,7 +4,7 @@ import { auth } from "@/infrastructure/auth/auth";
 import { OrderService } from "@/application/use-cases/OrderService";
 import { EmailService } from "@/application/services/EmailService";
 import { revalidatePath } from "next/cache";
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/infrastructure/database/client";
 import { redirect } from "next/navigation";
 
 const orderService = new OrderService();
