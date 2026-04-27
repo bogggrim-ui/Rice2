@@ -10,6 +10,7 @@ import bcrypt from "bcryptjs";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
+  debug: true,
   trustHost: true,
   providers: [
     ...authConfig.providers,
