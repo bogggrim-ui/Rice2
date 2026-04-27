@@ -33,6 +33,7 @@ export function PublicNavbar() {
     pathname?.includes("/login") || 
     pathname?.includes("/register") || 
     pathname?.includes("/account") ||
+    pathname?.includes("/change-password") ||
     pathname?.includes("/logout");
 
   if (isHiddenPath) return null;

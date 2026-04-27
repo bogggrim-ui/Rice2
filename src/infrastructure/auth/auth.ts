@@ -86,12 +86,26 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ user, account }) {
       return true;
     },
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role;
         token.kycStatus = (user as any).kycStatus;
         token.requiresPasswordChange = (user as any).requiresPasswordChange;
+        token.id = user.id;
       }
+
+      // If the token says password change is required, re-verify with DB 
+      // to avoid redirect loops after a successful update
+      if (token.requiresPasswordChange && token.id) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.id as string },
+          select: { requiresPasswordChange: true }
+        });
+        if (dbUser) {
+          token.requiresPasswordChange = dbUser.requiresPasswordChange;
+        }
+      }
+
       return token;
     },
   },
