@@ -1,16 +1,25 @@
-
 import { Resend } from 'resend';
-
-const resend = new Resend(process.env.RESEND_API_KEY);
 
 export class EmailService {
   private fromEmail = "AgriSystem <notifications@agrisystem.com>";
+  private _resend: Resend | null = null;
+
+  private get resend() {
+    if (this._resend) return this._resend;
+    
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) return null;
+    
+    this._resend = new Resend(apiKey);
+    return this._resend;
+  }
 
   async sendWelcomeEmail(to: string, name: string) {
-    if (!process.env.RESEND_API_KEY) return;
+    const client = this.resend;
+    if (!client) return;
     
     try {
-      await resend.emails.send({
+      await client.emails.send({
         from: this.fromEmail,
         to,
         subject: 'Chào mừng bạn đến với AgriSystem',
@@ -26,10 +35,11 @@ export class EmailService {
   }
 
   async sendOrderConfirmation(to: string, orderNumber: string, amount: number) {
-    if (!process.env.RESEND_API_KEY) return;
+    const client = this.resend;
+    if (!client) return;
 
     try {
-      await resend.emails.send({
+      await client.emails.send({
         from: this.fromEmail,
         to,
         subject: `Xác nhận đơn hàng #${orderNumber}`,
@@ -46,12 +56,13 @@ export class EmailService {
   }
 
   async sendPayoutStatus(to: string, amount: number, status: 'APPROVED' | 'REJECTED', reason?: string) {
-    if (!process.env.RESEND_API_KEY) return;
+    const client = this.resend;
+    if (!client) return;
 
     const statusText = status === 'APPROVED' ? 'đã được chấp nhận' : 'bị từ chối';
     
     try {
-      await resend.emails.send({
+      await client.emails.send({
         from: this.fromEmail,
         to,
         subject: `Thông báo kết quả yêu cầu rút tiền`,
