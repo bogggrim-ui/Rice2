@@ -1,6 +1,5 @@
 [build]
   command = "npm run build"
-  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
@@ -11,3 +10,4 @@
 
 [functions]
   included_files = ["prisma/**"]
+
