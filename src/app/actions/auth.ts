@@ -23,8 +23,10 @@ export async function loginWithCredentials(formData: FormData) {
       switch (error.type) {
         case "CredentialsSignin":
           return { error: "Thông tin đăng nhập không hợp lệ" };
+        case "CallbackRouteError":
+          return { error: "Lỗi cấu hình xác thực (Callback). Vui lòng thử lại hoặc liên hệ kỹ thuật." };
         default:
-          return { error: error.message || "Đã xảy ra lỗi khi đăng nhập" };
+          return { error: "Đã xảy ra lỗi không xác định khi đăng nhập" };
       }
     }
     throw error; // Re-throw to allow redirection

@@ -59,7 +59,8 @@ export function PublicNavbar() {
             {/* Center Navigation (Desktop) */}
             <div className="nav-menu-center">
               {[
-                { name: 'Marketplace', href: '/products' },
+                { name: 'Sản phẩm', href: '/products' },
+                { name: 'Marketplace', href: '/marketplace' },
                 { name: 'Câu chuyện', href: '/stories' },
               ].map((item) => (
                 <Link 
@@ -107,16 +108,17 @@ export function PublicNavbar() {
       <div className={`mobile-menu-overlay ${isMobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-menu-content">
           <div className="mobile-nav-links">
-            <Link href="/products" className="mobile-nav-link">Marketplace</Link>
-            <Link href="/stories" className="mobile-nav-link">Câu chuyện</Link>
-            <Link href="/partner" className="mobile-nav-link partner-link">Trở thành đối tác</Link>
+            <Link href="/products" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Sản phẩm</Link>
+            <Link href="/marketplace" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Marketplace</Link>
+            <Link href="/stories" className="mobile-nav-link" onClick={() => setIsMobileMenuOpen(false)}>Câu chuyện</Link>
+            <Link href="/partner" className="mobile-nav-link partner-link" onClick={() => setIsMobileMenuOpen(false)}>Trở thành đối tác</Link>
           </div>
           
           <div className="mobile-nav-divider" />
           
           <div className="mobile-nav-actions">
-            <Link href="/login" className="mobile-login-btn">Đăng nhập</Link>
-            <Link href="/register" className="mobile-cta-btn">
+            <Link href="/login" className="mobile-login-btn" onClick={() => setIsMobileMenuOpen(false)}>Đăng nhập</Link>
+            <Link href="/register" className="mobile-cta-btn" onClick={() => setIsMobileMenuOpen(false)}>
               Bắt đầu ngay
               <ChevronRight size={18} />
             </Link>
