@@ -40,44 +40,56 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
 
   return (
     <>
-      {/* Header Area */}
-      <div className="justify-between" style={{ marginBottom: '40px', alignItems: 'flex-start' }}>
-        <div className="flex-col" style={{ gap: '12px' }}>
-          <div className="flex-row" style={{ gap: '8px' }}>
-             <div style={{ background: '#14532d', color: 'white', padding: '4px 12px', borderRadius: '6px', fontSize: '10px', fontWeight: '900', letterSpacing: '1px' }}>CORE</div>
-             <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Hệ Thống Phân Phối Cấp Cao</span>
+      {/* Header Area - Robust Flex Layout */}
+      <div className="flex-col" style={{ gap: '32px', marginBottom: '48px' }}>
+        <div className="justify-between" style={{ alignItems: 'center', flexWrap: 'wrap', gap: '24px' }}>
+          <div className="flex-col" style={{ gap: '12px' }}>
+            <div className="flex-row" style={{ gap: '8px' }}>
+               <div style={{ background: '#14532d', color: 'white', padding: '4px 12px', borderRadius: '6px', fontSize: '10px', fontWeight: '900', letterSpacing: '1px' }}>CORE</div>
+               <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>QUẢN TRỊ HỆ THỐNG ĐỐI TÁC</span>
+            </div>
+            <h1 className="font-display-nexus" style={{ fontSize: '40px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1.5px', lineHeight: '1.1' }}>
+              Kiến Trúc <span style={{ color: '#14532d' }}>Mạng Lưới</span>
+            </h1>
           </div>
-          <h1 style={{ fontSize: '36px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1.5px', lineHeight: '1.1' }}>
-            Quản Trị <br/>
-            <span style={{ color: '#14532d' }}>Mạng Lưới Đối Tác</span>
-          </h1>
-        </div>
 
-        <div className="flex-row" style={{ gap: '16px' }}>
-          <div className="card-premium" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: '20px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
-             <div className="flex-col" style={{ alignItems: 'flex-end', gap: '0' }}>
-                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đại lý hoạt động</span>
-                <p style={{ fontSize: '28px', fontWeight: '900', color: '#0f172a', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus === 'VERIFIED').length}</p>
-             </div>
-             <div style={{ width: '1px', height: '32px', background: '#e2e8f0' }} />
-             <div className="flex-col" style={{ alignItems: 'flex-end', gap: '0' }}>
-                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Chờ duyệt</span>
-                <p style={{ fontSize: '28px', fontWeight: '900', color: '#ef4444', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus !== 'VERIFIED').length}</p>
-             </div>
-          </div>
-          
           <button 
             className="btn-primary" 
             onClick={() => setIsCreateModalOpen(true)}
             style={{ 
-              height: '64px', padding: '0 32px', borderRadius: '20px', 
-              fontSize: '14px', fontWeight: '900', boxShadow: '0 20px 40px -10px rgba(20, 83, 45, 0.3)',
-              background: '#14532d'
+              height: '64px', padding: '0 40px', borderRadius: '24px', 
+              fontSize: '15px', fontWeight: '900', boxShadow: '0 20px 40px -10px rgba(20, 83, 45, 0.4)',
+              background: '#14532d', display: 'flex', alignItems: 'center', gap: '12px'
             }}
           >
-            <Plus size={22} />
+            <Plus size={24} />
             CẤP TÀI KHOẢN MỚI
           </button>
+        </div>
+
+        {/* Overview Stats Bar */}
+        <div className="flex-row" style={{ gap: '16px', overflowX: 'auto', paddingBottom: '8px' }}>
+          <div className="card-premium" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: '20px', background: '#f8fafc', border: '1px solid #e2e8f0', minWidth: 'fit-content' }}>
+             <div className="flex-col" style={{ alignItems: 'flex-start', gap: '2px' }}>
+                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đại lý hoạt động</span>
+                <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus === 'VERIFIED').length}</p>
+             </div>
+             <div style={{ width: '1px', height: '32px', background: '#e2e8f0' }} />
+             <div className="flex-col" style={{ alignItems: 'flex-start', gap: '2px' }}>
+                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Chờ xác thực</span>
+                <p style={{ fontSize: '24px', fontWeight: '900', color: '#ef4444', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus !== 'VERIFIED').length}</p>
+             </div>
+          </div>
+
+          <div className="card-premium" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: '12px', background: 'white', border: '1px solid #e2e8f0', minWidth: 'fit-content' }}>
+             <div style={{ width: '40px', height: '40px', background: '#f0fdf4', color: '#166534', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <TrendingUp size={20} />
+             </div>
+             <div className="flex-col" style={{ gap: '0' }}>
+                <span style={{ fontSize: '10px', fontWeight: '800', color: '#64748b' }}>TĂNG TRƯỞNG MẠNG LƯỚI</span>
+                <span style={{ fontSize: '14px', fontWeight: '900', color: '#14532d' }}>+12% tháng này</span>
+             </div>
+          </div>
         </div>
       </div>
 

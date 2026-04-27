@@ -16,7 +16,8 @@ import {
   Home,
   HelpCircle,
   FileText,
-  CheckCircle2
+  CheckCircle2,
+  Lock
 } from "lucide-react";
 import Link from "next/link";
 import { RefillService } from "@/application/services/RefillService";
@@ -218,14 +219,18 @@ export default async function AccountPage() {
               </div>
 
               {/* Utility Buttons */}
-              <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
+              <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '16px' }}>
+                  <Link href="/account/security" className="footer-utility-btn" style={{ background: '#1e293b', color: 'white' }}>
+                     <Lock size={14} />
+                     <span>Đổi mật khẩu</span>
+                  </Link>
                   <Link href="/account/security" className="footer-utility-btn">
                      <Shield size={14} />
                      <span>Bảo mật</span>
                   </Link>
                   <Link href="/" className="footer-utility-btn">
                      <Home size={14} />
-                     <span>Về Trang chủ</span>
+                     <span>Trang chủ</span>
                   </Link>
                   <Link href="/admin/support" className="footer-utility-btn">
                      <HelpCircle size={14} />

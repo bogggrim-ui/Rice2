@@ -20,6 +20,7 @@ export default async function AdminLayout({
       SidebarComponent={AdminSidebar}
       brandName="AGRISYSTEM"
       searchPlaceholder="Tìm kiếm đối tác, đơn hàng, báo cáo..."
+      profileHref="/admin/account"
     >
       {children}
     </DashboardLayoutShell>
