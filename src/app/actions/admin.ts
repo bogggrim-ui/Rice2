@@ -78,18 +78,28 @@ export async function createAgencyPartnerAccount(data: {
   phone: string;
   role: "AGENCY" | "PARTNER";
   creditLimit: number;
+  password?: string;
 }) {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") {
+  const callerRole = session?.user?.role;
+  
+  if (callerRole !== "ADMIN" && callerRole !== "OWNER" && callerRole !== "AGENCY") {
     throw new Error("Không có quyền thực hiện hành động này");
+  }
+
+  // Agencies can ONLY create PARTNERs
+  if (callerRole === "AGENCY" && data.role !== "PARTNER") {
+    throw new Error("Đại lý chỉ có quyền tạo tài khoản Cộng tác viên");
   }
 
   const existingUser = await prisma.user.findUnique({ where: { email: data.email } });
   if (existingUser) return { error: "Email đã được sử dụng" };
 
-  // Generate a temporary password (e.g., Agri@123)
-  const tempPassword = "Agri@" + Math.floor(100 + Math.random() * 900);
-  const hashedPassword = await bcrypt.hash(tempPassword, 10);
+  if (!data.password) return { error: "Vui lòng cung cấp mật khẩu" };
+
+  const hashedPassword = await bcrypt.hash(data.password, 10);
+
+  if (!session?.user?.id) throw new Error("Phiên làm việc không hợp lệ");
 
   await prisma.user.create({
     data: {
@@ -98,15 +108,17 @@ export async function createAgencyPartnerAccount(data: {
       phone: data.phone,
       password: hashedPassword,
       role: data.role,
-      creditLimit: data.creditLimit,
+      creditLimit: data.role === "PARTNER" ? 0 : data.creditLimit,
       status: "APPROVED",
       requiresPasswordChange: true,
-      managedById: session.user.id
+      managedById: (callerRole === "ADMIN" || callerRole === "OWNER") ? session.user.id : undefined,
+      uplineId: callerRole === "AGENCY" ? session.user.id : undefined,
     } as any
   });
 
   revalidatePath("/admin/agencies");
-  return { success: true, tempPassword };
+  revalidatePath("/agency/partners");
+  return { success: true };
 }
 
 export async function updateAgencyCreditLimit(userId: string, newLimit: number) {

@@ -12,7 +12,8 @@ import {
   Store,
   Menu,
   X,
-  ShieldAlert
+  ShieldAlert,
+  Users
 } from "lucide-react";
 import { useState } from "react";
 
@@ -58,6 +59,9 @@ export default function AgencyLayout({
               </Link>
               <Link href="/agency/fulfillment" style={navItemStyle}>
                 <CheckSquare size={16} /> <span>Đơn trực tuyến</span>
+              </Link>
+              <Link href="/agency/partners" style={navItemStyle}>
+                <Users size={16} /> <span>Cộng tác viên</span>
               </Link>
               <Link href="/agency/inventory" style={navItemStyle}>
                 <Package size={16} /> <span>Kho hàng</span>
@@ -107,6 +111,9 @@ export default function AgencyLayout({
            </Link>
            <Link href="/agency/fulfillment" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
              <CheckSquare size={20} /> <span>Đơn trực tuyến</span>
+           </Link>
+           <Link href="/agency/partners" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <Users size={20} /> <span>Cộng tác viên</span>
            </Link>
            <Link href="/agency/inventory" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
              <Package size={20} /> <span>Kho hàng</span>
