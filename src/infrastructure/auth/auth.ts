@@ -68,33 +68,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  adapter: PrismaAdapter(prisma) as any,
-  events: {
-    async createUser({ user }) {
-      // This event is mostly for OAuth. 
-      // Since we use manual creation, this part can be simplified or removed.
-      console.log(`[Auth] User ${user.email} created.`);
-    }
-  },
+  // Removed adapter to use pure JWT sessions for stability on Netlify
   callbacks: {
     ...authConfig.callbacks,
     async signIn({ user, account }) {
       return true;
     },
     async jwt({ token, user }) {
-      // Extend the basic JWT logic with database lookups if needed
       if (user) {
         token.role = (user as any).role;
         token.kycStatus = (user as any).kycStatus;
         token.requiresPasswordChange = (user as any).requiresPasswordChange;
-      } else if (token.sub) {
-        // Optional: Periodic role sync from DB
-        const dbUser = await prisma.user.findUnique({ 
-          where: { id: token.sub }, 
-          select: { role: true, requiresPasswordChange: true } 
-        });
-        token.role = dbUser?.role || token.role;
-        token.requiresPasswordChange = dbUser?.requiresPasswordChange ?? token.requiresPasswordChange;
       }
       return token;
     },
