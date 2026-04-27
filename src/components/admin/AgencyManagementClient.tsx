@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Building2, TrendingUp, Database, UserCheck, Wallet, Activity, Plus } from "lucide-react";
 import { CreateAgencyModal } from "./CreateAgencyModal";
 import { AdjustCreditModal } from "./AdjustCreditModal";
+import { approveUser } from "@/app/actions/admin";
 import Link from "next/link";
 
 interface Agency {
@@ -21,42 +22,61 @@ interface AgencyManagementClientProps {
 export function AgencyManagementClient({ agencies }: AgencyManagementClientProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [adjustingAgency, setAdjustingAgency] = useState<any>(null);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  const handleApprove = async (userId: string) => {
+    setLoadingId(userId);
+    try {
+      const res = await approveUser(userId);
+      if (res.success) {
+        // The page will revalidate via server action
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingId(null);
+    }
+  };
 
   return (
     <>
-      {/* Header */}
-      <div className="justify-between" style={{ marginBottom: '40px' }}>
-        <div className="flex-col" style={{ gap: '8px' }}>
-          <div className="flex-row">
-            <span style={{ 
-              background: '#f0fdf4', color: '#14532d', fontSize: '10px', fontWeight: '800', 
-              padding: '4px 12px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '1px' 
-            }}>Kiến Trúc Mạng Lưới</span>
+      {/* Header Area */}
+      <div className="justify-between" style={{ marginBottom: '40px', alignItems: 'flex-start' }}>
+        <div className="flex-col" style={{ gap: '12px' }}>
+          <div className="flex-row" style={{ gap: '8px' }}>
+             <div style={{ background: '#14532d', color: 'white', padding: '4px 12px', borderRadius: '6px', fontSize: '10px', fontWeight: '900', letterSpacing: '1px' }}>CORE</div>
+             <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Hệ Thống Phân Phối Cấp Cao</span>
           </div>
-          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>
-            Quản Trị <span style={{ color: '#14532d' }}>Hệ Thống Đại Lý</span>
+          <h1 style={{ fontSize: '36px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1.5px', lineHeight: '1.1' }}>
+            Quản Trị <br/>
+            <span style={{ color: '#14532d' }}>Mạng Lưới Đối Tác</span>
           </h1>
-          <p style={{ color: '#64748b', fontWeight: '500', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={16} className="text-accent" /> Giám sát hạn mức tín dụng và tính toàn vẹn vận hành của các mắt xích trong mạng lưới.
-          </p>
         </div>
 
         <div className="flex-row" style={{ gap: '16px' }}>
-          <div className="card-premium" style={{ padding: '12px 24px', display: 'flex', alignItems: 'center', gap: '16px' }}>
-             <div className="flex-col" style={{ alignItems: 'flex-end', gap: '2px' }}>
-                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đại lý</span>
-                <p style={{ fontSize: '24px', fontWeight: '900', color: '#14532d', lineHeight: '1' }}>{agencies.length}</p>
+          <div className="card-premium" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: '20px', background: '#f8fafc', border: '1px solid #e2e8f0' }}>
+             <div className="flex-col" style={{ alignItems: 'flex-end', gap: '0' }}>
+                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đại lý hoạt động</span>
+                <p style={{ fontSize: '28px', fontWeight: '900', color: '#0f172a', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus === 'VERIFIED').length}</p>
              </div>
-             <Wallet size={24} className="text-slate-200" />
+             <div style={{ width: '1px', height: '32px', background: '#e2e8f0' }} />
+             <div className="flex-col" style={{ alignItems: 'flex-end', gap: '0' }}>
+                <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Chờ duyệt</span>
+                <p style={{ fontSize: '28px', fontWeight: '900', color: '#ef4444', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus !== 'VERIFIED').length}</p>
+             </div>
           </div>
           
           <button 
             className="btn-primary" 
             onClick={() => setIsCreateModalOpen(true)}
-            style={{ height: '56px', padding: '0 24px', borderRadius: '16px' }}
+            style={{ 
+              height: '64px', padding: '0 32px', borderRadius: '20px', 
+              fontSize: '14px', fontWeight: '900', boxShadow: '0 20px 40px -10px rgba(20, 83, 45, 0.3)',
+              background: '#14532d'
+            }}
           >
-            <Plus size={20} />
-            Thêm Đại Lý / CTV
+            <Plus size={22} />
+            CẤP TÀI KHOẢN MỚI
           </button>
         </div>
       </div>
@@ -65,16 +85,18 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
       <div className="dashboard-grid">
         {agencies.length === 0 ? (
           <div className="col-12">
-            <div className="card-premium" style={{ padding: '100px', textAlign: 'center', background: 'transparent', borderStyle: 'dashed' }}>
-              <Building2 size={64} className="text-slate-200" style={{ marginBottom: '24px' }} />
-              <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#64748b' }}>Chưa có đại lý nào hoạt động</h3>
-              <p style={{ color: '#94a3b8', marginTop: '8px' }}>Hệ thống chưa ghi nhận bất kỳ mắt xích phân phối cấp cao nào.</p>
+            <div className="card-premium" style={{ padding: '100px', textAlign: 'center', background: 'rgba(248, 250, 252, 0.5)', borderStyle: 'dashed', borderColor: '#cbd5e1' }}>
+              <Building2 size={64} className="text-slate-300" style={{ marginBottom: '24px', opacity: 0.5 }} />
+              <h3 style={{ fontSize: '22px', fontWeight: '900', color: '#64748b' }}>Hệ thống chưa có đại lý</h3>
+              <p style={{ color: '#94a3b8', marginTop: '12px', maxWidth: '400px', margin: '12px auto 0', fontWeight: '500' }}>
+                Bắt đầu xây dựng mạng lưới phân phối bằng cách cấp tài khoản cho đại lý hoặc cộng tác viên đầu tiên của bạn.
+              </p>
               <button 
-                className="btn-outline" 
+                className="btn-primary" 
                 onClick={() => setIsCreateModalOpen(true)}
-                style={{ marginTop: '24px' }}
+                style={{ marginTop: '32px', padding: '16px 40px' }}
               >
-                Cấp tài khoản đầu tiên
+                Cấp tài khoản ngay
               </button>
             </div>
           </div>
@@ -84,78 +106,98 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
             const limit = Math.max(Number(agency.creditLimit), 1);
             const usagePercent = Math.min((debt / limit) * 100, 100);
             const isCritical = debt > limit * 0.9;
+            const isPending = agency.kycStatus !== 'VERIFIED';
             
             return (
               <div key={agency.id} className="col-4">
-                <div className="card-premium" style={{ padding: '0', display: 'flex', flexDirection: 'column' }}>
-                  <div style={{ height: '4px', background: isCritical ? '#ef4444' : '#14532d', borderRadius: '20px 20px 0 0' }} />
+                <div className="card-premium hover-lift" style={{ 
+                  padding: '0', display: 'flex', flexDirection: 'column', 
+                  overflow: 'hidden', border: isPending ? '1px dashed #ef4444' : '1px solid #e2e8f0',
+                  opacity: isPending ? 0.9 : 1
+                }}>
+                  {/* Status Bar */}
+                  <div style={{ height: '6px', background: isPending ? '#ef4444' : (isCritical ? '#f59e0b' : '#10b981') }} />
                   
                   <div style={{ padding: '32px' }}>
-                    <div className="justify-between" style={{ marginBottom: '24px' }}>
+                    <div className="justify-between" style={{ marginBottom: '28px', alignItems: 'flex-start' }}>
                       <div className="flex-col" style={{ gap: '4px' }}>
-                         <h3 style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a' }}>{agency.name || "N/A"}</h3>
+                         <h3 style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a' }}>{agency.name || "Chưa đặt tên"}</h3>
                          <div className="flex-row" style={{ gap: '6px' }}>
-                            <UserCheck size={12} className="text-slate-300" />
-                            <span style={{ fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>ID: {agency.id.slice(0, 8)}</span>
+                            <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8' }}>ID: {agency.id.slice(0, 8).toUpperCase()}</span>
                          </div>
                       </div>
-                      <span style={{ 
-                        fontSize: '10px', fontWeight: '800', padding: '4px 10px', borderRadius: '6px',
-                        background: agency.kycStatus === 'VERIFIED' ? '#f0fdf4' : '#fef2f2',
-                        color: agency.kycStatus === 'VERIFIED' ? '#16a34a' : '#ef4444',
-                        border: '1px solid currentColor'
+                      <div style={{ 
+                        fontSize: '9px', fontWeight: '900', padding: '6px 12px', borderRadius: '8px',
+                        background: isPending ? '#fef2f2' : '#f0fdf4',
+                        color: isPending ? '#ef4444' : '#166534',
+                        border: `1px solid ${isPending ? '#fee2e2' : '#dcfce7'}`,
+                        letterSpacing: '0.5px'
                       }}>
-                        {agency.kycStatus === 'VERIFIED' ? 'ĐÃ XÁC MINH' : 'CHỜ DUYỆT'}
-                      </span>
+                        {isPending ? 'ĐANG CHỜ DUYỆT' : 'ĐÃ XÁC MINH'}
+                      </div>
                     </div>
 
-                    <div className="flex-col" style={{ gap: '16px' }}>
+                    <div className="flex-col" style={{ gap: '20px' }}>
                       <div className="justify-between" style={{ alignItems: 'flex-end' }}>
                          <div className="flex-col" style={{ gap: '4px' }}>
-                            <label style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Mức độ dư nợ</label>
-                            <p style={{ fontSize: '22px', fontWeight: '900', color: isCritical ? '#ef4444' : '#0f172a' }}>
-                               {debt.toLocaleString()}<span style={{ fontSize: '12px', marginLeft: '4px', opacity: 0.5 }}>₫</span>
+                            <label style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Công nợ hiện tại</label>
+                            <p style={{ fontSize: '24px', fontWeight: '900', color: isCritical ? '#ef4444' : '#0f172a', letterSpacing: '-0.5px' }}>
+                               {debt.toLocaleString()}<span style={{ fontSize: '14px', marginLeft: '4px', opacity: 0.4 }}>₫</span>
                             </p>
                          </div>
                          <div style={{ textAlign: 'right' }}>
-                            <label style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Hiệu suất</label>
-                            <p style={{ fontSize: '14px', fontWeight: '900', color: '#475569' }}>{usagePercent.toFixed(1)}%</p>
+                            <label style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Sử dụng</label>
+                            <p style={{ fontSize: '16px', fontWeight: '900', color: isCritical ? '#ef4444' : '#64748b' }}>{usagePercent.toFixed(1)}%</p>
                          </div>
                       </div>
 
-                      <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' }}>
+                      <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '10px', overflow: 'hidden' }}>
                          <div style={{ 
                            height: '100%', width: `${usagePercent}%`, 
-                           background: isCritical ? '#ef4444' : '#14532d',
-                           transition: 'width 1s ease'
+                           background: isCritical ? '#ef4444' : '#10b981',
+                           boxShadow: '0 0 12px rgba(16, 185, 129, 0.2)',
+                           transition: 'width 1s cubic-bezier(0.4, 0, 0.2, 1)'
                          }} />
                       </div>
 
-                      <div className="justify-between" style={{ background: '#f8fafc', padding: '12px 16px', borderRadius: '12px', border: '1px solid #f1f5f9' }}>
+                      <div className="justify-between" style={{ background: '#f8fafc', padding: '14px 20px', borderRadius: '16px', border: '1px solid #f1f5f9' }}>
                          <div className="flex-row" style={{ gap: '8px' }}>
-                            <Wallet size={14} className="text-slate-300" />
-                            <span style={{ fontSize: '11px', fontWeight: '700', color: '#64748b' }}>Hạn mức tín dụng</span>
+                            <Wallet size={16} className="text-slate-400" />
+                            <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Hạn mức tín dụng</span>
                          </div>
-                         <span style={{ fontSize: '14px', fontWeight: '900', color: '#0f172a' }}>{limit.toLocaleString()}₫</span>
+                         <span style={{ fontSize: '16px', fontWeight: '900', color: '#0f172a' }}>{limit.toLocaleString()}₫</span>
                       </div>
                     </div>
                   </div>
 
-                  <div style={{ padding: '20px 32px', background: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-                    <button 
-                      className="btn-outline" 
-                      onClick={() => setAdjustingAgency({ id: agency.id, name: agency.name, creditLimit: Number(agency.creditLimit) })}
-                      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '11px', fontWeight: '800' }}
-                    >
-                      <TrendingUp size={14} />
-                      ĐIỀU CHỈNH
-                    </button>
-                    <Link href={`/admin/inventory?agencyId=${agency.id}`}>
-                      <button className="btn-primary" style={{ width: '100%', padding: '10px', fontSize: '11px', fontWeight: '800' }}>
-                        <Database size={14} />
-                        KHO HÀNG
+                  <div style={{ padding: '24px 32px', background: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '12px' }}>
+                    {isPending ? (
+                      <button 
+                        onClick={() => handleApprove(agency.id)}
+                        disabled={loadingId === agency.id}
+                        className="btn-primary" 
+                        style={{ flex: 1, padding: '12px', fontSize: '12px', fontWeight: '900', background: '#166534' }}
+                      >
+                        {loadingId === agency.id ? 'Đang xử lý...' : 'DUYỆT ĐẠI LÝ NGAY'}
                       </button>
-                    </Link>
+                    ) : (
+                      <>
+                        <button 
+                          className="btn-outline" 
+                          onClick={() => setAdjustingAgency({ id: agency.id, name: agency.name, creditLimit: Number(agency.creditLimit) })}
+                          style={{ flex: 1, height: '44px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', fontSize: '12px', fontWeight: '900', border: '1px solid #cbd5e1' }}
+                        >
+                          <TrendingUp size={16} />
+                          ĐIỀU CHỈNH
+                        </button>
+                        <Link href={`/admin/inventory?agencyId=${agency.id}`} style={{ flex: 1 }}>
+                          <button className="btn-primary" style={{ width: '100%', height: '44px', fontSize: '12px', fontWeight: '900' }}>
+                            <Database size={16} />
+                            KHO HÀNG
+                          </button>
+                        </Link>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>

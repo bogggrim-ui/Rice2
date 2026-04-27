@@ -13,7 +13,8 @@ import {
   Settings,
   LogOut,
   FileText,
-  BarChart3
+  BarChart3,
+  User
 } from "lucide-react";
 
 export function AdminSidebar() {
@@ -21,14 +22,15 @@ export function AdminSidebar() {
   
   const navItems = [
     { label: "Bảng Điều Khiển", href: "/admin/dashboard", icon: <LayoutDashboard size={18} /> },
-    { label: "Analytics Intelligence", href: "/admin/analytics", icon: <BarChart3 size={18} /> },
+    { label: "Duyệt Thành Viên", href: "/admin/users/approvals", icon: <ClipboardList size={18} /> },
     { label: "Danh Mục Sản Phẩm", href: "/admin/products", icon: <Package size={18} /> },
     { label: "Quản Lý Kho Hàng", href: "/admin/inventory", icon: <Home size={18} /> },
     { label: "Quản Lý Đơn Hàng", href: "/admin/orders", icon: <ClipboardList size={18} /> },
-    { label: "Hệ Thống Đại Lý", href: "/admin/agencies", icon: <Users size={18} /> },
+    { label: "Báo Cáo & Phân Tích", href: "/admin/analytics", icon: <BarChart3 size={18} /> },
+    { label: "Đại Lý & CTV", href: "/admin/agencies", icon: <Users size={18} /> },
     { label: "Tài Chính & Thuế", href: "/admin/commissions", icon: <CircleDollarSign size={18} /> },
-    { label: "Nhật Ký Hệ Thống", href: "/admin/logs", icon: <ShieldAlert size={18} /> },
     { label: "Cài Đặt Chính Sách", href: "/admin/settings", icon: <Settings size={18} /> },
+    { label: "Tài Khoản", href: "/admin/account", icon: <User size={18} /> },
   ];
 
   return (

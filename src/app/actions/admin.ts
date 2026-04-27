@@ -21,6 +21,8 @@ export async function approveUser(userId: string) {
   });
 
   revalidatePath("/admin/users/approvals");
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/agencies");
   return { success: true };
 }
 
@@ -36,6 +38,8 @@ export async function rejectUser(userId: string) {
   });
 
   revalidatePath("/admin/users/approvals");
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/agencies");
   return { success: true };
 }
 

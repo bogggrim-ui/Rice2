@@ -394,3 +394,10 @@ model Notification {
 
   @@index([userId])
 }
+
+model GlobalSetting {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     Json
+  updatedAt DateTime @updatedAt
+}

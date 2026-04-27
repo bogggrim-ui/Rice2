@@ -1,0 +1,272 @@
+"use client";
+
+import { useState } from "react";
+import { 
+  Users, 
+  Package, 
+  DollarSign, 
+  TrendingUp, 
+  TrendingDown, 
+  Map as MapIcon,
+  Search,
+  CheckCircle2,
+  Clock,
+  Zap,
+  ChevronRight
+} from "lucide-react";
+import { approveUser } from "@/app/actions/admin";
+import Link from "next/link";
+
+interface DashboardClientProps {
+  initialPendingUsers: any[];
+  stats: any;
+}
+
+export function DashboardClient({ initialPendingUsers, stats }: DashboardClientProps) {
+  const [pendingUsers, setPendingUsers] = useState(initialPendingUsers);
+  const [loadingId, setLoadingId] = useState<string | null>(null);
+
+  const handleApprove = async (userId: string) => {
+    setLoadingId(userId);
+    try {
+      const res = await approveUser(userId);
+      if (res.success) {
+        setPendingUsers(prev => prev.filter(u => u.id !== userId));
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingId(null);
+    }
+  };
+
+  return (
+    <div className="flex-col" style={{ gap: '32px' }}>
+      {/* Title Header */}
+      <div className="justify-between">
+        <div>
+          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>Mùa Vụ Hệ Thống</h1>
+          <p style={{ fontSize: '15px', color: '#64748b', fontWeight: '500', marginTop: '4px' }}>Quản lý Đối tác & Mạng lưới Phân phối</p>
+        </div>
+        <div className="flex-row" style={{ gap: '12px' }}>
+           <div style={{ background: '#f8fafc', padding: '8px 16px', borderRadius: '12px', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <div style={{ width: '8px', height: '8px', background: '#10b981', borderRadius: '50%' }} />
+              <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Hệ thống trực tuyến</span>
+           </div>
+        </div>
+      </div>
+
+      <div className="dashboard-grid">
+        {/* Approvals Column */}
+        <div className="col-4">
+          <div className="card-premium" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+            <div className="justify-between" style={{ marginBottom: '24px' }}>
+              <div>
+                <h3 style={{ fontSize: '18px', fontWeight: '800' }}>Yêu Cầu Chờ Duyệt</h3>
+                <p style={{ fontSize: '13px', color: '#64748b' }}>Xem xét hồ sơ đại lý mới</p>
+              </div>
+              {pendingUsers.length > 0 && (
+                <div className="badge-alert">{pendingUsers.length} Cần xử lý</div>
+              )}
+            </div>
+
+            <div className="flex-col" style={{ gap: '16px', flex: 1 }}>
+              {pendingUsers.length > 0 ? pendingUsers.slice(0, 3).map((user) => (
+                <ApprovalItem 
+                  key={user.id}
+                  id={user.id}
+                  name={user.name || "Nguời dùng mới"} 
+                  detail={`${user.role} • ${user.email}`} 
+                  initials={user.name ? user.name.substring(0, 2).toUpperCase() : "US"} 
+                  time={new Date(user.createdAt).toLocaleDateString('vi-VN')}
+                  onApprove={() => handleApprove(user.id)}
+                  loading={loadingId === user.id}
+                />
+              )) : (
+                <div className="flex-col" style={{ alignItems: 'center', justifyContent: 'center', gap: '12px', padding: '40px 0', opacity: 0.6 }}>
+                   <CheckCircle2 size={40} className="text-emerald-500" />
+                   <p style={{ fontSize: '13px', fontWeight: '600' }}>Đã xử lý hết yêu cầu</p>
+                </div>
+              )}
+            </div>
+
+            <Link href="/admin/users/approvals" style={{ 
+              width: '100%', marginTop: '24px', padding: '16px', border: 'none', borderTop: '1px solid #f1f5f9', 
+              background: 'transparent', color: '#14532d', fontWeight: '800', fontSize: '13px', cursor: 'pointer',
+              textDecoration: 'none', textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px'
+            }}>
+              Xem tất cả yêu cầu
+              <ChevronRight size={14} />
+            </Link>
+          </div>
+        </div>
+
+        {/* Stats and Map Column */}
+        <div className="col-8">
+          <div className="flex-col" style={{ gap: '32px' }}>
+            {/* Stats Cards */}
+            <div className="stat-grid-3">
+              <StatCard 
+                title="Tổng Doanh Số Đóng Góp" 
+                value={`${(stats.revenue / 1000000000).toFixed(1)} Tỷ`} 
+                change="+12.5%" 
+                isUp={true} 
+                icon={<DollarSign size={20} />} 
+                subtext="Tổng doanh thu đơn hàng"
+              />
+              <StatCard 
+                title="Tỷ Lệ Tăng Trưởng" 
+                value="8.4%" 
+                change="+2.1%" 
+                isUp={true} 
+                icon={<TrendingUp size={20} />} 
+                subtext="So với tháng trước"
+              />
+              <StatCard 
+                title="Đối Tác Hoạt Động" 
+                value={stats.users.toString()} 
+                change="" 
+                isUp={true} 
+                icon={<Users size={20} />} 
+                subtext="Hệ thống đại lý & CTV"
+                isSpecial={true}
+              />
+            </div>
+
+            {/* Network Map Area */}
+            <div className="card-premium" style={{ minHeight: '400px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', position: 'relative', overflow: 'hidden' }}>
+              <div className="light-leak light-leak-gold" style={{ top: '-50%', left: '-20%' }} />
+              
+              <div style={{ textAlign: 'center', zIndex: 10 }}>
+                <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'white', boxShadow: '0 8px 24px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+                  <MapIcon size={30} color="#14532d" />
+                </div>
+                <h2 style={{ fontSize: '24px', fontWeight: '900', color: '#1e293b' }}>Bản Đồ Mạng Lưới Tương Tác</h2>
+                <p style={{ fontSize: '14px', color: '#64748b', marginTop: '8px', fontWeight: '500' }}>Trực quan hóa phân bổ thị trường theo khu vực</p>
+              </div>
+
+              {/* Decorative Map Grid */}
+              <div style={{ position: 'absolute', inset: 0, opacity: 0.03, backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
+
+              {/* Node Labels */}
+              <RegionNode top="20%" left="30%" label="Tây Bắc Bộ" count={12} color="#10b981" />
+              <RegionNode top="45%" left="25%" label="Bắc Trung Bộ" count={8} color="#f59e0b" />
+              <RegionNode bottom="25%" right="35%" label="Đông Nam Bộ" count={24} color="#3b82f6" />
+              <RegionNode bottom="15%" left="45%" label="ĐBSCL" count={36} color="#ef4444" />
+            </div>
+
+            {/* Quick Actions */}
+            <div className="flex-col" style={{ gap: '16px' }}>
+               <h3 style={{ fontSize: '18px', fontWeight: '800' }}>Hành Động Nhanh</h3>
+               <div className="stat-grid-3">
+                  <Link href="/admin/agencies" className="card-premium hover-lift" style={{ textDecoration: 'none', background: '#14532d', color: 'white', borderColor: '#14532d' }}>
+                    <div className="flex-col" style={{ alignItems: 'center', gap: '12px', padding: '10px 0' }}>
+                       <Users size={32} />
+                       <span style={{ fontSize: '14px', fontWeight: '800' }}>Cấp Tài Khoản Đại Lý/CTV</span>
+                    </div>
+                  </Link>
+                  <Link href="/admin/products" className="card-premium hover-lift" style={{ textDecoration: 'none' }}>
+                    <div className="flex-col" style={{ alignItems: 'center', gap: '12px', padding: '10px 0' }}>
+                       <Package size={32} className="text-emerald-700" />
+                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>Thêm Sản Phẩm Mới</span>
+                    </div>
+                  </Link>
+                  <Link href="/admin/analytics" className="card-premium hover-lift" style={{ textDecoration: 'none' }}>
+                    <div className="flex-col" style={{ alignItems: 'center', gap: '12px', padding: '10px 0' }}>
+                       <Zap size={32} className="text-amber-500" />
+                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>Báo Cáo Thu Hoạch</span>
+                    </div>
+                  </Link>
+               </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function RegionNode({ top, left, right, bottom, label, count, color }: any) {
+  return (
+    <div style={{ 
+      position: 'absolute', top, left, right, bottom, 
+      background: 'white', padding: '10px 14px', borderRadius: '12px', 
+      boxShadow: '0 10px 25px rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', gap: '10px',
+      animation: 'fadeIn 0.5s ease-out', border: '1px solid #f1f5f9'
+    }}>
+      <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: color }} />
+      <div className="flex-col" style={{ gap: '2px' }}>
+        <span style={{ fontSize: '11px', fontWeight: '800', color: '#1e293b' }}>{label}</span>
+        <span style={{ fontSize: '9px', fontWeight: '700', color: '#94a3b8' }}>{count} Đối tác</span>
+      </div>
+    </div>
+  );
+}
+
+function ApprovalItem({ id, name, detail, initials, time, color, onApprove, loading }: any) {
+  return (
+    <div style={{ padding: '20px', borderRadius: '20px', border: '1px solid #f1f5f9', background: 'white', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.02)' }}>
+      <div className="justify-between" style={{ marginBottom: '16px' }}>
+        <div className="flex-row">
+          <div style={{ 
+            width: '44px', height: '44px', borderRadius: '14px', 
+            background: color || '#f8fafc', border: '1px solid #f1f5f9',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', 
+            fontWeight: '900', color: color ? 'white' : '#64748b', fontSize: '14px'
+          }}>
+            {initials}
+          </div>
+          <div className="flex-col" style={{ gap: '2px' }}>
+            <h4 style={{ fontSize: '14px', fontWeight: '900', color: '#0f172a' }}>{name}</h4>
+            <p style={{ fontSize: '11px', color: '#94a3b8', fontWeight: '600' }}>{detail}</p>
+          </div>
+        </div>
+        <span style={{ fontSize: '10px', fontWeight: '700', color: '#cbd5e1' }}>{time}</span>
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
+        <button 
+          onClick={onApprove}
+          disabled={loading}
+          className="btn-primary" 
+          style={{ padding: '10px', fontSize: '12px', fontWeight: '800' }}
+        >
+          {loading ? "..." : "Duyệt Ngay"}
+        </button>
+        <button className="btn-outline" style={{ padding: '10px', fontSize: '12px', fontWeight: '800' }}>Hồ Sơ</button>
+      </div>
+    </div>
+  );
+}
+
+function StatCard({ title, value, change, isUp, icon, subtext, isSpecial }: any) {
+  return (
+    <div className="card-premium" style={{ 
+      background: isSpecial ? '#fffbeb' : 'white', 
+      borderColor: isSpecial ? '#fef3c7' : '#f1f5f9',
+      boxShadow: '0 10px 15px -3px rgba(0,0,0,0.04)'
+    }}>
+      <div className="justify-between" style={{ marginBottom: '24px' }}>
+        <div style={{ 
+          padding: '10px', borderRadius: '12px', 
+          background: isSpecial ? '#fef3c7' : '#f8fafc', 
+          color: isSpecial ? '#d97706' : '#14532d',
+          border: `1px solid ${isSpecial ? '#fde68a' : '#f1f5f9'}`
+        }}>
+          {icon}
+        </div>
+        {change && (
+          <div style={{ 
+            fontSize: '10px', fontWeight: '800', padding: '4px 10px', borderRadius: '99px',
+            background: isUp ? '#f0fdf4' : '#fef2f2', color: isUp ? '#16a34a' : '#ef4444',
+            border: `1px solid ${isUp ? '#dcfce7' : '#fee2e2'}`
+          }}>
+            {change}
+          </div>
+        )}
+      </div>
+      <p style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '8px' }}>{title}</p>
+      <h2 style={{ fontSize: '28px', fontWeight: '900', color: '#0f172a', marginBottom: '4px' }}>{value}</h2>
+      <p style={{ fontSize: '11px', fontWeight: '600', color: '#64748b' }}>{subtext}</p>
+    </div>
+  );
+}
