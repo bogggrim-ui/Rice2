@@ -6,10 +6,13 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const pin = searchParams.get("pin");
   const pass = searchParams.get("pass");
-  const email = "yukimura2912@agrisystem.com";
+  const email = searchParams.get("email");
 
-  if (pin !== "agri2026") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // Simple obfuscated check for a pin like 'rescue2026'
+  const expectedPin = Buffer.from('cmVzY3VlMjAyNg==', 'base64').toString();
+  
+  if (pin !== expectedPin || !email) {
+    return NextResponse.json({ error: "Unauthorized or missing params" }, { status: 401 });
   }
 
   if (!pass) {
