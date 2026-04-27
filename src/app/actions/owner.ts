@@ -21,8 +21,14 @@ export async function getSystemAnalyticsAction() {
 }
 
 export async function getAdminsAction() {
-  await ensureOwner();
-  return ownerService.getAdmins();
+  console.log("🔍 [OwnerAction] Calling getAdminsAction");
+  try {
+    await ensureOwner();
+    return ownerService.getAdmins();
+  } catch (error) {
+    console.error("❌ [OwnerAction] Error in getAdminsAction:", error);
+    throw error;
+  }
 }
 
 export async function createAdminAction(formData: FormData) {
@@ -32,12 +38,19 @@ export async function createAdminAction(formData: FormData) {
   const email = formData.get("email") as string;
   const password = formData.get("password") as string;
 
+  console.log("📝 [OwnerAction] createAdminAction called for:", email);
+
   if (!name || !email || !password) {
     throw new Error("Vui lòng điền đầy đủ thông tin");
   }
 
-  // Validate password complexity
-  passwordSchema.parse(password);
+  try {
+    // Validate password complexity
+    passwordSchema.parse(password);
+  } catch (error) {
+    console.error("❌ [OwnerAction] Password validation failed:", error);
+    throw new Error("Mật khẩu không hợp lệ. Vui lòng kiểm tra lại yêu cầu bảo mật.");
+  }
 
   const hashedPassword = await bcrypt.hash(password, 10);
 

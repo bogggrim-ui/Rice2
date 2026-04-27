@@ -26,7 +26,12 @@ export default async function OwnerAdminsPage() {
           <form action={createAdminAction} className="flex-col gap-3">
             <input name="name" type="text" placeholder="Họ và tên" className="form-input" required />
             <input name="email" type="email" placeholder="Email" className="form-input" required />
-            <input name="password" type="password" placeholder="Mật khẩu" className="form-input" required />
+            <div className="flex-col gap-1">
+              <input name="password" type="password" placeholder="Mật khẩu" className="form-input" required />
+              <p style={{ fontSize: '11px', color: '#64748b', marginTop: '4px' }}>
+                * Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.
+              </p>
+            </div>
             <button type="submit" className="btn-primary w-full mt-2">Tạo Tài Khoản</button>
           </form>
         </div>
