@@ -2,10 +2,13 @@
 
 import { auth } from "@/infrastructure/auth/auth";
 import { OrderService } from "@/application/use-cases/OrderService";
+import { EmailService } from "@/application/services/EmailService";
 import { revalidatePath } from "next/cache";
+import { prisma } from "@/lib/prisma";
 import { redirect } from "next/navigation";
 
 const orderService = new OrderService();
+const emailService = new EmailService();
 
 export async function createOrderAction(
   items: { productId: string; quantity: number; price: number }[],
@@ -31,6 +34,17 @@ export async function confirmPaymentAction(formData: FormData) {
 
   try {
     await orderService.finalizeOrderPayment(orderId, referenceCode);
+    
+    // Fetch order for email
+    const order = await prisma.order.findUnique({
+      where: { id: orderId },
+      include: { user: true }
+    });
+    
+    if (order?.user?.email) {
+      await emailService.sendOrderConfirmation(order.user.email, order.orderNumber, Number(order.finalAmount));
+    }
+
     revalidatePath(`/admin/orders/${orderId}`);
     revalidatePath("/admin/products"); // Update inventory counts in UI
     return { success: true };

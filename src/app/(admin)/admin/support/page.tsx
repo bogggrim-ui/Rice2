@@ -1,91 +1,103 @@
+
+import { SupportService } from "@/application/services/SupportService";
 import { 
   HelpCircle, 
   MessageSquare, 
   FileText, 
-  Mail, 
-  Phone,
   Search,
-  ExternalLink,
   ChevronRight,
-  LifeBuoy
+  LifeBuoy,
+  Clock,
+  AlertCircle,
+  Tag
 } from "lucide-react";
+import Link from "next/link";
 
-export default function AdminSupportPage() {
+const supportService = new SupportService();
+
+export default async function AdminSupportPage() {
+  const tickets = await supportService.getAllTickets();
+
   return (
     <div className="flex-col" style={{ gap: '32px' }}>
-      <div className="flex-col" style={{ gap: '8px' }}>
-         <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>Trung Tâm Hỗ Trợ</h1>
-         <p style={{ color: '#64748b', fontWeight: '500' }}>Chúng tôi luôn sẵn sàng hỗ trợ bạn vận hành hệ thống hiệu quả nhất.</p>
-      </div>
-
-      {/* Search Help */}
-      <div className="card-premium" style={{ background: '#14532d', padding: '48px', textAlign: 'center', color: 'white' }}>
-         <h2 style={{ fontSize: '24px', fontWeight: '800', marginBottom: '16px' }}>Bạn cần trợ giúp gì?</h2>
-         <div style={{ position: 'relative', maxWidth: '600px', margin: '0 auto' }}>
-            <Search size={20} style={{ position: 'absolute', left: '20px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }} />
-            <input 
-              placeholder="Tìm kiếm hướng dẫn sử dụng, giải quyết lỗi..." 
-              style={{ width: '100%', padding: '18px 18px 18px 56px', borderRadius: '16px', border: 'none', background: 'white', color: '#0f172a', fontSize: '15px', fontWeight: '500', outline: 'none' }}
-            />
-         </div>
+      <div className="justify-between items-end">
+        <div className="flex-col" style={{ gap: '8px' }}>
+           <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>Quản Lý Hỗ Trợ</h1>
+           <p style={{ color: '#64748b', fontWeight: '500' }}>Tất cả các yêu cầu hỗ trợ từ đại lý và cộng tác viên.</p>
+        </div>
       </div>
 
       <div className="dashboard-grid">
-         {/* Support Categories */}
-         <div className="col-8">
-            <div className="flex-col" style={{ gap: '24px' }}>
-               <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <FileText size={20} className="text-accent" /> Chủ Đề Phổ Biến
-               </h3>
-               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
-                  <HelpCard 
-                    title="Quản lý Kho Hàng" 
-                    desc="Hướng dẫn nhập kho, kiểm kho và điều phối lô hàng theo phương thức FEFO." 
-                  />
-                  <HelpCard 
-                    title="Hệ thống Đại lý" 
-                    desc="Cách thiết lập hoa hồng, phân cấp đại lý và duyệt hồ sơ đối tác." 
-                  />
-                  <HelpCard 
-                    title="Đối soát Tài chính" 
-                    desc="Quy trình thanh toán, tính toán thuế và xuất báo cáo doanh thu." 
-                  />
-                  <HelpCard 
-                    title="Bảo mật Hệ thống" 
-                    desc="Quản lý quyền truy cập, nhật ký hoạt động và bảo mật 2 lớp." 
-                  />
-               </div>
-            </div>
-         </div>
-
-         {/* Contact Sidebar */}
-         <div className="col-4">
-            <div className="flex-col" style={{ gap: '24px' }}>
-               <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <LifeBuoy size={20} className="text-accent" /> Liên Hệ Trực Tiếp
-               </h3>
-               <div className="card-premium">
-                  <div className="flex-col" style={{ gap: '20px' }}>
-                     <ContactItem 
-                       icon={<MessageSquare size={18} />} 
-                       label="Chat trực tuyến" 
-                       value="Hỗ trợ 24/7" 
-                       active
-                     />
-                     <ContactItem 
-                       icon={<Mail size={18} />} 
-                       label="Gửi Email" 
-                       value="support@agri-system.vn" 
-                     />
-                     <ContactItem 
-                       icon={<Phone size={18} />} 
-                       label="Tổng đài" 
-                       value="1900 88xx" 
-                     />
+         <div className="col-12">
+            <div className="card-premium" style={{ padding: '0', overflow: 'hidden' }}>
+               <div style={{ padding: '24px', background: '#f8fafc', borderBottom: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div className="flex-row" style={{ gap: '12px' }}>
+                     <MessageSquare size={20} className="text-accent" />
+                     <h3 style={{ fontSize: '14px', fontWeight: '900', color: '#0f172a', textTransform: 'uppercase' }}>Danh Sách Ticket ({tickets.length})</h3>
                   </div>
-                  <button className="btn-primary" style={{ width: '100%', marginTop: '32px' }}>
-                     GỬI YÊU CẦU HỖ TRỢ
-                  </button>
+               </div>
+
+               <div style={{ overflowX: 'auto' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+                     <thead>
+                        <tr style={{ background: '#f8fafc' }}>
+                           <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Trạng Thái</th>
+                           <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Người Gửi</th>
+                           <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Chủ Đề</th>
+                           <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Mức Độ</th>
+                           <th style={{ padding: '16px 24px', fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Ngày Tạo</th>
+                           <th style={{ padding: '16px 24px' }}></th>
+                        </tr>
+                     </thead>
+                     <tbody>
+                        {tickets.length === 0 ? (
+                           <tr>
+                              <td colSpan={6} style={{ padding: '64px', textAlign: 'center', color: '#94a3b8' }}>
+                                 <LifeBuoy size={48} style={{ margin: '0 auto 16px', opacity: 0.3 }} />
+                                 <p style={{ fontWeight: '800', textTransform: 'uppercase', fontSize: '12px' }}>Chưa có yêu cầu hỗ trợ nào</p>
+                              </td>
+                           </tr>
+                        ) : (
+                           tickets.map((ticket: any) => (
+                              <tr key={ticket.id} style={{ borderBottom: '1px solid #f1f5f9' }} className="hover:bg-slate-50 transition-colors">
+                                 <td style={{ padding: '20px 24px' }}>
+                                    <StatusBadge status={ticket.status} />
+                                 </td>
+                                 <td style={{ padding: '20px 24px' }}>
+                                    <div className="flex-col">
+                                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>{ticket.user.name}</span>
+                                       <span style={{ fontSize: '11px', color: '#94a3b8' }}>{ticket.user.email}</span>
+                                    </div>
+                                 </td>
+                                 <td style={{ padding: '20px 24px' }}>
+                                    <span style={{ fontSize: '14px', fontWeight: '700', color: '#334155' }}>{ticket.subject}</span>
+                                 </td>
+                                 <td style={{ padding: '20px 24px' }}>
+                                    <PriorityBadge priority={ticket.priority} />
+                                 </td>
+                                 <td style={{ padding: '20px 24px' }}>
+                                    <div className="flex-row" style={{ gap: '8px', color: '#64748b' }}>
+                                       <Clock size={14} />
+                                       <span style={{ fontSize: '13px' }}>{new Date(ticket.createdAt).toLocaleDateString("vi-VN")}</span>
+                                    </div>
+                                 </td>
+                                 <td style={{ padding: '20px 24px', textAlign: 'right' }}>
+                                    <Link 
+                                       href={`/admin/support/${ticket.id}`}
+                                       style={{ 
+                                          padding: '8px 16px', borderRadius: '8px', background: '#f1f5f9', 
+                                          color: '#475569', fontSize: '12px', fontWeight: '800', 
+                                          textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: '8px' 
+                                       }}
+                                    >
+                                       CHI TIẾT <ChevronRight size={14} />
+                                    </Link>
+                                 </td>
+                              </tr>
+                           ))
+                        )}
+                     </tbody>
+                  </table>
                </div>
             </div>
          </div>
@@ -94,33 +106,36 @@ export default function AdminSupportPage() {
   );
 }
 
-function HelpCard({ title, desc }: any) {
-  return (
-    <div className="card-premium help-card" style={{ cursor: 'pointer', transition: 'all 0.2s' }}>
-       <h4 style={{ fontSize: '16px', fontWeight: '800', color: '#0f172a', marginBottom: '8px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          {title} <ExternalLink size={14} style={{ color: '#cbd5e1' }} />
-       </h4>
-       <p style={{ fontSize: '13px', color: '#64748b', fontWeight: '500', lineHeight: '1.6' }}>{desc}</p>
-    </div>
-  );
+function StatusBadge({ status }: { status: string }) {
+   const styles: any = {
+      OPEN: { bg: '#fffbeb', text: '#d97706', border: '#fde68a' },
+      IN_PROGRESS: { bg: '#eff6ff', text: '#2563eb', border: '#bfdbfe' },
+      RESOLVED: { bg: '#f0fdf4', text: '#16a34a', border: '#dcfce7' },
+      CLOSED: { bg: '#f8fafc', text: '#64748b', border: '#e2e8f0' },
+   };
+   const s = styles[status] || styles.OPEN;
+   return (
+      <span style={{ 
+         padding: '4px 10px', borderRadius: '99px', fontSize: '10px', fontWeight: '800', 
+         background: s.bg, color: s.text, border: `1px solid ${s.border}`, textTransform: 'uppercase' 
+      }}>
+         {status}
+      </span>
+   );
 }
 
-function ContactItem({ icon, label, value, active }: any) {
-  return (
-    <div className="justify-between">
-       <div className="flex-row">
-          <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: active ? '#f0fdf4' : '#f8fafc', color: active ? '#14532d' : '#94a3b8', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-             {icon}
-          </div>
-          <div className="flex-col" style={{ gap: '2px' }}>
-             <span style={{ fontSize: '11px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase' }}>{label}</span>
-             <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>{value}</span>
-          </div>
-       </div>
-       <ChevronRight size={16} color="#cbd5e1" />
-    </div>
-  );
+function PriorityBadge({ priority }: { priority: string }) {
+   const styles: any = {
+      LOW: { color: '#94a3b8' },
+      MEDIUM: { color: '#2563eb' },
+      HIGH: { color: '#d97706' },
+      URGENT: { color: '#dc2626' },
+   };
+   const s = styles[priority] || styles.LOW;
+   return (
+      <div className="flex-row" style={{ gap: '6px', alignItems: 'center' }}>
+         <AlertCircle size={14} style={{ color: s.color }} />
+         <span style={{ fontSize: '12px', fontWeight: '800', color: s.color }}>{priority}</span>
+      </div>
+   );
 }
-
-
-

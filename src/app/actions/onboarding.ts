@@ -2,9 +2,12 @@
 
 import { auth } from "@/infrastructure/auth/auth";
 import { OnboardingService } from "@/application/use-cases/OnboardingService";
+import { EmailService } from "@/application/services/EmailService";
 import { revalidatePath } from "next/cache";
+import { prisma } from "@/infrastructure/database/client";
 
 const onboardingService = new OnboardingService();
+const emailService = new EmailService();
 
 export async function submitRegistrationAction(formData: FormData) {
   const session = await auth();
@@ -39,6 +42,13 @@ export async function approveKycAction(formData: FormData) {
 
   try {
     await onboardingService.approveKyc(userId, newRole);
+    
+    // Fetch user details for email
+    const user = await prisma.user.findUnique({ where: { id: userId } });
+    if (user?.email) {
+      await emailService.sendWelcomeEmail(user.email, user.name || "Thành viên mới");
+    }
+
     revalidatePath("/admin/kyc");
     return { success: true };
   } catch (error: any) {

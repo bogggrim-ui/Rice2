@@ -8,7 +8,8 @@ import {
   Wallet,
   User,
   LogOut,
-  Sparkles
+  Sparkles,
+  ShieldAlert
 } from "lucide-react";
 
 export default async function PartnerLayout({
@@ -56,6 +57,12 @@ export default async function PartnerLayout({
               </Link>
               <Link href="/partner/wallet" style={navItemStyle}>
                 <Wallet size={16} /> <span>Ví tiền</span>
+              </Link>
+              <Link href="/partner/support" style={navItemStyle}>
+                <ShieldAlert size={16} /> <span>Hỗ trợ</span>
+              </Link>
+              <Link href="/partner/account" style={navItemStyle}>
+                <User size={16} /> <span>Tài khoản</span>
               </Link>
             </nav>
           </div>

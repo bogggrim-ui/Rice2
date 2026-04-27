@@ -5,9 +5,11 @@ import { prisma } from "@/infrastructure/database/client";
 import { revalidatePath } from "next/cache";
 import { TaxService } from "@/application/services/TaxService";
 import { NotificationService } from "@/application/services/NotificationService";
+import { EmailService } from "@/application/services/EmailService";
 
 const taxService = new TaxService();
 const notificationService = new NotificationService();
+const emailService = new EmailService();
 
 /**
  * User requests a withdrawal (Payout).
@@ -118,6 +120,7 @@ export async function handlePayoutDecisionAction(requestId: string, decision: "A
       });
 
       await notificationService.notify(request.userId, "Rút tiền thành công", `Yêu cầu rút ${request.amount.toLocaleString()}đ đã hoàn tất.`, "WALLET");
+      await emailService.sendPayoutStatus(request.user.email!, Number(request.amount), "APPROVED");
 
     } else {
       // REJECTED: Return pending to available
@@ -135,6 +138,7 @@ export async function handlePayoutDecisionAction(requestId: string, decision: "A
       });
 
       await notificationService.notify(request.userId, "Yêu cầu rút tiền bị từ chối", `Lý do: ${adminNote || "Không xác định"}`, "WALLET");
+      await emailService.sendPayoutStatus(request.user.email!, Number(request.amount), "REJECTED", adminNote);
     }
 
     revalidatePath("/(admin)/finance/payouts");

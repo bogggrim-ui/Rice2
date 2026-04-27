@@ -24,6 +24,7 @@
     "@tensorflow/tfjs": "^4.22.0",
     "bcryptjs": "^3.0.3",
     "canvas-confetti": "^1.9.4",
+    "exceljs": "^4.4.0",
     "firebase": "^12.12.1",
     "lucide-react": "^1.8.0",
     "next": "^15.5.15",
@@ -32,6 +33,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^3.8.1",
+    "resend": "^6.12.2",
     "slugify": "^1.6.9",
     "ws": "^8.20.0",
     "zod": "^4.3.6"

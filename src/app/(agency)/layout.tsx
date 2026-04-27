@@ -11,7 +11,8 @@ import {
   LogOut,
   Store,
   Menu,
-  X
+  X,
+  ShieldAlert
 } from "lucide-react";
 import { useState } from "react";
 
@@ -60,6 +61,12 @@ export default function AgencyLayout({
               <Link href="/agency/inventory" style={navItemStyle}>
                 <Package size={16} /> <span>Kho hàng</span>
               </Link>
+              <Link href="/agency/support" style={navItemStyle}>
+                <ShieldAlert size={16} /> <span>Hỗ trợ</span>
+              </Link>
+              <Link href="/agency/account" style={navItemStyle}>
+                <User size={16} /> <span>Tài khoản</span>
+              </Link>
             </nav>
           </div>
 
@@ -102,6 +109,12 @@ export default function AgencyLayout({
            </Link>
            <Link href="/agency/inventory" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
              <Package size={20} /> <span>Kho hàng</span>
+           </Link>
+           <Link href="/agency/support" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <ShieldAlert size={20} /> <span>Hỗ trợ</span>
+           </Link>
+           <Link href="/agency/account" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <User size={20} /> <span>Tài khoản</span>
            </Link>
            
            <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.1)', margin: '20px 0' }} />
