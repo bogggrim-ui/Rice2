@@ -67,6 +67,7 @@ async function main() {
       password: hashedPassword,
       role: "OWNER" as Role,
       status: UserStatus.APPROVED,
+      requiresPasswordChange: false,
     }
   });
 

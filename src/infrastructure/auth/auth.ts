@@ -55,6 +55,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           email: user.email,
           role: user.role,
           kycStatus: user.kycStatus,
+          requiresPasswordChange: user.requiresPasswordChange,
         };
       },
     }),
@@ -77,10 +78,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       if (user) {
         token.role = (user as any).role;
         token.kycStatus = (user as any).kycStatus;
+        token.requiresPasswordChange = (user as any).requiresPasswordChange;
       } else if (token.sub) {
         // Optional: Periodic role sync from DB
-        // const dbUser = await prisma.user.findUnique({ where: { id: token.sub }, select: { role: true } });
-        // token.role = dbUser?.role || token.role;
+        const dbUser = await prisma.user.findUnique({ 
+          where: { id: token.sub }, 
+          select: { role: true, requiresPasswordChange: true } 
+        });
+        token.role = dbUser?.role || token.role;
+        token.requiresPasswordChange = dbUser?.requiresPasswordChange ?? token.requiresPasswordChange;
       }
       return token;
     },

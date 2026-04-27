@@ -255,7 +255,23 @@
 }
 
 
+@media (max-width: 1024px) {
+  .marketplace-header h1 { font-size: 36px; }
+  .products-grid { gap: 20px; }
+  .pd-layout { gap: 32px; }
+}
+
 @media (max-width: 768px) {
+  .products-container { padding: 32px 20px; }
+  .marketplace-header { margin-bottom: 40px; }
+  .marketplace-header h1 { font-size: 28px; }
+  .marketplace-header p { font-size: 15px; }
+  .category-filter-bar { gap: 8px; margin-bottom: 32px; }
+  .category-filter-item { padding: 8px 16px; font-size: 13px; }
   .pd-layout { grid-template-columns: 1fr; }
+  .pd-title { font-size: 28px; }
+  .pd-meta-grid { grid-template-columns: 1fr; }
+  .pd-actions { flex-direction: column; }
+  .btn-buy-now, .btn-ref { width: 100%; }
 }
 

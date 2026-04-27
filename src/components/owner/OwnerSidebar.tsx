@@ -20,20 +20,28 @@ export function OwnerSidebar() {
 
   return (
     <aside className="admin-sidebar owner-sidebar">
-      <div style={{ marginBottom: '48px' }}>
-        <div className="flex-row">
-          <div style={{ 
-            width: '40px', height: '40px', background: '#1e293b', borderRadius: '10px', 
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: '900', fontSize: '20px'
-          }}>O</div>
-          <div>
-            <h2 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', letterSpacing: '-0.5px' }}>AgriSystem</h2>
-            <p style={{ fontSize: '11px', fontWeight: '700', color: '#64748b', textTransform: 'uppercase' }}>Chủ Sở Hữu</p>
+      {/* Brand Logo Section */}
+      <div className="brand-logo-shell">
+        <Link href="/" className="brand-link" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>
+          <div className="brand-logo-wrapper" style={{ 
+            width: '40px', height: '40px', background: '#0f172a', borderRadius: '12px', 
+            display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fbbf24'
+          }}>
+            <LayoutDashboard size={22} />
           </div>
-        </div>
+          <div className="brand-text-group">
+            <span className="brand-name" style={{ fontSize: '18px', fontWeight: '900', color: '#0f172a', letterSpacing: '-0.5px' }}>
+              AGRI<span style={{ color: '#fbbf24' }}>SYSTEM</span>
+            </span>
+            <span className="brand-tagline" style={{ display: 'block', fontSize: '10px', fontWeight: '700', color: '#94a3b8', textTransform: 'uppercase', letterSpacing: '1px' }}>
+              OWNER PANEL
+            </span>
+          </div>
+        </Link>
       </div>
 
-      <nav style={{ flex: 1 }}>
+      <nav className="nav-list">
+        <p className="nav-group-label">Hệ thống</p>
         {navItems.map((item) => {
           const isActive = pathname === item.href || pathname.startsWith(item.href);
           return (
@@ -49,8 +57,20 @@ export function OwnerSidebar() {
         })}
       </nav>
 
-      <div style={{ marginTop: 'auto', paddingTop: '32px' }}>
-        <Link href="/logout" className="nav-item" style={{ color: '#94a3b8' }}>
+      {/* Footer Actions */}
+      <div className="logout-section" style={{ marginTop: 'auto' }}>
+        <div style={{ 
+          padding: '16px', background: 'rgba(251, 191, 36, 0.05)', borderRadius: '16px', 
+          marginBottom: '16px', border: '1px solid rgba(251, 191, 36, 0.1)' 
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
+            <div style={{ width: '6px', height: '6px', background: '#22c55e', borderRadius: '50%' }} />
+            <span style={{ fontSize: '11px', fontWeight: '700', color: '#065f46' }}>Hệ thống ổn định</span>
+          </div>
+          <p style={{ fontSize: '10px', color: '#64748b' }}>Phiên bản v2.0.4 - Premium</p>
+        </div>
+        
+        <Link href="/logout" className="nav-item logout-btn">
           <LogOut size={18} />
           Đăng Xuất
         </Link>

@@ -11,7 +11,13 @@ export async function middleware(request: NextRequest) {
     // In production, integrate Upstash Ratelimit here
   }
 
-  // 2. Role-based Redirects
+  // 2. Force Password Change
+  const requiresChange = (session?.user as any)?.requiresPasswordChange;
+  if (session && requiresChange && path !== '/change-password' && !path.startsWith('/api')) {
+    return NextResponse.redirect(new URL('/change-password', request.url));
+  }
+
+  // 3. Role-based Redirects
   
   // Protect Owner Routes
   if (path.startsWith('/owner')) {
@@ -22,8 +28,6 @@ export async function middleware(request: NextRequest) {
 
   // Protect Admin Routes
   if (path.startsWith('/admin')) {
-    // We allow OWNER to access /admin if needed, but per requirements OWNER "doesn't need remaining functions"
-    // So let's restrict /admin strictly to ADMIN role.
     if (session?.user?.role !== 'ADMIN') {
       return NextResponse.redirect(new URL('/login', request.url));
     }
@@ -33,5 +37,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/owner/:path*', '/api/payouts/:path*'],
+  matcher: ['/admin/:path*', '/owner/:path*', '/agency/:path*', '/partner/:path*', '/api/payouts/:path*'],
 };

@@ -12,6 +12,7 @@ export const authConfig = {
       if (user) {
         token.role = (user as any).role;
         token.kycStatus = (user as any).kycStatus;
+        token.requiresPasswordChange = (user as any).requiresPasswordChange;
       }
       return token;
     },
@@ -22,6 +23,8 @@ export const authConfig = {
         session.user.role = token.role as string;
         // @ts-ignore
         session.user.kycStatus = token.kycStatus as string;
+        // @ts-ignore
+        session.user.requiresPasswordChange = token.requiresPasswordChange as boolean;
       }
       return session;
     },

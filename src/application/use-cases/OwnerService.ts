@@ -63,6 +63,7 @@ export class OwnerService {
         password: data.password, // Should be hashed
         role: "ADMIN" as Role,
         status: "APPROVED",
+        requiresPasswordChange: true,
       },
     });
 

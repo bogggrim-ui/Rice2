@@ -1,11 +1,12 @@
 "use server";
 
-import { signIn } from "@/infrastructure/auth/auth";
+import { signIn, auth } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/client";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
 import { AuthError } from "next-auth";
+import { changePasswordSchema, forceChangePasswordSchema, passwordSchema } from "@/domain/validation/password";
 
 export async function loginWithCredentials(formData: FormData) {
   const identifier = formData.get("identifier") as string;
@@ -43,6 +44,9 @@ export async function registerWithCredentials(data: {
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) return { error: "Email đã được sử dụng" };
 
+    // Validate password complexity
+    passwordSchema.parse(password);
+
     const hashedPassword = await bcrypt.hash(password, 10);
     
     let dbRole: Role = "CUSTOMER";
@@ -69,11 +73,73 @@ export async function registerWithCredentials(data: {
         role: dbRole,
         status: status,
         managedById: managedById,
+        requiresPasswordChange: false,
       } as any
     });
 
     return { success: true, status };
   } catch (error: any) {
     return { error: error.message || "Đã xảy ra lỗi khi đăng ký" };
+  }
+}
+
+export async function changePassword(data: any) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Bạn chưa đăng nhập" };
+
+  try {
+    const validatedData = changePasswordSchema.parse(data);
+
+    const user = await prisma.user.findUnique({
+      where: { id: session.user.id }
+    });
+
+    if (!user || !user.password) return { error: "Không tìm thấy người dùng" };
+
+    const isMatch = await bcrypt.compare(validatedData.currentPassword, user.password);
+    if (!isMatch) return { error: "Mật khẩu hiện tại không đúng" };
+
+    const hashedPassword = await bcrypt.hash(validatedData.newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: {
+        password: hashedPassword,
+        requiresPasswordChange: false
+      } as any
+    });
+
+    return { success: true };
+  } catch (error: any) {
+    if (error.name === "ZodError") {
+      return { error: error.errors[0].message };
+    }
+    return { error: error.message || "Đã xảy ra lỗi" };
+  }
+}
+
+export async function forceChangePassword(data: any) {
+  const session = await auth();
+  if (!session?.user?.id) return { error: "Bạn chưa đăng nhập" };
+
+  try {
+    const validatedData = forceChangePasswordSchema.parse(data);
+
+    const hashedPassword = await bcrypt.hash(validatedData.newPassword, 10);
+
+    await prisma.user.update({
+      where: { id: session.user.id },
+      data: {
+        password: hashedPassword,
+        requiresPasswordChange: false
+      } as any
+    });
+
+    return { success: true };
+  } catch (error: any) {
+    if (error.name === "ZodError") {
+      return { error: error.errors[0].message };
+    }
+    return { error: error.message || "Đã xảy ra lỗi" };
   }
 }

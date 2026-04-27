@@ -3,7 +3,9 @@
 import { ownerService } from "@/application/use-cases/OwnerService";
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
+import { prisma } from "@/infrastructure/database/client";
 import bcrypt from "bcryptjs";
+import { passwordSchema } from "@/domain/validation/password";
 
 async function ensureOwner() {
   const session = await auth();
@@ -34,6 +36,9 @@ export async function createAdminAction(formData: FormData) {
     throw new Error("Vui lòng điền đầy đủ thông tin");
   }
 
+  // Validate password complexity
+  passwordSchema.parse(password);
+
   const hashedPassword = await bcrypt.hash(password, 10);
 
   await ownerService.createAdmin({
@@ -52,4 +57,25 @@ export async function toggleAdminStatusAction(adminId: string, currentStatus: st
   await ownerService.updateAdminStatus(adminId, newStatus as any);
   
   revalidatePath("/owner/admins");
+}
+export async function resetUserPasswordAction(userId: string, formData: FormData) {
+  await ensureOwner();
+  
+  const newPassword = formData.get("newPassword") as string;
+  if (!newPassword) throw new Error("Vui lòng nhập mật khẩu mới");
+
+  // Validate password complexity
+  passwordSchema.parse(newPassword);
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+  await prisma.user.update({
+    where: { id: userId },
+    data: { 
+      password: hashedPassword,
+      requiresPasswordChange: true // Force them to change it again after reset
+    } as any
+  });
+
+  return { success: true };
 }

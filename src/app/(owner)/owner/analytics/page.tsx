@@ -15,143 +15,188 @@ export default async function OwnerAnalyticsPage() {
   const analytics = await getSystemAnalyticsAction();
 
   return (
-    <div className="analytics-container">
-      <div style={{ marginBottom: '32px', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
+    <div className="owner-content">
+      <header className="page-header flex-row justify-between">
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: '800', color: '#0f172a', marginBottom: '8px' }}>Tổng Quan Hệ Thống</h1>
-          <p style={{ color: '#64748b', fontSize: '16px' }}>Báo cáo hiệu suất toàn diện cho chủ sở hữu.</p>
+          <h1 className="page-title">Hệ Thống AgriSystem</h1>
+          <p className="page-subtitle">Chào mừng trở lại, Yukimura. Đây là báo cáo hiệu suất toàn diện của bạn.</p>
         </div>
-        <div style={{ display: 'flex', gap: '12px' }}>
-          <button className="btn-glass flex items-center gap-2"><Clock size={16} /> 7 ngày qua</button>
-          <button className="btn-primary flex items-center gap-2">Xuất báo cáo</button>
+        <div className="flex-row gap-4">
+          <button className="btn-action" style={{ background: '#f1f5f9', color: '#0f172a' }}>
+            <Clock size={16} />
+            7 Ngày Qua
+          </button>
+          <button className="btn-action">
+            <Activity size={16} />
+            Xuất Báo Cáo
+          </button>
         </div>
-      </div>
+      </header>
 
-      {/* KPI Grid */}
-      <div className="grid-4" style={{ marginBottom: '40px' }}>
-        <div className="card-glass p-6">
-          <div className="flex-row justify-between mb-4">
-            <div className="icon-box-blue"><Users size={24} /></div>
-            <span className="badge-success">+12% <ArrowUpRight size={14} /></span>
+      {/* KPI Stats Grid */}
+      <section className="grid-stats">
+        <div className="card-glass">
+          <div className="stat-card-header">
+            <div style={{ background: 'rgba(59, 130, 246, 0.1)', color: '#3b82f6', padding: '12px', borderRadius: '16px' }}>
+              <Users size={24} />
+            </div>
+            <div className="trend-indicator trend-up">
+              <ArrowUpRight size={12} />
+              12.5%
+            </div>
           </div>
-          <p className="text-muted text-sm font-bold uppercase tracking-wider">Tổng Người Dùng</p>
-          <h2 className="text-3xl font-black mt-1">{analytics.totalUsers}</h2>
+          <p className="stat-label">Tổng người dùng</p>
+          <h2 className="stat-value">{analytics.totalUsers}</h2>
         </div>
 
-        <div className="card-glass p-6">
-          <div className="flex-row justify-between mb-4">
-            <div className="icon-box-green"><ShoppingBag size={24} /></div>
-            <span className="badge-success">+5% <ArrowUpRight size={14} /></span>
+        <div className="card-glass">
+          <div className="stat-card-header">
+            <div style={{ background: 'rgba(34, 197, 94, 0.1)', color: '#22c55e', padding: '12px', borderRadius: '16px' }}>
+              <ShoppingBag size={24} />
+            </div>
+            <div className="trend-indicator trend-up">
+              <ArrowUpRight size={12} />
+              5.2%
+            </div>
           </div>
-          <p className="text-muted text-sm font-bold uppercase tracking-wider">Tổng Đơn Hàng</p>
-          <h2 className="text-3xl font-black mt-1">{analytics.totalOrders}</h2>
+          <p className="stat-label">Tổng đơn hàng</p>
+          <h2 className="stat-value">{analytics.totalOrders}</h2>
         </div>
 
-        <div className="card-glass p-6">
-          <div className="flex-row justify-between mb-4">
-            <div className="icon-box-purple"><DollarSign size={24} /></div>
-            <span className="badge-danger">-2% <ArrowDownRight size={14} /></span>
+        <div className="card-glass">
+          <div className="stat-card-header">
+            <div style={{ background: 'rgba(147, 51, 234, 0.1)', color: '#9333ea', padding: '12px', borderRadius: '16px' }}>
+              <DollarSign size={24} />
+            </div>
+            <div className="trend-indicator trend-down">
+              <ArrowDownRight size={12} />
+              2.1%
+            </div>
           </div>
-          <p className="text-muted text-sm font-bold uppercase tracking-wider">Doanh Thu (VNĐ)</p>
-          <h2 className="text-3xl font-black mt-1">{analytics.totalRevenue.toLocaleString()}</h2>
+          <p className="stat-label">Doanh thu (VNĐ)</p>
+          <h2 className="stat-value">{analytics.totalRevenue.toLocaleString()}</h2>
         </div>
 
-        <div className="card-glass p-6">
-          <div className="flex-row justify-between mb-4">
-            <div className="icon-box-orange"><TrendingUp size={24} /></div>
-            <span className="badge-neutral">Ổn định</span>
+        <div className="card-glass">
+          <div className="stat-card-header">
+            <div style={{ background: 'rgba(249, 115, 22, 0.1)', color: '#f97316', padding: '12px', borderRadius: '16px' }}>
+              <TrendingUp size={24} />
+            </div>
+            <div className="trend-indicator trend-up">
+              <ArrowUpRight size={12} />
+              18.5%
+            </div>
           </div>
-          <p className="text-muted text-sm font-bold uppercase tracking-wider">Tăng Trưởng</p>
-          <h2 className="text-3xl font-black mt-1">18.5%</h2>
+          <p className="stat-label">Tăng trưởng tháng</p>
+          <h2 className="stat-value">18.5%</h2>
         </div>
-      </div>
+      </section>
 
-      <div className="grid-2" style={{ marginBottom: '40px' }}>
-        <div className="card-glass p-8">
-          <div className="flex-row justify-between mb-8">
-            <h3 className="text-xl font-bold flex items-center gap-2">
-              <DollarSign size={20} className="text-purple" /> Xu Hướng Doanh Thu
-            </h3>
-            <select className="bg-transparent border-none text-sm font-bold text-muted cursor-pointer">
-              <option>6 tháng qua</option>
-              <option>12 tháng qua</option>
-            </select>
+      {/* Main Charts Section */}
+      <section className="grid-charts" style={{ marginBottom: '32px' }}>
+        <div className="card-glass">
+          <div className="flex-row justify-between" style={{ marginBottom: '32px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>Phân Tích Doanh Thu</h3>
+            <div className="flex-row gap-2">
+              <span style={{ width: '8px', height: '8px', background: '#fbbf24', borderRadius: '50%' }} />
+              <span style={{ fontSize: '12px', fontWeight: '700', color: '#64748b' }}>Dữ liệu thực tế</span>
+            </div>
           </div>
           <RevenueChart data={analytics.revenueTrend} />
         </div>
 
-        <div className="card-glass p-8">
-          <div className="flex-row justify-between mb-8">
-            <h3 className="text-xl font-bold flex items-center gap-2">
-              <Users size={20} className="text-blue" /> Tăng Trưởng Người Dùng
-            </h3>
-          </div>
+        <div className="card-glass">
+          <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '32px' }}>Tăng Trưởng User</h3>
           <UserGrowthChart data={analytics.userTrend} />
         </div>
-      </div>
+      </section>
 
-      <div className="grid-2">
-        {/* Recent Activity */}
-        <div className="card-glass p-8">
-          <div className="flex-row justify-between mb-8">
-            <h3 className="text-xl font-bold">Đơn Hàng Gần Đây</h3>
-            <button className="text-sm font-bold text-primary">Xem tất cả</button>
+      {/* Lower Section: Orders & System Health */}
+      <section className="grid-charts">
+        <div className="card-glass">
+          <div className="flex-row justify-between" style={{ marginBottom: '32px' }}>
+            <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>Đơn Hàng Mới Nhất</h3>
+            <button style={{ background: 'none', border: 'none', color: '#fbbf24', fontSize: '13px', fontWeight: '800', cursor: 'pointer' }}>
+              Tất cả đơn hàng
+            </button>
           </div>
-          <div className="flex-col gap-6">
-            {analytics.recentOrders.map((order: any) => (
-              <div key={order.id} className="flex-row justify-between items-center pb-4 border-b">
-                <div className="flex-row gap-4">
-                  <div className="avatar-sm bg-slate-100">{order.user.name[0]}</div>
-                  <div>
-                    <p className="font-bold">{order.user.name}</p>
-                    <p className="text-xs text-muted flex items-center gap-1"><Clock size={10} /> {new Date(order.createdAt).toLocaleDateString()}</p>
-                  </div>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold text-success">+{Number(order.finalAmount).toLocaleString()} đ</p>
-                  <p className="text-xs text-muted">{order.status}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Khách hàng</th>
+                <th>Ngày đặt</th>
+                <th>Số tiền</th>
+                <th>Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody>
+              {analytics.recentOrders.map((order: any) => (
+                <tr key={order.id}>
+                  <td>
+                    <div className="flex-row">
+                      <div style={{ width: '32px', height: '32px', background: '#f1f5f9', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: '800', fontSize: '12px' }}>
+                        {order.user.name[0]}
+                      </div>
+                      <span style={{ fontWeight: '700' }}>{order.user.name}</span>
+                    </div>
+                  </td>
+                  <td>{new Date(order.createdAt).toLocaleDateString()}</td>
+                  <td style={{ fontWeight: '800', color: '#0f172a' }}>{Number(order.finalAmount).toLocaleString()} đ</td>
+                  <td>
+                    <span className={`status-pill ${order.status === 'COMPLETED' ? 'success' : 'warning'}`}>
+                      {order.status === 'COMPLETED' ? 'Hoàn thành' : 'Chờ xử lý'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
-        {/* System Health */}
-        <div className="card-glass p-8">
-          <h3 className="text-xl font-bold mb-8 flex items-center gap-2">
-            <Activity size={20} className="text-primary" /> Tình Trạng Hệ Thống
-          </h3>
-          <div className="flex-col gap-8">
+        <div className="card-glass">
+          <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a', marginBottom: '32px' }}>Trạng Thái Máy Chủ</h3>
+          
+          <div className="flex-col" style={{ gap: '24px' }}>
             <div>
-              <div className="flex-row justify-between mb-2">
-                <span className="text-sm font-bold">Lưu lượng Server</span>
-                <span className="text-sm text-primary font-bold">64%</span>
+              <div className="flex-row justify-between" style={{ marginBottom: '12px' }}>
+                <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748b' }}>CPU Load</span>
+                <span style={{ fontSize: '13px', fontWeight: '900', color: '#0f172a' }}>42%</span>
               </div>
-              <div className="progress-bar">
-                <div className="progress-fill bg-blue" style={{ width: '64%' }}></div>
+              <div style={{ width: '100%', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ width: '42%', height: '100%', background: 'linear-gradient(90deg, #fbbf24, #f59e0b)', borderRadius: '3px' }} />
               </div>
             </div>
+
             <div>
-              <div className="flex-row justify-between mb-2">
-                <span className="text-sm font-bold">Dung lượng Database</span>
-                <span className="text-sm text-green font-bold">32%</span>
+              <div className="flex-row justify-between" style={{ marginBottom: '12px' }}>
+                <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748b' }}>RAM Usage</span>
+                <span style={{ fontSize: '13px', fontWeight: '900', color: '#0f172a' }}>68%</span>
               </div>
-              <div className="progress-bar">
-                <div className="progress-fill bg-green" style={{ width: '32%' }}></div>
+              <div style={{ width: '100%', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ width: '68%', height: '100%', background: 'linear-gradient(90deg, #3b82f6, #2563eb)', borderRadius: '3px' }} />
               </div>
             </div>
+
             <div>
-              <div className="flex-row justify-between mb-2">
-                <span className="text-sm font-bold">Thời gian phản hồi (ms)</span>
-                <span className="text-sm text-orange font-bold">120ms</span>
+              <div className="flex-row justify-between" style={{ marginBottom: '12px' }}>
+                <span style={{ fontSize: '13px', fontWeight: '700', color: '#64748b' }}>Disk Space</span>
+                <span style={{ fontSize: '13px', fontWeight: '900', color: '#0f172a' }}>12%</span>
               </div>
-              <div className="progress-bar">
-                <div className="progress-fill bg-orange" style={{ width: '85%' }}></div>
+              <div style={{ width: '100%', height: '6px', background: '#f1f5f9', borderRadius: '3px', overflow: 'hidden' }}>
+                <div style={{ width: '12%', height: '100%', background: 'linear-gradient(90deg, #10b981, #059669)', borderRadius: '3px' }} />
               </div>
+            </div>
+
+            <div style={{ marginTop: '16px', padding: '16px', background: '#f0fdf4', borderRadius: '16px', border: '1px solid #dcfce7' }}>
+              <p style={{ fontSize: '12px', color: '#166534', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Activity size={14} />
+                Mọi thứ đang hoạt động tuyệt vời.
+              </p>
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

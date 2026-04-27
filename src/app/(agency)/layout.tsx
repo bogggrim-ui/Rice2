@@ -1,6 +1,7 @@
-import { auth } from "@/infrastructure/auth/auth";
+"use client";
+
+import { useSession } from "next-auth/react";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { 
   Package,
   ShoppingCart,
@@ -8,19 +9,21 @@ import {
   CheckSquare,
   User,
   LogOut,
-  Store
+  Store,
+  Menu,
+  X
 } from "lucide-react";
+import { useState } from "react";
 
-export default async function AgencyLayout({
+export default function AgencyLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
+  const { data: session } = useSession();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
-  if (session?.user?.role !== "AGENCY" && session?.user?.role !== "ADMIN") {
-    redirect("/login");
-  }
+  if (!session) return null;
 
   return (
     <div style={{ minHeight: '100vh', backgroundColor: '#020a05', color: 'white', position: 'relative' }}>
@@ -28,12 +31,12 @@ export default async function AgencyLayout({
       <header style={{ 
         position: 'sticky', 
         top: 0, 
-        zIndex: 100, 
+        zIndex: 1000, 
         backgroundColor: 'rgba(2, 10, 5, 0.8)', 
         backdropFilter: 'blur(16px)', 
         borderBottom: '1px solid rgba(255, 255, 255, 0.05)' 
       }}>
-        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 40px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 24px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '48px' }}>
             <Link href="/agency/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'white' }}>
               <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#064e3b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -44,7 +47,7 @@ export default async function AgencyLayout({
               </span>
             </Link>
 
-            <nav style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <nav className="desktop-nav" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Link href="/agency/dashboard" style={navItemStyle}>
                 <LayoutDashboard size={16} /> <span>Tổng quan</span>
               </Link>
@@ -61,24 +64,65 @@ export default async function AgencyLayout({
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-             <div style={{ textAlign: 'right' }}>
+             <div className="desktop-user-info" style={{ textAlign: 'right' }}>
                <p style={{ fontSize: '14px', fontWeight: '800', color: 'white', margin: 0 }}>{session.user.name}</p>
                <p style={{ fontSize: '10px', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Agency Partner</p>
              </div>
-             <div style={{ width: '40px', height: '40px', borderRadius: '100px', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+             
+             <button 
+               className="mobile-menu-btn"
+               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+               style={{ display: 'none', background: 'none', border: 'none', color: 'white', padding: '8px' }}
+             >
+               {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+             </button>
+
+             <div className="desktop-user-avatar" style={{ width: '40px', height: '40px', borderRadius: '100px', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                <User size={18} />
              </div>
-             <Link href="/api/auth/signout" style={{ width: '40px', height: '40px', borderRadius: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'rgba(255,255,255,0.3)', transition: 'all 0.2s' }}>
-               <LogOut size={18} />
-             </Link>
           </div>
         </div>
       </header>
+
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div style={{ 
+          position: 'fixed', inset: 0, top: '80px', zIndex: 900, 
+          backgroundColor: '#020a05', padding: '40px 24px',
+          display: 'flex', flexDirection: 'column', gap: '16px'
+        }}>
+           <Link href="/agency/dashboard" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <LayoutDashboard size={20} /> <span>Tổng quan</span>
+           </Link>
+           <Link href="/agency/pos" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <ShoppingCart size={20} /> <span>Điểm bán POS</span>
+           </Link>
+           <Link href="/agency/fulfillment" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <CheckSquare size={20} /> <span>Đơn trực tuyến</span>
+           </Link>
+           <Link href="/agency/inventory" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
+             <Package size={20} /> <span>Kho hàng</span>
+           </Link>
+           
+           <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.1)', margin: '20px 0' }} />
+           
+           <Link href="/api/auth/signout" style={{ ...mobileNavItemStyle, color: '#ef4444' }}>
+             <LogOut size={20} /> <span>Đăng xuất</span>
+           </Link>
+        </div>
+      )}
 
       {/* Main Area */}
       <main>
         {children}
       </main>
+
+      <style jsx>{`
+        @media (max-width: 1024px) {
+          .desktop-nav, .desktop-user-info, .desktop-user-avatar { display: none !important; }
+          .mobile-menu-btn { display: block !important; }
+        }
+      `}</style>
     </div>
   );
 }
@@ -94,4 +138,18 @@ const navItemStyle: React.CSSProperties = {
   alignItems: 'center',
   gap: '10px',
   transition: 'all 0.2s'
+};
+
+const mobileNavItemStyle: React.CSSProperties = {
+  padding: '20px',
+  borderRadius: '16px',
+  fontSize: '18px',
+  fontWeight: 800,
+  color: 'white',
+  textDecoration: 'none',
+  display: 'flex',
+  alignItems: 'center',
+  gap: '16px',
+  backgroundColor: 'rgba(255,255,255,0.03)',
+  border: '1px solid rgba(255,255,255,0.05)'
 };

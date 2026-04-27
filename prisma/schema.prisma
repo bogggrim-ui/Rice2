@@ -84,6 +84,7 @@ model User {
 
    // Auth & Management
    password       String?
+   requiresPasswordChange Boolean @default(true)
    status         UserStatus @default(APPROVED)
    managedById    String?
    manager        User?      @relation("AdminManager", fields: [managedById], references: [id])

@@ -60,7 +60,10 @@ body {
 }
 
 /* ── Custom Layout Engine (Replacing broken Tailwind) ── */
-.admin-layout { display: flex; min-height: 100vh; }
+.admin-layout { 
+  display: flex; 
+  min-height: 100vh; 
+}
 
 .admin-sidebar {
   width: 280px;
@@ -72,6 +75,7 @@ body {
   display: flex;
   flex-direction: column;
   z-index: 1000;
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .admin-main {
@@ -79,6 +83,23 @@ body {
   margin-left: 280px;
   padding: 40px 60px;
   min-width: 0;
+  transition: margin-left 0.3s ease;
+}
+
+/* Dashboard Header for Mobile */
+.mobile-topbar {
+  display: none;
+  position: sticky;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  background: white;
+  border-bottom: 1px solid var(--color-border);
+  z-index: 900;
+  padding: 0 20px;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .dashboard-grid {
@@ -94,9 +115,31 @@ body {
 .col-12 { grid-column: span 12; }
 
 @media (max-width: 1024px) {
+  .admin-sidebar {
+    transform: translateX(-100%);
+  }
+  
+  .admin-sidebar.mobile-open {
+    transform: translateX(0);
+    box-shadow: 20px 0 50px rgba(0,0,0,0.1);
+  }
+
+  .admin-main {
+    margin-left: 0;
+    padding: 24px 20px;
+  }
+
+  .mobile-topbar {
+    display: flex;
+  }
+
   .col-4, .col-6, .col-8 { grid-column: span 12; }
-  .dashboard-grid { gap: 20px; }
-  .stat-grid-3 { grid-template-columns: 1fr; }
+  .dashboard-grid { gap: 16px; margin-top: 16px; }
+  .stat-grid-3 { grid-template-columns: 1fr; gap: 16px; }
+  
+  .search-container {
+    width: 100%;
+  }
 }
 
 .flex-row { display: flex; align-items: center; gap: 12px; }
