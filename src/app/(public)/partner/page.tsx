@@ -47,7 +47,11 @@ export default function PartnerLandingPage() {
               <Link href="/register" className="btn-primary" style={{ padding: '20px 40px', fontSize: '16px', borderRadius: '20px' }}>
                  Tìm hiểu cách tham gia <ChevronRight size={20} />
               </Link>
-              <button className="flex-row" style={{ background: 'white', border: '1px solid #e2e8f0', padding: '18px 32px', borderRadius: '20px', gap: '12px', fontWeight: '700', fontSize: '15px', cursor: 'pointer' }}>
+              <button 
+                onClick={() => document.getElementById('advantages')?.scrollIntoView({ behavior: 'smooth' })}
+                className="flex-row" 
+                style={{ background: 'white', border: '1px solid #e2e8f0', padding: '18px 32px', borderRadius: '20px', gap: '12px', fontWeight: '700', fontSize: '15px', cursor: 'pointer' }}
+              >
                  <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#14532d' }}>
                     <Play size={14} fill="currentColor" />
                  </div>
@@ -92,7 +96,7 @@ export default function PartnerLandingPage() {
       </section>
 
       {/* Advantage Section */}
-      <section style={{ padding: '120px 0', background: 'white' }}>
+      <section id="advantages" style={{ padding: '120px 0', background: 'white' }}>
          <div style={{ maxWidth: '1200px', margin: '0 auto', textAlign: 'center' }}>
             <h2 className="font-display-nexus" style={{ fontSize: '48px', fontWeight: '900', color: '#0f172a', marginBottom: '16px', letterSpacing: '-2px' }}>Lợi thế khi là Đối tác</h2>
             <p style={{ maxWidth: '600px', margin: '0 auto 80px', color: '#64748b', fontSize: '18px' }}>

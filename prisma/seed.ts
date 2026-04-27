@@ -71,6 +71,74 @@ async function main() {
     }
   });
 
+  // 4. Create Certifications
+  const certs = [
+    { name: "VietGAP", description: "Thực hành sản xuất nông nghiệp tốt tại Việt Nam", imageUrl: "/leaf-icon.png" },
+    { name: "GlobalGAP", description: "Tiêu chuẩn nông nghiệp quốc tế", imageUrl: "/leaf-icon.png" },
+    { name: "Hữu cơ (Organic)", description: "Nông sản không sử dụng phân bón hóa học", imageUrl: "/leaf-icon.png" },
+  ];
+
+  for (const cert of certs) {
+    await prisma.certification.upsert({
+      where: { name: cert.name },
+      update: cert,
+      create: cert,
+    });
+  }
+
+  // 5. Create a B2B Product with Wholesale Tiers
+  const gaoCategory = await prisma.category.findUnique({ where: { slug: "gao" } });
+  
+  if (gaoCategory) {
+    const b2bProduct = await prisma.product.upsert({
+      where: { slug: "gao-st25-si-xuat-khau" },
+      update: {},
+      create: {
+        name: "Gạo ST25 Đặc Sản (Sỉ Xuất Khẩu)",
+        slug: "gao-st25-si-xuat-khau",
+        sku: "GAO-ST25-B2B",
+        description: "Gạo ST25 thượng hạng, đạt giải nhất gạo ngon nhất thế giới. Hàng sỉ đóng bao 50kg, hỗ trợ vận chuyển container.",
+        basePrice: 22000,
+        unit: "kg",
+        weightKg: 50,
+        categoryId: gaoCategory.id,
+        moq: 500, // 500kg minimum
+        images: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=800"],
+        wholesaleTiers: {
+          create: [
+            { minQty: 1000, price: 21000 },
+            { minQty: 5000, price: 19500 },
+            { minQty: 10000, price: 18000 },
+          ]
+        },
+        certifications: {
+          connect: [
+            { name: "VietGAP" },
+            { name: "GlobalGAP" }
+          ]
+        }
+      }
+    });
+
+    // Add a batch with quality metrics
+    await prisma.batch.create({
+      data: {
+        batchCode: "B2B-ST25-001",
+        productId: b2bProduct.id,
+        warehouseId: "default-warehouse-ka",
+        quantity: 15000,
+        initialQty: 15000,
+        costPrice: 15000,
+        expiryDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year from now
+        receivedAt: new Date(),
+        status: "AVAILABLE",
+        moisture: 13.5,
+        impurity: 0.2,
+        notes: "Lô hàng mới thu hoạch vụ Đông Xuân, tỷ lệ hạt bạc bụng thấp."
+      }
+    });
+  }
+
   console.log("Seed for AgriSystem completed successfully (Sanitized for Production)!");
 
 }

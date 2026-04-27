@@ -64,6 +64,7 @@ export default async function Home() {
       <main className="landing-main">
         <nav className="nav-top">
           <Link href="/products" className="nav-link">Sản phẩm</Link>
+          <Link href="/stories" className="nav-link">Câu chuyện</Link>
           <Link href="/about" className="nav-link">Về chúng tôi</Link>
           <Link href="/register" className="nav-link" style={{ color: '#059669' }}>Trở thành đối tác</Link>
         </nav>

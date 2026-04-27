@@ -59,7 +59,7 @@ export function PublicNavbar() {
             {/* Center Navigation (Desktop) */}
             <div className="nav-menu-center">
               {[
-                { name: 'Marketplace', href: '/marketplace' },
+                { name: 'Marketplace', href: '/products' },
                 { name: 'Câu chuyện', href: '/stories' },
               ].map((item) => (
                 <Link 
@@ -107,7 +107,7 @@ export function PublicNavbar() {
       <div className={`mobile-menu-overlay ${isMobileMenuOpen ? 'open' : ''}`}>
         <div className="mobile-menu-content">
           <div className="mobile-nav-links">
-            <Link href="/marketplace" className="mobile-nav-link">Marketplace</Link>
+            <Link href="/products" className="mobile-nav-link">Marketplace</Link>
             <Link href="/stories" className="mobile-nav-link">Câu chuyện</Link>
             <Link href="/partner" className="mobile-nav-link partner-link">Trở thành đối tác</Link>
           </div>

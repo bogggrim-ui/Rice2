@@ -21,7 +21,12 @@ export default async function MarketplacePage({
       isActive: true,
       category: categorySlug ? { slug: categorySlug } : undefined
     },
-    include: { category: true },
+    include: { 
+      category: true,
+      wholesaleTiers: {
+        orderBy: { minQty: 'asc' }
+      }
+    },
     orderBy: { createdAt: "desc" }
   });
 
@@ -52,36 +57,60 @@ export default async function MarketplacePage({
       </div>
 
       <div className="products-grid">
-        {products.map(p => (
-           <div key={p.id} className="product-card group">
-              <div className="product-image-wrapper">
-                <img 
-                  src={p.images[0] || "/about-hero.png"} 
-                  alt={p.name} 
-                  className="product-image"
-                />
-                <div className="sku-tag">{p.sku}</div>
-              </div>
-              
-              <div className="product-info">
-                <h3>{p.name}</h3>
-                <p className="description line-clamp-2">{p.description}</p>
-                
-                <div className="price-row">
-                  <div className="p-price">
-                    <span>{Number(p.basePrice).toLocaleString()}đ</span>
-                    <span className="unit">/{p.unit}</span>
-                  </div>
-                  <div className="weight-tag">{Number(p.weightKg)}kg</div>
+        {products.length > 0 ? (
+          products.map(p => (
+            <div key={p.id} className="product-card group">
+                <div className="product-image-wrapper">
+                  <img 
+                    src={p.images[0] || "/about-hero.png"} 
+                    alt={p.name} 
+                    className="product-image"
+                  />
+                  <div className="sku-tag">{p.sku}</div>
+                  {p.wholesaleTiers.length > 0 && (
+                    <div className="wholesale-badge-overlay">
+                      SỈ (B2B)
+                    </div>
+                  )}
                 </div>
                 
-                <Link href={`/products/${p.slug}`} className="btn-view-detail">
-                  Xem chi tiết
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 group-hover:translate-x-1 transition-transform"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
-                </Link>
-              </div>
-           </div>
-        ))}
+                <div className="product-info">
+                  <h3>{p.name}</h3>
+                  <p className="description line-clamp-2">{p.description}</p>
+                  
+                  <div className="price-row">
+                    <div className="p-price">
+                      {p.wholesaleTiers.length > 0 ? (
+                        <>
+                          <span className="text-xs block text-slate-400 mb-0.5">Từ:</span>
+                          <span className="text-emerald-400 font-bold">{Number(p.wholesaleTiers[p.wholesaleTiers.length - 1].price).toLocaleString()}đ</span>
+                          <span className="unit">/{p.unit}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>{Number(p.basePrice).toLocaleString()}đ</span>
+                          <span className="unit">/{p.unit}</span>
+                        </>
+                      )}
+                    </div>
+                    {p.moq > 1 && (
+                      <div className="moq-badge-tag">MOQ: {p.moq}{p.unit}</div>
+                    )}
+                  </div>
+                  
+                  <Link href={`/products/${p.slug}`} className="btn-view-detail">
+                    Xem chi tiết
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="ml-2 group-hover:translate-x-1 transition-transform"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+                  </Link>
+                </div>
+            </div>
+          ))
+        ) : (
+          <div className="col-span-full py-20 text-center text-slate-400">
+             <div className="text-4xl mb-4">📦</div>
+             <p>Hiện chưa có sản phẩm nào trong danh mục này.</p>
+          </div>
+        )}
       </div>
     </div>
   );

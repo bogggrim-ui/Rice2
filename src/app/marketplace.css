@@ -275,3 +275,216 @@
   .btn-buy-now, .btn-ref { width: 100%; }
 }
 
+
+/* ── B2B Wholesale Extensions ── */
+.b2b-badge {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: #fbbf24;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: inline-block;
+  margin-bottom: 8px;
+  border: 1px solid #334155;
+}
+
+.wholesale-pricing-table {
+  margin-top: 24px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.wpt-header {
+  background: #f8fafc;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.wpt-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.wpt-row:last-child { border-bottom: none; }
+.wpt-row .qty { font-weight: 600; color: var(--color-text-primary); }
+.wpt-row .price { font-weight: 800; color: var(--color-accent); }
+
+.certifications-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
+
+.cert-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: white;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  transition: all 0.2s;
+}
+
+.cert-badge:hover {
+  border-color: var(--color-accent);
+  transform: translateY(-2px);
+}
+
+.cert-badge i { font-size: 16px; }
+
+.btn-request-quote {
+  width: 100%;
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 99px;
+  background: #1e293b;
+  color: white;
+  border: none;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-request-quote:hover {
+  background: #0f172a;
+  box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
+}
+
+.quality-card {
+  padding: 16px;
+  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
+  border: 1px solid #bbf7d0;
+  border-radius: 12px;
+  margin-bottom: 24px;
+}
+
+.quality-card h5 {
+  font-size: 11px;
+  text-transform: uppercase;
+  color: #166534;
+  margin-bottom: 8px;
+  font-weight: 800;
+}
+
+.quality-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.quality-item { font-size: 14px; font-weight: 700; color: #14532d; }
+.quality-item label { display: block; font-size: 10px; font-weight: 500; opacity: 0.7; }
+
+/* ── RFQ Form Modal ── */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.rfq-modal {
+  background: white;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 20px;
+  padding: 32px;
+  box-shadow: var(--shadow-2xl);
+}
+
+.rfq-modal h2 { font-size: 24px; font-weight: 900; margin-bottom: 24px; color: var(--color-text-primary); }
+
+.rfq-field { margin-bottom: 16px; }
+.rfq-field label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--color-text-secondary); }
+.rfq-field input, .rfq-field textarea {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border);
+  font-size: 14px;
+  background: #f8fafc;
+}
+
+.rfq-modal-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-cancel {
+  flex: 1;
+  padding: 12px;
+  border-radius: 99px;
+  background: #f1f5f9;
+  border: none;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.btn-submit-rfq {
+  flex: 2;
+  padding: 12px;
+  border-radius: 99px;
+  background: var(--color-accent);
+  color: white;
+  border: none;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+
+.wholesale-badge-overlay {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  color: #fbbf24;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.moq-badge-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6366f1;
+  background: #eef2ff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #c7d2fe;
+}

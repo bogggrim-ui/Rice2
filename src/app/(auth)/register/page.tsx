@@ -87,7 +87,8 @@ export default function RegisterPage() {
 
           {/* Action Button - Contact */}
           <div className="flex-col" style={{ gap: '24px' }}>
-             <div 
+             <Link 
+               href="/help"
                style={{ 
                  background: '#14532d', 
                  color: 'white', 
@@ -99,12 +100,13 @@ export default function RegisterPage() {
                  justifyContent: 'center',
                  gap: '12px',
                  fontWeight: '800',
-                 boxShadow: '0 10px 25px rgba(20, 83, 45, 0.2)'
+                 boxShadow: '0 10px 25px rgba(20, 83, 45, 0.2)',
+                 textDecoration: 'none'
                }}
              >
                 <HelpCircle size={20} />
                 LIÊN HỆ QUẢN TRỊ VIÊN
-             </div>
+             </Link>
 
              <p style={{ textAlign: 'center', fontSize: '14px', color: '#475569', fontWeight: '600', lineHeight: '1.6' }}>
                 Vui lòng liên hệ với Admin khu vực hoặc Đại lý trực tiếp của bạn để nhận thông tin đăng nhập và bắt đầu kinh doanh.
