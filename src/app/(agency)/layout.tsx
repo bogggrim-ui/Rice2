@@ -21,9 +21,10 @@ export default function AgencyLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { data: session } = useSession();
+  const { data: session, status } = useSession();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
+  if (status === "loading") return null;
   if (!session) return null;
 
   return (
