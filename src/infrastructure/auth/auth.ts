@@ -20,14 +20,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const identifier = credentials.identifier as string;
 
         // Search by email OR phone
-        const user = (await prisma.user.findFirst({
-          where: {
-            OR: [
-              { email: identifier },
-              { phone: identifier },
-            ],
-          },
-        })) as any;
+        let user;
+        try {
+          user = (await prisma.user.findFirst({
+            where: {
+              OR: [
+                { email: { equals: identifier, mode: 'insensitive' } },
+                { phone: identifier },
+              ],
+            },
+          })) as any;
+        } catch (dbError) {
+          console.error("Database error during authorize:", dbError);
+          throw new Error("Lỗi kết nối cơ sở dữ liệu");
+        }
 
         if (!user || !user.password) {
           throw new Error("Không tìm thấy người dùng hoặc tài khoản chưa thiết lập mật khẩu");
