@@ -72,9 +72,9 @@ export class InventoryService {
     return batch;
   }
 
-  async getInventoryOverview() {
+  async getInventoryOverview(filters?: { agencyId?: string; warehouseId?: string }) {
     const products = await this.repo.getAllProducts();
-    const batches = await this.repo.getInventorySummary();
+    const batches = await this.repo.getInventorySummary(filters);
 
     return products.map(p => {
       const batchInfo = batches.find((b: any) => b.productId === p.id);

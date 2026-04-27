@@ -12,8 +12,10 @@ import { InventoryTable } from "@/components/admin/InventoryTable";
 
 const inventoryService = new InventoryService();
 
-export default async function AdminInventoryPage() {
-  const products = await inventoryService.getInventoryOverview();
+export default async function AdminInventoryPage(props: { searchParams: Promise<{ agencyId?: string }> }) {
+  const searchParams = await props.searchParams;
+  const agencyId = searchParams.agencyId;
+  const products = await inventoryService.getInventoryOverview({ agencyId });
   
   // Calculate aggregate stats
   const totalStock = products.reduce((sum, p) => sum + p.stock, 0);
@@ -33,6 +35,16 @@ export default async function AdminInventoryPage() {
            </div>
            <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1.5px', fontFamily: "'Manrope', sans-serif" }}>Quản trị Kho Hàng</h1>
            <p style={{ color: '#64748b', fontWeight: '500' }}>Điều phối nguồn cung và theo dõi biến động tồn kho hệ thống.</p>
+           {agencyId && (
+             <div className="flex-row" style={{ gap: '12px', marginTop: '16px', alignItems: 'center' }}>
+                <div style={{ background: '#f0fdf4', color: '#14532d', padding: '6px 12px', borderRadius: '8px', fontSize: '11px', fontWeight: '800', border: '1px solid #dcfce7' }}>
+                  ĐANG LỌC THEO ĐẠI LÝ: {agencyId.slice(0,8)}
+                </div>
+                <Link href="/admin/inventory" style={{ fontSize: '11px', fontWeight: '800', color: '#64748b', textDecoration: 'underline' }}>
+                  Xóa bộ lọc
+                </Link>
+             </div>
+           )}
         </div>
 
         <div className="flex-row" style={{ gap: '12px' }}>

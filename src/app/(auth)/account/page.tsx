@@ -219,18 +219,18 @@ export default async function AccountPage() {
 
               {/* Utility Buttons */}
               <div style={{ display: 'flex', justifyContent: 'center', gap: '16px' }}>
-                 <Link href="/" className="footer-utility-btn">
-                    <Home size={14} />
-                    <span>Về Trang chủ</span>
-                 </Link>
-                 <Link href="/admin/support" className="footer-utility-btn">
-                    <HelpCircle size={14} />
-                    <span>Hỗ trợ</span>
-                 </Link>
-                 <Link href="/privacy" className="footer-utility-btn">
-                    <FileText size={14} />
-                    <span>Chính sách</span>
-                 </Link>
+                  <Link href="/account/security" className="footer-utility-btn">
+                     <Shield size={14} />
+                     <span>Bảo mật</span>
+                  </Link>
+                  <Link href="/" className="footer-utility-btn">
+                     <Home size={14} />
+                     <span>Về Trang chủ</span>
+                  </Link>
+                  <Link href="/admin/support" className="footer-utility-btn">
+                     <HelpCircle size={14} />
+                     <span>Hỗ trợ</span>
+                  </Link>
               </div>
 
               {/* Danger Zone */}

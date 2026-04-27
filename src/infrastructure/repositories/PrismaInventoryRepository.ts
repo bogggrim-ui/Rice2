@@ -55,12 +55,19 @@ export class PrismaInventoryRepository implements IInventoryRepository {
     return batches.map(this.mapBatch);
   }
 
-  async getInventorySummary(): Promise<any> {
-    // Aggregation logic for dashboard
+  async getInventorySummary(filters?: { agencyId?: string; warehouseId?: string }): Promise<any> {
+    const where: any = { status: 'AVAILABLE' };
+    
+    if (filters?.warehouseId) {
+      where.warehouseId = filters.warehouseId;
+    } else if (filters?.agencyId) {
+      where.warehouse = { agencyId: filters.agencyId };
+    }
+
     const summary = await prisma.batch.groupBy({
       by: ['productId'],
       _sum: { quantity: true },
-      where: { status: 'AVAILABLE' }
+      where
     });
     return summary;
   }

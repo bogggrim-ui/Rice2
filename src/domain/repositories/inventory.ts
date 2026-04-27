@@ -15,5 +15,5 @@ export interface IInventoryRepository {
   // Batch / Inventory Management (FEFO)
   createBatch(data: Omit<Batch, 'id' | 'receivedAt' | 'version'>): Promise<Batch>;
   getBatchesByProduct(productId: string): Promise<Batch[]>;
-  getInventorySummary(): Promise<any>;
+  getInventorySummary(filters?: { agencyId?: string; warehouseId?: string }): Promise<any>;
 }
