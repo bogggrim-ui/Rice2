@@ -1,6 +1,5 @@
 
-import { OrderService } from "@/application/use-cases/OrderService";
-import { VietQRService } from "@/application/services/VietQRService";
+import { registry } from "@/application/registry";
 import { confirmPaymentAction } from "@/app/actions/orders";
 import { notFound } from "next/navigation";
 import { 
@@ -26,8 +25,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-const orderService = new OrderService();
-const vietQrService = new VietQRService();
+const orderService = registry.orderService;
+const vietQrService = registry.vietQrService;
 
 export default async function OrderDetailsPage({
   params,

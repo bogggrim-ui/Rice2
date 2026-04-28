@@ -3,9 +3,9 @@
 import { auth } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/client";
 import { revalidatePath } from "next/cache";
-import { AuditService } from "@/application/use-cases/AuditService";
+import { registry } from "@/application/registry";
 
-const auditService = new AuditService();
+const auditService = registry.auditService;
 
 /**
  * User submits KYC (Identity card) data.

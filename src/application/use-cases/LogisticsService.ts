@@ -1,6 +1,7 @@
 import { prisma } from "../../infrastructure/database/client";
+import { ILogisticsService } from "../interfaces/services";
 
-export class LogisticsService {
+export class LogisticsService implements ILogisticsService {
   /**
    * Calculates distance between two points in KM using the Haversine formula
    */

@@ -1,10 +1,10 @@
-import { AnalyticsService } from "@/application/use-cases/AnalyticsService";
+import { registry } from "@/application/registry";
 import { auth } from "@/infrastructure/auth/auth";
 import { redirect } from "next/navigation";
 import { DashboardClient } from "@/components/admin/DashboardClient";
 import { getUnassignedPendingUsers } from "@/app/actions/admin";
 
-const analyticsService = new AnalyticsService();
+const analyticsService = registry.analyticsService;
 
 export default async function AdminDashboardPage() {
   const session = await auth();

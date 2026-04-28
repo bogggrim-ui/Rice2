@@ -1,5 +1,5 @@
 import { auth } from "@/infrastructure/auth/auth";
-import { AnalyticsService } from "@/application/use-cases/AnalyticsService";
+import { registry } from "@/application/registry";
 import { redirect } from "next/navigation";
 import { 
   Shield, 
@@ -20,15 +20,14 @@ import {
   Lock
 } from "lucide-react";
 import Link from "next/link";
-import { RefillService } from "@/application/services/RefillService";
 import { RefillPredictor } from "@/components/analytics/RefillPredictor";
 import { KycSubmission } from "@/components/marketplace/KycSubmission";
 import { PayoutWidget } from "@/components/marketplace/PayoutWidget";
 import { ReferralWidget } from "@/components/marketplace/ReferralWidget";
 import "./account.css";
 
-const analyticsService = new AnalyticsService();
-const refillService = new RefillService();
+const analyticsService = registry.analyticsService;
+const refillService = registry.refillService;
 
 export default async function AccountPage() {
   const session = await auth();

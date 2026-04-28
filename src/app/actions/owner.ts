@@ -1,6 +1,8 @@
 "use server";
 
-import { ownerService } from "@/application/use-cases/OwnerService";
+import { registry } from "@/application/registry";
+
+const ownerService = registry.ownerService;
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/infrastructure/database/client";

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 
 
-import { InventoryService } from "@/application/services/InventoryService";
+import { registry } from "@/application/registry";
 
-const inventoryService = new InventoryService();
+const inventoryService = registry.inventoryService;
 
 export async function GET(req: Request) {
   // Security: Verify CRON secret

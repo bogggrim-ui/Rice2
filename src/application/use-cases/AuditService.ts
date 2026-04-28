@@ -1,6 +1,7 @@
 import { prisma } from "../../infrastructure/database/client";
+import { IAuditService } from "../interfaces/services";
 
-export class AuditService {
+export class AuditService implements IAuditService {
   /**
    * Log a security or business critical action
    */

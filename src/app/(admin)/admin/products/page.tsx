@@ -1,4 +1,4 @@
-import { InventoryService } from "@/application/use-cases/InventoryService";
+import { registry } from "@/application/registry";
 import { upsertProductAction } from "@/app/actions/products";
 import { 
   Plus, 
@@ -13,7 +13,7 @@ import {
   FileDown
 } from "lucide-react";
 
-const inventoryService = new InventoryService();
+const inventoryService = registry.inventoryService;
 
 export default async function AdminProductsPage() {
   const products = await inventoryService.getInventoryOverview();

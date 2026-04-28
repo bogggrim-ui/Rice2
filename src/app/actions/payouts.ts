@@ -3,13 +3,11 @@
 import { auth } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/client";
 import { revalidatePath } from "next/cache";
-import { TaxService } from "@/application/services/TaxService";
-import { NotificationService } from "@/application/services/NotificationService";
-import { EmailService } from "@/application/services/EmailService";
+import { registry } from "@/application/registry";
 
-const taxService = new TaxService();
-const notificationService = new NotificationService();
-const emailService = new EmailService();
+const taxService = registry.taxService;
+const notificationService = registry.notificationService;
+const emailService = registry.emailService;
 
 /**
  * User requests a withdrawal (Payout).

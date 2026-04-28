@@ -1,5 +1,5 @@
 
-import { SupportService } from "@/application/services/SupportService";
+import { registry } from "@/application/registry";
 import { 
   HelpCircle, 
   MessageSquare, 
@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
-const supportService = new SupportService();
+const supportService = registry.supportService;
 
 export default async function AdminSupportPage() {
   const tickets = await supportService.getAllTickets();

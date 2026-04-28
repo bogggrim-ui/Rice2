@@ -1,14 +1,12 @@
 "use server";
 
 import { auth } from "@/infrastructure/auth/auth";
-import { OrderService } from "@/application/use-cases/OrderService";
-import { EmailService } from "@/application/services/EmailService";
+import { registry } from "@/application/registry";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/infrastructure/database/client";
-import { redirect } from "next/navigation";
 
-const orderService = new OrderService();
-const emailService = new EmailService();
+const orderService = registry.orderService;
+const emailService = registry.emailService;
 
 export async function createOrderAction(
   items: { productId: string; quantity: number; price: number }[],

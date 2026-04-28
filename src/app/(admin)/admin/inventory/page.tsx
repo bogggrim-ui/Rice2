@@ -1,4 +1,4 @@
-import { InventoryService } from "@/application/use-cases/InventoryService";
+import { registry } from "@/application/registry";
 import { 
   AlertTriangle, 
   Plus, 
@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import { InventoryTable } from "@/components/admin/InventoryTable";
 
-const inventoryService = new InventoryService();
+const inventoryService = registry.inventoryService;
 
 export default async function AdminInventoryPage(props: { searchParams: Promise<{ agencyId?: string }> }) {
   const searchParams = await props.searchParams;

@@ -1,13 +1,12 @@
 "use server";
 
 import { auth } from "@/infrastructure/auth/auth";
-import { OnboardingService } from "@/application/use-cases/OnboardingService";
-import { EmailService } from "@/application/services/EmailService";
+import { registry } from "@/application/registry";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/infrastructure/database/client";
 
-const onboardingService = new OnboardingService();
-const emailService = new EmailService();
+const onboardingService = registry.onboardingService;
+const emailService = registry.emailService;
 
 export async function submitRegistrationAction(formData: FormData) {
   const session = await auth();

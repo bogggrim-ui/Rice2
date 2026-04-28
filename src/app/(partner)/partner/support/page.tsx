@@ -1,5 +1,5 @@
 
-import { SupportService } from "@/application/services/SupportService";
+import { registry } from "@/application/registry";
 import { auth } from "@/infrastructure/auth/auth";
 import { 
   MessageSquare, 
@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import { createTicketAction } from "@/app/actions/support";
 
-const supportService = new SupportService();
+const supportService = registry.supportService;
 
 export default async function PartnerSupportPage() {
   const session = await auth();

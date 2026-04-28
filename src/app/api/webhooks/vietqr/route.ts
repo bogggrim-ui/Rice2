@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 
 
-import { OrderService } from "@/application/use-cases/OrderService";
+import { registry } from "@/application/registry";
 
-const orderService = new OrderService();
+const orderService = registry.orderService;
 
 export async function POST(req: NextRequest) {
   try {

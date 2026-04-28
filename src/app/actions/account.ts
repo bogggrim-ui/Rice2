@@ -3,11 +3,11 @@
 import { auth } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/client";
 import { revalidatePath } from "next/cache";
-import { AuditService } from "@/application/use-cases/AuditService";
+import { registry } from "@/application/registry";
 import bcrypt from "bcryptjs";
 import { changePasswordSchema } from "@/domain/validation/password";
 
-const auditService = new AuditService();
+const auditService = registry.auditService;
 
 /**
  * Updates basic profile information.

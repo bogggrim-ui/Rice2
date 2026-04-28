@@ -1,13 +1,13 @@
 
 "use server";
 
-import { SupportService } from "@/application/services/SupportService";
+import { registry } from "@/application/registry";
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 // @ts-ignore
 import { TicketStatus, TicketPriority } from "@prisma/client";
 
-const supportService = new SupportService();
+const supportService = registry.supportService;
 
 export async function createTicketAction(formData: FormData) {
   const session = await auth();

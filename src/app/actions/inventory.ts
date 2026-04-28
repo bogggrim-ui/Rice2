@@ -1,9 +1,9 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { InventoryService } from "@/application/use-cases/InventoryService";
+import { registry } from "@/application/registry";
 
-const inventoryService = new InventoryService();
+const inventoryService = registry.inventoryService;
 
 export async function createProductAction(formData: FormData) {
   const name = formData.get("name") as string;

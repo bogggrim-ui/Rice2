@@ -1,60 +1,84 @@
 @echo off
 setlocal enabledelayedexpansion
 
-:: --- TU DONG YEU CAU QUYEN ADMIN ---
-:check_Permissions
-    net session >nul 2>&1
-    if %errorLevel% == 0 (
-        goto :admin_tasks
-    ) else (
-        echo [>] Dang yeu cau quyen Administrator de cai dat Docker...
-        powershell -Command "Start-Process -FilePath '%0' -Verb RunAs"
-        exit /b
-    )
-
-:admin_tasks
-title AgriSystem Starter (Admin Mode)
+title AgriSystem Starter
 echo ==========================================
 echo    DANG KHOI DONG HE THONG NONG NGHIEP
 echo ==========================================
 echo.
 
-:: 1. Kiem tra Docker
+:: 0. Kiem tra .env
+if not exist ".env" (
+    echo [!] Khong tim thay file .env.
+    echo [>] Dang tao file .env tu .env.example...
+    copy .env.example .env
+    echo [!] VUI LONG MO FILE .env DE CAU HINH CAC KEY CAN THIET.
+    echo.
+)
+
+:: 1. Kiem tra Node Modules
+if not exist "node_modules\" (
+    echo [!] Khong tim thay node_modules.
+    echo [>] Dang cai dat cac thu vien (npm install)...
+    call npm install
+    if !ERRORLEVEL! NEQ 0 (
+        echo [X] Loi khi cai dat thu vien.
+        pause
+        exit /b
+    )
+)
+
+:: 2. Kiem tra Docker
 docker --version >nul 2>&1
 if %ERRORLEVEL% NEQ 0 (
-    echo [!] Khong tim thay Docker tren may.
-    echo [>] Dang tu dong tai va cai dat Docker cho ban qua Windows Package Manager...
+    echo [!] Khong tim thay Docker tren may nay.
     echo.
+    echo [LUA CHON]:
+    echo [1] Tu dong tai va cai dat Docker (Yeu cau quyen Admin)
+    echo [2] Bo qua Docker (Dung Cloud Database nhu Neon/Supabase)
+    echo.
+    set /p choice="Nhap lua chon cua ban (1/2): "
     
-    winget install -e --id Docker.DockerDesktop --accept-package-agreements --accept-source-agreements
-    
-    if !ERRORLEVEL! EQU 0 (
-        echo.
-        echo [OK] Docker Desktop dang duoc cai dat. 
-        echo [!] Sau khi cai xong, ban CAN MO Docker Desktop tu Start Menu.
-        echo [!] Sau khi icon ca voi hien len o goc man hinh, hay chay lai file nay.
+    if "!choice!"=="1" (
+        powershell -Command "Start-Process -FilePath 'powershell' -ArgumentList 'winget install -e --id Docker.DockerDesktop --accept-package-agreements' -Verb RunAs"
+        echo [!] Sau khi cai xong Docker, hay chay lai file nay.
+        pause
+        exit /b
     ) else (
-        echo [X] Khong the tu dong cai dat. Vui long tai thu cong tai: https://www.docker.com/products/docker-desktop/
+        echo [+] Ban da chon dung Cloud Database.
+        echo [!] Hay chac chan DATABASE_URL trong .env da duoc cau hinh dung.
+        goto :prisma_gen
     )
-    pause
-    exit /b
 )
 
-:: 2. Chay Docker Compose
-echo [+] Dang khoi dong Database...
-cd /d "%~dp0"
+:: 3. Khoi dong Database (Docker)
+echo [+] Dang kiem tra va khoi dong Database (Docker)...
 call npm run db:up
-
 if %ERRORLEVEL% NEQ 0 (
-    echo.
-    echo [!] Co loi xay ra khi chay Docker. Hay chac chan Docker Desktop dang mo.
+    echo [!] Khong the chay Docker. Co the do Docker Desktop chua mo hoac bi loi.
+    set /p skip_docker="Ban co muon bo qua Docker va dung Cloud DB khong? (y/n): "
+    if /i "!skip_docker!"=="y" (
+        goto :prisma_gen
+    ) else (
+        pause
+        exit /b
+    )
+)
+
+:prisma_gen
+:: 4. Prisma Generate
+echo [+] Dang cap nhat Database Client (Prisma)...
+call npx prisma generate
+if %ERRORLEVEL% NEQ 0 (
+    echo [!] Loi khi chay prisma generate. Vui long kiem tra DATABASE_URL trong .env
     pause
     exit /b
 )
 
-:: 3. Chay Next.js
+:: 5. Chay App
 echo.
-echo [+] Dang khoi dong Giao dien (Next.js)...
+echo [+] MOI THU DA SAN SANG!
+echo [+] Dang khoi dong Giao dien tai http://localhost:3000
 echo.
 call npm run dev
 pause

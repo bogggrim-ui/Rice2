@@ -1,5 +1,5 @@
 
-import { SupportService } from "@/application/services/SupportService";
+import { registry } from "@/application/registry";
 import { 
   ArrowLeft,
   User,
@@ -15,7 +15,7 @@ import { notFound } from "next/navigation";
 import { addTicketMessageAction, updateTicketStatusAction } from "@/app/actions/support";
 import { auth } from "@/infrastructure/auth/auth";
 
-const supportService = new SupportService();
+const supportService = registry.supportService;
 
 export default async function TicketDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

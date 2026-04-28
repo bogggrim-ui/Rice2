@@ -82,4 +82,3 @@ export class OwnerService {
   }
 }
 
-export const ownerService = new OwnerService();

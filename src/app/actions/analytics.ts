@@ -1,12 +1,13 @@
 "use server";
 
-import { AdvancedAnalyticsService, AnalyticsFilter } from "@/application/services/AdvancedAnalyticsService";
-import { AIInsightService, DataSummary } from "@/application/services/AIInsightService";
+import { registry } from "@/application/registry";
+import { AnalyticsFilter } from "@/application/services/AdvancedAnalyticsService";
+import { DataSummary } from "@/application/services/AIInsightService";
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 
-const analyticsService = new AdvancedAnalyticsService();
-const aiService = new AIInsightService();
+const analyticsService = registry.advancedAnalyticsService;
+const aiService = registry.aiInsightService;
 
 // Define System Admins - These are the only ones allowed to see this page
 const SYSTEM_ADMIN_EMAILS = (process.env.SYSTEM_ADMIN_EMAILS || "").split(",").map(e => e.trim());

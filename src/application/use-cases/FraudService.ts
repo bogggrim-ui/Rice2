@@ -1,9 +1,8 @@
 import { prisma } from "../../infrastructure/database/client";
-import { AuditService } from "./AuditService";
-
-const auditService = new AuditService();
+import { IAuditService } from "../interfaces/services";
 
 export class FraudService {
+  constructor(private auditService: IAuditService) {}
   /**
    * SELF-BOOSTING DETECTION:
    * Detects if an affiliate accounts for a sudden spike of orders (>10) 
@@ -36,7 +35,7 @@ export class FraudService {
     });
 
     if (clusterCount > 10) {
-      await auditService.logAction(
+      await this.auditService.logAction(
         order.userId,
         "FRAUD_DETECTED",
         "Order",

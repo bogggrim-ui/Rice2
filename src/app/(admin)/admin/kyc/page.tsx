@@ -1,4 +1,4 @@
-import { OnboardingService } from "@/application/use-cases/OnboardingService";
+import { registry } from "@/application/registry";
 import { approveKycAction } from "@/app/actions/onboarding";
 import { 
   ShieldCheck, 
@@ -16,7 +16,7 @@ import {
   FileSearch
 } from "lucide-react";
 
-const onboardingService = new OnboardingService();
+const onboardingService = registry.onboardingService;
 
 export default async function AdminKycPage() {
   const pendingUsers = await onboardingService.getPendingKyc();

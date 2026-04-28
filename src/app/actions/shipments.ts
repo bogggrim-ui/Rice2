@@ -1,10 +1,10 @@
 "use server";
 
 import { auth } from "@/infrastructure/auth/auth";
-import { OrderService } from "@/application/use-cases/OrderService";
+import { registry } from "@/application/registry";
 import { revalidatePath } from "next/cache";
 
-const orderService = new OrderService();
+const orderService = registry.orderService;
 
 export async function completeOrderAction(formData: FormData) {
   const session = await auth();

@@ -1,4 +1,4 @@
-import { OrderService } from "@/application/use-cases/OrderService";
+import { registry } from "@/application/registry";
 import { completeOrderAction } from "@/app/actions/shipments";
 import { 
   Truck, 
@@ -16,7 +16,7 @@ import {
   ChevronRight
 } from "lucide-react";
 
-const orderService = new OrderService();
+const orderService = registry.orderService;
 
 export default async function AdminShipmentsPage() {
   const activeShipments = await orderService.getActiveShipments();

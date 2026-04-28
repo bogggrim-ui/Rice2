@@ -1,16 +1,20 @@
 import { prisma } from "../../infrastructure/database/client";
-import { OrderStatus, PaymentStatus, InventoryStatus } from "@prisma/client";
-import { CommissionService } from "./CommissionService";
-import { LogisticsService } from "./LogisticsService";
-import { AuditService } from "./AuditService";
-import { NotificationService } from "../services/NotificationService";
-
-const commissionService = new CommissionService();
-const logisticsService = new LogisticsService();
-const auditService = new AuditService();
-const notificationService = new NotificationService();
+import { OrderStatus, PaymentStatus, InventoryStatus, Prisma } from "@prisma/client";
+import { 
+  ICommissionService, 
+  IAuditService, 
+  INotificationService 
+} from "../interfaces/services";
+import { FulfillmentService } from "./FulfillmentService";
 
 export class OrderService {
+  constructor(
+    private commissionService: ICommissionService,
+    private fulfillmentService: FulfillmentService,
+    private auditService: IAuditService,
+    private notificationService: INotificationService
+  ) {}
+
   /**
    * Creates a draft order with shipping info and coordinates.
    */
@@ -23,12 +27,13 @@ export class OrderService {
 
     return prisma.$transaction(async (tx) => {
       const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+      const reservationExpiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
 
       const order = await tx.order.create({
         data: {
           orderNumber,
           userId,
-          status: "DRAFT",
+          status: "PENDING_PAYMENT",
           totalAmount,
           finalAmount: totalAmount,
           recipientName: shippingInfo?.name,
@@ -36,6 +41,7 @@ export class OrderService {
           shippingAddress: shippingInfo?.address,
           latitude: shippingInfo?.lat,
           longitude: shippingInfo?.lon,
+          reservationExpiresAt,
           items: {
             create: items.map((item) => ({
               productId: item.productId,
@@ -47,6 +53,14 @@ export class OrderService {
         },
         include: { items: true },
       });
+
+      // DEEP FULFILLMENT: Allocate inventory
+      await this.fulfillmentService.allocate(
+        order.id, 
+        items, 
+        shippingInfo?.lat && shippingInfo?.lon ? { lat: shippingInfo.lat, lon: shippingInfo.lon } : undefined,
+        tx
+      );
 
       return order;
     });
@@ -72,8 +86,11 @@ export class OrderService {
         data: { status: "CANCELLED" }
       });
 
+      // DEEP FULFILLMENT: Release stock
+      await this.fulfillmentService.release(orderId, tx);
+
       // Audit Log
-      await auditService.logAction(
+      await this.auditService.logAction(
         userId || "SYSTEM",
         "ORDER_CANCELLED",
         "Order",
@@ -99,59 +116,20 @@ export class OrderService {
         throw new Error("Đơn hàng không tồn tại hoặc đã được thanh toán");
       }
 
-      // 1. Stock Deduction (Nearest Warehouse + FEFO)
-      // Logic for warehouse selection and FEFO batch deduction
-      for (const item of order.items) {
-        let warehouseId: string | undefined;
-        
-        if (order.latitude && order.longitude) {
-          const nearest = await logisticsService.findNearestWarehouse(
-            Number(order.latitude), 
-            Number(order.longitude), 
-            item.productId, 
-            item.quantity
-          );
-          if (nearest) warehouseId = nearest.id;
-        }
+      // Mark reservations as consumed (by deleting them)
+      // The actual stock was already decremented during reservation
+      await tx.inventoryReservation.deleteMany({
+        where: { orderId }
+      });
 
-        let remainingToDeduct = item.quantity;
-        const batches = await tx.batch.findMany({
-          where: { 
-            productId: item.productId, 
-            status: "AVAILABLE", 
-            quantity: { gt: 0 },
-            warehouseId: warehouseId
-          },
-          orderBy: { expiryDate: "asc" },
-        });
-
-        const finalBatches = (batches.length === 0 && warehouseId) 
-          ? await tx.batch.findMany({
-              where: { productId: item.productId, status: "AVAILABLE", quantity: { gt: 0 } },
-              orderBy: { expiryDate: "asc" }
-            })
-          : batches;
-
-        for (const batch of finalBatches) {
-          if (remainingToDeduct === 0) break;
-          const deduction = Math.min(batch.quantity, remainingToDeduct);
-          await tx.batch.update({
-            where: { id: batch.id },
-            data: { 
-              quantity: { decrement: deduction },
-              status: batch.quantity === deduction ? "SOLD" : "AVAILABLE"
-            },
-          });
-          remainingToDeduct -= deduction;
-        }
-
-        if (remainingToDeduct > 0) {
-          throw new Error(`Không đủ tồn kho cho sản phẩm ${item.productId}`);
-        }
-      }
+      // Clear the expiration timer
+      await tx.order.update({
+        where: { id: orderId },
+        data: { reservationExpiresAt: null }
+      });
 
       // 2. Commissions (PENDING)
-      await commissionService.calculateCommissions(orderId, tx);
+      await this.commissionService.calculateCommissions(orderId, tx);
 
       // 3. Payment Status
       await tx.payment.create({
@@ -166,7 +144,7 @@ export class OrderService {
       });
 
       // 4. Audit Log
-      await auditService.logAction(
+      await this.auditService.logAction(
         order.userId,
         "PAYMENT_FINALIZED",
         "ORDER",
@@ -194,27 +172,11 @@ export class OrderService {
       if (!order) throw new Error("Order not found");
       if (order.status === "DRAFT") throw new Error("Cannot refund draft order");
 
-      // 1. Restore Inventory (Mark as DAMAGED/FOR_INSPECTION)
-      // Note: Returned agricutural goods are not directly resellable.
-      for (const item of order.items) {
-        // We restore to a temporary "DAMAGED" state in the system
-        // Ideally we'd find the original batches, but we increment the first available batch for simplicity in this slice
-        const batch = await tx.batch.findFirst({
-           where: { productId: item.productId }
-        });
-        if (batch) {
-            await tx.batch.update({
-                where: { id: batch.id },
-                data: { 
-                    quantity: { increment: item.quantity },
-                    status: "DAMAGED" // Requires inspection
-                }
-            });
-        }
-      }
+      // 1. Restore Inventory via Fulfillment
+      await this.fulfillmentService.release(orderId, tx);
 
       // 2. Clawback Commissions
-      await commissionService.clawbackCommissions(orderId, tx);
+      await this.commissionService.clawbackCommissions(orderId, tx);
 
       // 3. Update Order & Payment Status
       await tx.payment.updateMany({
@@ -223,7 +185,7 @@ export class OrderService {
       });
 
       // 4. Audit
-      await auditService.logAction(
+      await this.auditService.logAction(
         order.userId,
         "ORDER_REFUNDED",
         "ORDER",
@@ -233,7 +195,7 @@ export class OrderService {
 
       return tx.order.update({
         where: { id: orderId },
-        data: { status: "CANCELLED" },
+        data: { status: "CANCELLED", reservationExpiresAt: null },
       });
     });
   }
@@ -253,7 +215,7 @@ export class OrderService {
       });
 
       if (status === "SHIPPING") {
-        await notificationService.create(
+        await this.notificationService.notify(
           order.userId,
           "Đơn hàng đang được giao",
           `Đơn hàng #${order.orderNumber} của bạn đang trên đường tới. Vui lòng chú ý điện thoại.`
@@ -266,7 +228,7 @@ export class OrderService {
 
   async completeOrder(orderId: string) {
     return prisma.$transaction(async (tx) => {
-      await commissionService.releaseCommissions(orderId, tx);
+      await this.commissionService.releaseCommissions(orderId, tx);
       
       const order = await tx.order.update({
         where: { id: orderId },
@@ -274,7 +236,7 @@ export class OrderService {
         include: { commissions: true }
       });
 
-      await notificationService.create(
+      await this.notificationService.notify(
         order.userId,
         "Đơn hàng hoàn tất",
         `Đơn hàng #${order.orderNumber} đã hoàn tất. Cảm ơn quý khách!`
@@ -282,7 +244,7 @@ export class OrderService {
 
       // Notify commission earners
       for (const comm of order.commissions) {
-        await notificationService.create(
+        await this.notificationService.notify(
           comm.userId,
           "Hoa hồng đã được giải ngân",
           `Bạn nhận được ${Number(comm.amount).toLocaleString()}đ hoa hồng từ đơn hàng #${order.orderNumber}.`,
@@ -290,7 +252,7 @@ export class OrderService {
         );
       }
 
-      await auditService.logAction(
+      await this.auditService.logAction(
         "SYSTEM",
         "ORDER_COMPLETED",
         "Order",
@@ -325,5 +287,42 @@ export class OrderService {
         commissions: { include: { user: true } }
       },
     });
+  }
+
+  /**
+   * Periodic task to cleanup expired reservations.
+   */
+  async cleanupExpiredReservations() {
+    const now = new Date();
+    const expiredOrders = await prisma.order.findMany({
+      where: {
+        status: "PENDING_PAYMENT",
+        reservationExpiresAt: { lt: now }
+      },
+      select: { id: true }
+    });
+
+    for (const order of expiredOrders) {
+      await prisma.$transaction(async (tx) => {
+        await this.fulfillmentService.release(order.id, tx);
+        await tx.order.update({
+          where: { id: order.id },
+          data: { 
+            status: "CANCELLED", 
+            reservationExpiresAt: null 
+          }
+        });
+
+        await this.auditService.logAction(
+          "SYSTEM",
+          "RESERVATION_EXPIRED",
+          "ORDER",
+          order.id,
+          {}
+        );
+      });
+    }
+
+    return expiredOrders.length;
   }
 }

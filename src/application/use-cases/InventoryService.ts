@@ -1,15 +1,13 @@
 import { IInventoryRepository } from "../../domain/repositories/inventory";
 import { PrismaInventoryRepository } from "../../infrastructure/repositories/PrismaInventoryRepository";
-import { AuditService } from "./AuditService";
-
-const auditService = new AuditService();
+import { IAuditService } from "../interfaces/services";
+import { prisma } from "../../infrastructure/database/client";
 
 export class InventoryService {
-  private repo: IInventoryRepository;
-
-  constructor(repo: IInventoryRepository = new PrismaInventoryRepository()) {
-    this.repo = repo;
-  }
+  constructor(
+    private repo: IInventoryRepository,
+    private auditService: IAuditService
+  ) {}
 
   async addProduct(data: {
     name: string;
@@ -29,7 +27,7 @@ export class InventoryService {
       images: []
     });
 
-    await auditService.logAction(null, "PRODUCT_CREATED", "PRODUCT", product.id, { name: data.name, sku: data.sku });
+    await this.auditService.logAction(null, "PRODUCT_CREATED", "PRODUCT", product.id, { name: data.name, sku: data.sku });
     return product;
   }
 
@@ -68,7 +66,7 @@ export class InventoryService {
       status: 'AVAILABLE'
     });
 
-    await auditService.logAction(null, "BATCH_INTAKE", "BATCH", batch.id, { productId, quantity });
+    await this.auditService.logAction(null, "BATCH_INTAKE", "BATCH", batch.id, { productId, quantity });
     return batch;
   }
 
@@ -83,6 +81,64 @@ export class InventoryService {
         stock: batchInfo?._sum.quantity ?? 0
       };
     });
+  }
+
+  async checkExpiringBatches() {
+    const now = new Date();
+    const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+    // 1. Mark strictly expired
+    const expiredResult = await prisma.batch.updateMany({
+      where: {
+        status: "AVAILABLE",
+        expiryDate: { lt: now }
+      },
+      data: {
+        status: "EXPIRED"
+      }
+    });
+
+    if (expiredResult.count > 0) {
+      await this.auditService.logAction(
+        "SYSTEM",
+        "BATCHES_EXPIRED",
+        "InventoryBatch",
+        "MULTIPLE",
+        { count: expiredResult.count }
+      );
+    }
+
+    // 2. Find batches expiring soon
+    const expiringSoon = await prisma.batch.findMany({
+      where: {
+        status: "AVAILABLE",
+        expiryDate: {
+          gt: now,
+          lt: thirtyDaysFromNow
+        }
+      },
+      include: { product: true }
+    });
+
+    return {
+      expiredCount: expiredResult.count,
+      expiringSoonList: expiringSoon.map((b: any) => ({
+        id: b.id,
+        product: b.product.name,
+        expiryDate: b.expiryDate,
+        quantity: b.quantity
+      }))
+    };
+  }
+
+  async getStockLevels() {
+    const levels = await prisma.batch.groupBy({
+      by: ["productId"],
+      where: { status: "AVAILABLE" },
+      _sum: { quantity: true }
+    });
+
+    return levels;
   }
 }
 

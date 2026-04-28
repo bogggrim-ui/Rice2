@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
 
-import { AIService } from "@/application/services/AIService";
+import { registry } from "@/application/registry";
 import { auth } from "@/infrastructure/auth/auth";
 
-const aiService = new AIService();
+const aiService = registry.aiService;
 
 export async function POST(req: Request) {
   const session = await auth();

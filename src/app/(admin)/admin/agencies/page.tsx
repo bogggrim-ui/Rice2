@@ -1,10 +1,10 @@
-import { CreditService } from "@/application/use-cases/CreditService";
+import { registry } from "@/application/registry";
 import { auth } from "@/infrastructure/auth/auth";
 import { redirect } from "next/navigation";
 import { AlertCircle } from "lucide-react";
 import { AgencyManagementClient } from "@/components/admin/AgencyManagementClient";
 
-const creditService = new CreditService();
+const creditService = registry.creditService;
 
 export default async function AdminAgenciesPage() {
   const session = await auth();

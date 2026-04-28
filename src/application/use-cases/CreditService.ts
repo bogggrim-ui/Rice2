@@ -1,6 +1,10 @@
 import { prisma } from "../../infrastructure/database/client";
+import { ICreditService } from "../interfaces/services";
+import { LedgerService } from "./LedgerService";
 
-export class CreditService {
+export class CreditService implements ICreditService {
+  constructor(private ledgerService?: LedgerService) {}
+
   /**
    * Check if an agency has sufficient credit for a new stock import
    */
@@ -31,6 +35,16 @@ export class CreditService {
    * Update agency debt (increment for stock import, decrement for repayment)
    */
   async updateDebt(agencyId: string, amount: number, type: "INCREMENT" | "DECREMENT") {
+    if (this.ledgerService) {
+      return this.ledgerService.record(
+        agencyId,
+        amount,
+        type === "INCREMENT" ? "CREDIT" : "DEBIT", // In debt context, INCREMENT means credit to debt (DEBIT in accounting, but here we use INCREMENT/DECREMENT)
+        type === "INCREMENT" ? "Nhập hàng nợ" : "Thanh toán công nợ",
+        { isDebt: true }
+      );
+    }
+
     return prisma.user.update({
       where: { id: agencyId },
       data: {
