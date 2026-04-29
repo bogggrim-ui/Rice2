@@ -8,7 +8,13 @@ import { FulfillmentService } from "./use-cases/FulfillmentService";
 import { NotificationService } from "./services/NotificationService";
 import { FraudService } from "./use-cases/FraudService";
 import { InventoryService } from "./use-cases/InventoryService";
-import { PrismaInventoryRepository } from "../infrastructure/repositories/PrismaInventoryRepository";
+import { OutboxService } from "./services/OutboxService";
+import { 
+  PrismaFinancialRepository, 
+  PrismaOrderRepository, 
+  PrismaInventoryRepository,
+  PrismaUnitOfWork 
+} from "../infrastructure/repositories/PrismaRepositories";
 import { TaxService } from "./services/TaxService";
 import { EmailService } from "./services/EmailService";
 import { AdvancedAnalyticsService } from "./services/AdvancedAnalyticsService";
@@ -45,17 +51,32 @@ class ServiceRegistry {
   private _aiService: AIService;
   private _vietQrService: VietQRService;
   private _orderService: OrderService;
+  private _outboxService: OutboxService;
 
   private constructor() {
-    // Initial instantiation
+    // 1. Instantiate Infrastructure
+    const unitOfWork = new PrismaUnitOfWork();
+    const financialRepo = new PrismaFinancialRepository();
+    const orderRepo = new PrismaOrderRepository();
+    const inventoryRepo = new PrismaInventoryRepository();
+
+    // 2. Instantiate Services
+    this._outboxService = new OutboxService();
     this._auditService = new AuditService();
     this._notificationService = new NotificationService();
-    this._ledgerService = new LedgerService(this._auditService);
+    
+    // Ledger is now DEEP, requires financialRepo
+    this._ledgerService = new LedgerService(financialRepo, this._auditService);
+    
     this._creditService = new CreditService(this._ledgerService);
     this._logisticsService = new LogisticsService();
-    this._fulfillmentService = new FulfillmentService(this._logisticsService);
+    
+    // Fulfillment is now DEEP, requires inventoryRepo
+    this._fulfillmentService = new FulfillmentService(inventoryRepo, this._logisticsService);
+    
     this._fraudService = new FraudService(this._auditService);
-    this._inventoryService = new InventoryService(new PrismaInventoryRepository(), this._auditService);
+    this._inventoryService = new InventoryService(inventoryRepo, this._auditService);
+    
     this._taxService = new TaxService();
     this._emailService = new EmailService();
     this._analyticsService = new AnalyticsService();
@@ -68,13 +89,24 @@ class ServiceRegistry {
     this._aiService = new AIService();
     this._vietQrService = new VietQRService();
     
-    // Services with dependencies
-    this._commissionService = new CommissionService(this._auditService, this._ledgerService);
+    // Commission requires repos and deepened ledger
+    this._commissionService = new CommissionService(
+      financialRepo,
+      orderRepo,
+      this._ledgerService,
+      this._auditService
+    );
+
+    // Order Service is the high-level coordinator
     this._orderService = new OrderService(
+      orderRepo,
+      financialRepo,
+      unitOfWork,
       this._commissionService,
       this._fulfillmentService,
       this._auditService,
-      this._notificationService
+      this._notificationService,
+      this._outboxService
     );
   }
 
@@ -106,6 +138,7 @@ class ServiceRegistry {
   get aiService() { return this._aiService; }
   get vietQrService() { return this._vietQrService; }
   get orderService() { return this._orderService; }
+  get outboxService() { return this._outboxService; }
 }
 
 export const registry = ServiceRegistry.getInstance();

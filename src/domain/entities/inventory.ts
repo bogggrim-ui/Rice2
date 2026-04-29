@@ -4,10 +4,10 @@ export interface Product {
   name: string;
   sku: string;
   slug: string;
-  description?: string;
+  description?: string | null;
   unit: string;
-  weightKg: number;
-  basePrice: number;
+  weightKg: any;
+  basePrice: any;
   images: string[];
   isActive: boolean;
   createdAt: Date;
@@ -19,10 +19,10 @@ export interface Warehouse {
   id: string;
   name: string;
   address: string;
-  latitude?: number;
-  longitude?: number;
+  latitude?: any;
+  longitude?: any;
   isCore: boolean;
-  agencyId?: string;
+  agencyId?: string | null;
 }
 
 // src/domain/entities/Batch.ts
@@ -35,7 +35,7 @@ export interface Batch {
   warehouseId: string;
   quantity: number;
   initialQty: number;
-  costPrice: number;
+  costPrice: any; // Using any for compatibility with Prisma.Decimal
   expiryDate: Date;
   receivedAt: Date;
   status: InventoryStatus;

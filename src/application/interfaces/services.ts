@@ -12,9 +12,9 @@ export interface IAuditService {
 }
 
 export interface ICommissionService {
-  calculateCommissions(orderId: string, tx: Prisma.TransactionClient): Promise<void>;
-  releaseCommissions(orderId: string, tx: Prisma.TransactionClient): Promise<void>;
-  clawbackCommissions(orderId: string, tx: Prisma.TransactionClient): Promise<void>;
+  calculateCommissions(orderId: string, tx: any): Promise<void>;
+  releaseCommissions(orderId: string, tx: any): Promise<void>;
+  clawbackCommissions(orderId: string, tx: any): Promise<void>;
 }
 
 export interface ILogisticsService {

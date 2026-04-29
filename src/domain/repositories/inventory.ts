@@ -13,7 +13,16 @@ export interface IInventoryRepository {
   getWarehouseById(id: string): Promise<Warehouse | null>;
 
   // Batch / Inventory Management (FEFO)
-  createBatch(data: Omit<Batch, 'id' | 'receivedAt' | 'version'>): Promise<Batch>;
-  getBatchesByProduct(productId: string): Promise<Batch[]>;
+  createBatch(data: Omit<Batch, 'id' | 'receivedAt' | 'version'>, tx?: any): Promise<Batch>;
+  getBatchesByProduct(productId: string, tx?: any): Promise<Batch[]>;
+  updateBatch(id: string, data: any, tx?: any): Promise<Batch>;
+  createReservation(data: any, tx?: any): Promise<any>;
+  deleteReservations(orderId: string, tx?: any): Promise<any>;
+  getReservations(orderId: string, tx?: any): Promise<any[]>;
   getInventorySummary(filters?: { agencyId?: string; warehouseId?: string }): Promise<any>;
+  updateBatchesStatus(where: any, status: any): Promise<number>;
+  getExpiringBatches(now: Date, soon: Date): Promise<any[]>;
+  
+  // Virtual Stock
+  updateVirtualStock(productId: string, delta: number, tx?: any): Promise<any>;
 }

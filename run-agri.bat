@@ -7,6 +7,42 @@ echo    DANG KHOI DONG HE THONG NONG NGHIEP
 echo ==========================================
 echo.
 
+:: 0. Kiem tra Node.js
+where node >nul 2>nul
+if %ERRORLEVEL% NEQ 0 (
+    echo [!] Khong tim thay Node.js.
+    echo [>] Dang tu dong tai va cai dat Node.js qua winget...
+    winget install OpenJS.NodeJS.LTS
+    if %ERRORLEVEL% NEQ 0 (
+        echo [X] Khong the tu dong cai dat Node.js. Vui long tai thu cong tai: https://nodejs.org/
+        pause
+        exit /b
+    )
+    echo [+] Da cai dat xong Node.js. Vui long MO LAI file nay de tiep tuc.
+    pause
+    exit /b
+)
+
+:: Tu dong sua loi Execution Policy cho PowerShell (de chay npx khong bi chan)
+powershell -Command "Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser -Force" >nul 2>&1
+
+:: Lua chon Repair (Sua loi)
+if "%1"=="repair" goto :repair_mode
+
+echo [?] Ban muon lam gi?
+echo [1] Khoi dong ung dung (Mac dinh)
+echo [2] SUA LOI (Xoa cache va cai lai moi thu)
+echo.
+set /p start_choice="Nhap lua chon (1/2): "
+if "!start_choice!"=="2" goto :repair_mode
+goto :normal_start
+
+:repair_mode
+call node scripts/repair.js
+pause
+exit /b
+
+:normal_start
 :: 0. Kiem tra .env
 if not exist ".env" (
     echo [!] Khong tim thay file .env.
@@ -66,13 +102,36 @@ if %ERRORLEVEL% NEQ 0 (
 )
 
 :prisma_gen
-:: 4. Prisma Generate
+:: 4. Prisma Generate & DB Sync
 echo [+] Dang cap nhat Database Client (Prisma)...
 call npx prisma generate
 if %ERRORLEVEL% NEQ 0 (
-    echo [!] Loi khi chay prisma generate. Vui long kiem tra DATABASE_URL trong .env
+    echo [!] Loi khi chay prisma generate.
     pause
     exit /b
+)
+
+echo [+] Dang dong bo hoa cau truc Database (Prisma DB Push)...
+call npx prisma db push --skip-generate
+if %ERRORLEVEL% NEQ 0 (
+    echo.
+    echo [!] CANH BAO: Khong the ket noi den Database de dong bo hoa.
+    echo [!] Hay chac chan DATABASE_URL trong .env da dung va Database dang chay.
+    echo [!] Neu ban dang dung Cloud DB, hay kiem tra ket noi mang.
+    echo.
+    set /p ignore_db="Ban co muon tiep tuc chay App ma khong can DB khong? (y/n): "
+    if /i "!ignore_db!"=="n" (
+        pause
+        exit /b
+    )
+) else (
+    :: 5. Seed Data (Optional but helpful for new machines)
+    echo.
+    set /p run_seed="Ban co muon nap du lieu mau (Seed Data) khong? (y/n): "
+    if /i "!run_seed!"=="y" (
+        echo [+] Dang nap du lieu mau...
+        call npm run seed
+    )
 )
 
 :: 5. Chay App

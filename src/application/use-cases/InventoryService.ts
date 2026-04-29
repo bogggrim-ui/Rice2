@@ -1,7 +1,5 @@
 import { IInventoryRepository } from "../../domain/repositories/inventory";
-import { PrismaInventoryRepository } from "../../infrastructure/repositories/PrismaInventoryRepository";
 import { IAuditService } from "../interfaces/services";
-import { prisma } from "../../infrastructure/database/client";
 
 export class InventoryService {
   constructor(
@@ -44,7 +42,8 @@ export class InventoryService {
       return this.repo.createWarehouse({
         name: "Kho Tổng AgriSystem",
         address: "789 Đường Gạo, TP. HCM",
-        isCore: true
+        isCore: true,
+        agencyId: null
       });
     }
     return core;
@@ -88,40 +87,26 @@ export class InventoryService {
     const thirtyDaysFromNow = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
 
     // 1. Mark strictly expired
-    const expiredResult = await prisma.batch.updateMany({
-      where: {
-        status: "AVAILABLE",
-        expiryDate: { lt: now }
-      },
-      data: {
-        status: "EXPIRED"
-      }
-    });
+    const expiredCount = await this.repo.updateBatchesStatus({
+      status: "AVAILABLE",
+      expiryDate: { lt: now }
+    }, "EXPIRED");
 
-    if (expiredResult.count > 0) {
+    if (expiredCount > 0) {
       await this.auditService.logAction(
         "SYSTEM",
         "BATCHES_EXPIRED",
         "InventoryBatch",
         "MULTIPLE",
-        { count: expiredResult.count }
+        { count: expiredCount }
       );
     }
 
     // 2. Find batches expiring soon
-    const expiringSoon = await prisma.batch.findMany({
-      where: {
-        status: "AVAILABLE",
-        expiryDate: {
-          gt: now,
-          lt: thirtyDaysFromNow
-        }
-      },
-      include: { product: true }
-    });
+    const expiringSoon = await this.repo.getExpiringBatches(now, thirtyDaysFromNow);
 
     return {
-      expiredCount: expiredResult.count,
+      expiredCount,
       expiringSoonList: expiringSoon.map((b: any) => ({
         id: b.id,
         product: b.product.name,
@@ -129,16 +114,6 @@ export class InventoryService {
         quantity: b.quantity
       }))
     };
-  }
-
-  async getStockLevels() {
-    const levels = await prisma.batch.groupBy({
-      by: ["productId"],
-      where: { status: "AVAILABLE" },
-      _sum: { quantity: true }
-    });
-
-    return levels;
   }
 }
 

@@ -1,79 +1,107 @@
 #!/bin/bash
-clear
+
+# AgriSystem Starter for macOS
+# This script ensures environment readiness and starts the application
+
 echo "=========================================="
-echo "   ĐANG KHỞI ĐỘNG HỆ THỐNG NÔNG NGHIỆP"
+echo "    DANG KHOI DONG HE THONG NONG NGHIEP"
 echo "=========================================="
 echo ""
 
-# 0. Kiểm tra .env
-if [ ! -f ".env" ]; then
-    echo "[!] Không tìm thấy file .env."
-    echo "[>] Đang tạo file .env từ .env.example..."
-    cp .env.example .env
-    echo "[!] VUI LÒNG MỞ FILE .env ĐỂ CẤU HÌNH CÁC KEY CẦN THIẾT."
-    echo ""
+# 0. Check Node.js
+if ! command -v node &> /dev/null; then
+    echo "[!] Khong tim thay Node.js."
+    if ! command -v brew &> /dev/null; then
+        echo "[>] Dang tai va cai dat Homebrew..."
+        /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    fi
+    echo "[>] Dang cai dat Node.js qua Homebrew..."
+    brew install node
 fi
 
-# 1. Kiểm tra node_modules
+# 1. Repair Mode
+if [ "$1" == "repair" ]; then
+    echo "[>] Dang vao che do SUA LOI..."
+    node scripts/repair.js
+    exit 0
+fi
+
+# 2. Check .env
+if [ ! -f .env ]; then
+    echo "[!] Khong tim thay file .env."
+    echo "[>] Dang tao file .env tu .env.example..."
+    cp .env.example .env
+    echo "[!] VUI LONG MO FILE .env DE CAU HINH CAC KEY CAN THIET."
+fi
+
+# 3. Check node_modules
 if [ ! -d "node_modules" ]; then
-    echo "[!] Không tìm thấy node_modules."
-    echo "[>] Đang cài đặt thư viện (npm install)..."
+    echo "[!] Khong tim thay node_modules. Dang cai dat (npm install)..."
     npm install
     if [ $? -ne 0 ]; then
-        echo "[X] Lỗi khi cài đặt thư viện."
+        echo "[X] Loi khi cai dat thu vien."
         exit 1
     fi
 fi
 
-# 2. Kiểm tra Docker
-SKIP_DOCKER=false
+# 4. Check Docker
 if ! command -v docker &> /dev/null; then
-    echo "[!] Không tìm thấy Docker trên máy này."
+    echo "[!] Khong tim thay Docker tren may nay."
     echo ""
-    echo "LỰA CHỌN:"
-    echo "[1] Cài đặt Docker (Yêu cầu Homebrew)"
-    echo "[2] Bỏ qua Docker (Dùng Cloud Database như Neon/Supabase)"
+    echo "[LUA CHON]:"
+    echo "[1] Tu dong tai va cai dat Docker Desktop (Yeu cau quyen Admin)"
+    echo "[2] Bo qua Docker (Dung Cloud Database nhu Neon/Supabase)"
     echo ""
-    read -p "Nhập lựa chọn của bạn (1/2): " choice
+    read -p "Nhap lua chon cua ban (1/2): " choice
     
     if [ "$choice" == "1" ]; then
-        if command -v brew &> /dev/null; then
-            brew install --cask docker
-            echo "[!] Vui lòng MỞ ứng dụng Docker từ Launchpad sau đó chạy lại script này."
-        else
-            echo "[X] Không tìm thấy Homebrew. Vui lòng cài đặt Docker thủ công."
+        if ! command -v brew &> /dev/null; then
+            echo "[X] Khong tim thay Homebrew. Vui long cai thu cong tai: https://brew.sh/"
+            exit 1
         fi
-        exit 1
+        brew install --cask docker
+        echo "[!] Sau khi cai xong Docker, hay MO Docker Desktop va chay lai file nay."
+        exit 0
     else
-        echo "[+] Bạn đã chọn dùng Cloud Database."
+        echo "[+] Ban da chon dung Cloud Database."
+        echo "[!] Hay chac chan DATABASE_URL trong .env da duoc cau hinh dung."
         SKIP_DOCKER=true
     fi
 fi
 
-# 3. Khởi động Database
-if [ "$SKIP_DOCKER" = false ]; then
-    echo "[+] Đang khởi động Database (Docker)..."
+# 5. Start DB
+if [ "$SKIP_DOCKER" != true ]; then
+    echo "[+] Dang kiem tra va khoi dong Database (Docker)..."
     npm run db:up
     if [ $? -ne 0 ]; then
-        echo "[!] Lỗi khi chạy Docker."
-        read -p "Bạn có muốn bỏ qua Docker và dùng Cloud DB không? (y/n): " skip_choice
-        if [ "$skip_choice" != "y" ]; then
+        echo "[!] Khong the chay Docker. Co the do Docker Desktop chua mo."
+        read -p "Ban co muon bo qua Docker va dung Cloud DB khong? (y/n): " skip_docker
+        if [ "$skip_docker" != "y" ]; then
             exit 1
         fi
     fi
 fi
 
-# 4. Prisma Generate
-echo "[+] Đang cập nhật Database Client (Prisma)..."
+# 6. Prisma Sync
+echo "[+] Dang cap nhat Database Client (Prisma)..."
 npx prisma generate
+
+echo "[+] Dang dong bo hoa cau truc Database (Prisma DB Push)..."
+npx prisma db push --skip-generate
 if [ $? -ne 0 ]; then
-    echo "[X] Lỗi khi chạy prisma generate. Hãy kiểm tra DATABASE_URL trong .env"
-    exit 1
+    echo ""
+    echo "[!] CANH BAO: Khong the ket noi den Database de dong bo hoa."
+    echo "[!] Hay chac chan DATABASE_URL trong .env da dung va Database dang chay."
+    echo ""
+    read -p "Ban co muon tiep tuc chay App ma khong can DB khong? (y/n): " ignore_db
+    if [ "$ignore_db" == "n" ]; then
+        exit 1
+    fi
 fi
 
-# 5. Chạy App
+# 7. Start App
 echo ""
-echo "[+] MỌI THỨ ĐÃ SẴN SÀNG!"
-echo "[+] Đang khởi động Giao diện tại http://localhost:3000"
+echo "[+] MOI THU DA SAN SANG!"
+echo "[+] Dang khoi dong Giao dien tai http://localhost:3000"
 echo ""
 npm run dev

@@ -1,7 +1,8 @@
 import { prisma } from "../../infrastructure/database/client";
 import { ILogisticsService } from "../interfaces/services";
+import { ILogisticsProvider, ScoredWarehouse } from "../../domain/interfaces/logistics-provider";
 
-export class LogisticsService implements ILogisticsService {
+export class LogisticsService implements ILogisticsService, ILogisticsProvider {
   /**
    * Calculates distance between two points in KM using the Haversine formula
    */
@@ -18,37 +19,61 @@ export class LogisticsService implements ILogisticsService {
   }
 
   /**
-   * Find the nearest warehouse that has enough stock for a given product
+   * ADVANCED: Scores and ranks warehouses.
+   * Scoring Logic:
+   * - Closer distance = Higher score
+   * - Has stock = Mandatory
+   * - Estimated cost = $0.5 per KM (Simple model)
    */
-  async findNearestWarehouse(lat: number, lon: number, productId: string, requiredQty: number) {
+  async scoreWarehouses(
+    customerLat: number,
+    customerLon: number,
+    productId: string,
+    quantity: number
+  ): Promise<ScoredWarehouse[]> {
     const warehouses = await prisma.warehouse.findMany({
       include: {
         batches: {
-          where: {
-            productId,
-            status: "AVAILABLE",
-            quantity: { gt: 0 }
-          }
+          where: { productId, status: "AVAILABLE", quantity: { gt: 0 } }
         }
       }
     });
 
-    // 1. Filter warehouses with enough total stock
-    const qualifiedWarehouses = warehouses.map(w => {
-      const totalStock = w.batches.reduce((sum, b) => sum + b.quantity, 0);
-      return { ...w, totalStock };
-    }).filter(w => w.totalStock >= requiredQty);
+    return warehouses.map((w: any) => {
+      const totalStock = w.batches.reduce((sum: number, b: any) => sum + b.quantity, 0);
+      const isAvailable = totalStock >= quantity;
+      
+      const distance = (w.latitude && w.longitude)
+        ? this.calculateDistance(customerLat, customerLon, Number(w.latitude), Number(w.longitude))
+        : 9999;
 
-    if (qualifiedWarehouses.length === 0) return null;
+      // Simple scoring: 1000 base - (10 * distance)
+      // If not enough stock, score is 0
+      let score = isAvailable ? Math.max(0, 1000 - (distance * 10)) : 0;
 
-    // 2. Sort by distance
-    const sorted = qualifiedWarehouses.map(w => ({
-      ...w,
-      distance: w.latitude && w.longitude 
-        ? this.calculateDistance(lat, lon, Number(w.latitude), Number(w.longitude))
-        : 999999 // Put warehouses without coords at the end
-    })).sort((a, b) => a.distance - b.distance);
+      return {
+        id: w.id,
+        score,
+        distanceKm: distance,
+        estimatedCost: distance * 500, // 500 VND per KM
+        isAvailable
+      };
+    }).sort((a: any, b: any) => b.score - a.score);
+  }
 
-    return sorted[0];
+  /**
+   * Compatibility method for simple lookups
+   */
+  async findNearestWarehouse(lat: number, lon: number, productId: string, requiredQty: number) {
+    const scored = await this.scoreWarehouses(lat, lon, productId, requiredQty);
+    const best = scored.find(s => s.isAvailable);
+    
+    if (!best) return null;
+
+    // Return enough structure to satisfy the existing caller
+    return {
+      id: best.id,
+      distance: best.distanceKm
+    };
   }
 }

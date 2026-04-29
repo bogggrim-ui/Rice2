@@ -1,111 +1,100 @@
-import { prisma } from "../../infrastructure/database/client";
-import { Prisma } from "@prisma/client";
+import { Prisma } from "../../infrastructure/database/prisma-types";
 import { ILogisticsService } from "../interfaces/services";
+import { IInventoryRepository } from "../../domain/repositories/inventory";
 
 export class FulfillmentService {
-  constructor(private logisticsService: ILogisticsService) {}
+  constructor(
+    private inventoryRepo: IInventoryRepository,
+    private logisticsService: ILogisticsService
+  ) {}
 
   /**
-   * High-leverage method to allocate inventory for an order.
-   * Deep Module: Handles warehouse selection, FEFO batch selection, and reservation state.
+   * SOFT RESERVATION: Decrements virtual stock.
+   * Very fast, suitable for high-concurrency order creation.
    */
-  async allocate(
-    orderId: string, 
+  async reserveVirtual(
     items: { productId: string; quantity: number }[],
-    customerLocation?: { lat: number; lon: number },
-    tx?: Prisma.TransactionClient
+    tx?: any
   ) {
-    const client = tx || prisma;
-    const reservationExpiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
-
-    return await (client as any).$transaction(async (tx: Prisma.TransactionClient) => {
-      for (const item of items) {
-        let warehouseId: string | undefined;
-        
-        // 1. Smart Routing: Find nearest warehouse with stock
-        if (customerLocation) {
-          const nearest = await this.logisticsService.findNearestWarehouse(
-            customerLocation.lat, 
-            customerLocation.lon, 
-            item.productId, 
-            item.quantity
-          );
-          if (nearest) warehouseId = nearest.id;
-        }
-
-        // 2. Batch Selection (FEFO)
-        let remainingToReserve = item.quantity;
-        const batches = await tx.batch.findMany({
-          where: { 
-            productId: item.productId, 
-            status: "AVAILABLE", 
-            quantity: { gt: 0 },
-            ...(warehouseId ? { warehouseId } : {})
-          },
-          orderBy: { expiryDate: "asc" },
-        });
-
-        // Fallback to any warehouse if nearest fails
-        const finalBatches = (batches.length === 0 && warehouseId) 
-          ? await tx.batch.findMany({
-              where: { productId: item.productId, status: "AVAILABLE", quantity: { gt: 0 } },
-              orderBy: { expiryDate: "asc" }
-            })
-          : batches;
-
-        for (const batch of finalBatches) {
-          if (remainingToReserve === 0) break;
-          const reserveAmount = Math.min(batch.quantity, remainingToReserve);
-          
-          // 3. Atomically decrement batch and create reservation
-          await tx.batch.update({
-            where: { id: batch.id },
-            data: { 
-              quantity: { decrement: reserveAmount },
-              status: batch.quantity === reserveAmount ? "RESERVED" : "AVAILABLE"
-            },
-          });
-
-          await tx.inventoryReservation.create({
-            data: {
-              orderId,
-              batchId: batch.id,
-              quantity: reserveAmount,
-              expiresAt: reservationExpiresAt
-            }
-          });
-
-          remainingToReserve -= reserveAmount;
-        }
-
-        if (remainingToReserve > 0) {
-          throw new Error(`Không đủ tồn kho để phân bổ sản phẩm ${item.productId}`);
-        }
-      }
-    });
+    for (const item of items) {
+      await this.inventoryRepo.updateVirtualStock(item.productId, -item.quantity, tx);
+    }
   }
 
   /**
-   * Release resources back to the pool
+   * HARD ALLOCATION: Atomically decrements physical batches and creates reservations.
+   * This is called when payment is confirmed or when we want to lock specific batches.
    */
-  async release(orderId: string, tx: Prisma.TransactionClient) {
-    const reservations = await tx.inventoryReservation.findMany({
-      where: { orderId },
-      include: { batch: true }
-    });
+  async allocatePhysical(
+    orderId: string, 
+    items: { productId: string; quantity: number }[],
+    customerLocation?: { lat: number; lon: number },
+    tx?: any
+  ) {
+    const reservationExpiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
 
-    for (const res of reservations) {
-      await tx.batch.update({
-        where: { id: res.batchId },
-        data: { 
-          quantity: { increment: res.quantity },
-          status: "AVAILABLE"
-        }
-      });
+    for (const item of items) {
+      let warehouseId: string | undefined;
+      
+      // 1. Smart Routing (Now using scored candidates)
+      if (customerLocation) {
+        const nearest = await this.logisticsService.findNearestWarehouse(
+          customerLocation.lat, 
+          customerLocation.lon, 
+          item.productId, 
+          item.quantity
+        );
+        if (nearest) warehouseId = nearest.id;
+      }
+
+      // 2. Batch Selection (FEFO)
+      let remainingToReserve = item.quantity;
+      const allBatches = await this.inventoryRepo.getBatchesByProduct(item.productId, tx);
+      const batches = warehouseId ? allBatches.filter(b => b.warehouseId === warehouseId) : allBatches;
+
+      for (const batch of batches) {
+        if (remainingToReserve === 0) break;
+        const reserveAmount = Math.min(batch.quantity, remainingToReserve);
+        
+        await this.inventoryRepo.updateBatch(batch.id, {
+          quantity: { decrement: reserveAmount },
+          status: batch.quantity === reserveAmount ? "RESERVED" : "AVAILABLE"
+        }, tx);
+
+        await this.inventoryRepo.createReservation({
+          orderId,
+          batchId: batch.id,
+          quantity: reserveAmount,
+          expiresAt: reservationExpiresAt
+        }, tx);
+
+        remainingToReserve -= reserveAmount;
+      }
+
+      if (remainingToReserve > 0) {
+        throw new Error(`Không đủ hàng vật lý trong kho cho sản phẩm ${item.productId}`);
+      }
+    }
+  }
+
+  /**
+   * Release resources (both virtual and physical)
+   */
+  async release(orderId: string, items: { productId: string; quantity: number }[], tx?: any) {
+    // 1. Restore Virtual Stock
+    for (const item of items) {
+      await this.inventoryRepo.updateVirtualStock(item.productId, item.quantity, tx);
     }
 
-    await tx.inventoryReservation.deleteMany({
-      where: { orderId }
-    });
+    // 2. Restore Physical Stock if allocated
+    const reservations = await this.inventoryRepo.getReservations(orderId, tx);
+    for (const res of reservations) {
+      await this.inventoryRepo.updateBatch(res.batchId, {
+        quantity: { increment: res.quantity },
+        status: "AVAILABLE"
+      }, tx);
+    }
+
+    await this.inventoryRepo.deleteReservations(orderId, tx);
   }
 }

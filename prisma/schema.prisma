@@ -184,6 +184,9 @@ model Product {
 
   batches     Batch[]
   orderItems  OrderItem[]
+
+  // Advanced Inventory
+  virtualQuantity Decimal @default(0) @db.Decimal(15, 0)
 }
 
 model WholesaleTier {
@@ -528,4 +531,27 @@ enum TicketPriority {
   MEDIUM
   HIGH
   URGENT
+}
+
+// ── Advanced Architecture ───────────────────────────
+model OutboxEntry {
+  id          String       @id @default(cuid())
+  action      String       // e.g. "SEND_NOTIFICATION"
+  payload     Json
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+  lastError   String?      @db.Text
+  processedAt DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
 }
