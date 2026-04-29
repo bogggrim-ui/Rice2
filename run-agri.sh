@@ -23,6 +23,7 @@ fi
 if [ "$1" == "repair" ]; then
     echo "[>] Dang vao che do SUA LOI..."
     node scripts/repair.js
+    read -p "Nhan Enter de thoat..."
     exit 0
 fi
 
@@ -40,11 +41,13 @@ if [ ! -d "node_modules" ]; then
     npm install
     if [ $? -ne 0 ]; then
         echo "[X] Loi khi cai dat thu vien."
+        read -p "Nhan Enter de thoat..."
         exit 1
     fi
 fi
 
 # 4. Check Docker
+SKIP_DOCKER=false
 if ! command -v docker &> /dev/null; then
     echo "[!] Khong tim thay Docker tren may nay."
     echo ""
@@ -57,10 +60,12 @@ if ! command -v docker &> /dev/null; then
     if [ "$choice" == "1" ]; then
         if ! command -v brew &> /dev/null; then
             echo "[X] Khong tim thay Homebrew. Vui long cai thu cong tai: https://brew.sh/"
+            read -p "Nhan Enter de thoat..."
             exit 1
         fi
         brew install --cask docker
         echo "[!] Sau khi cai xong Docker, hay MO Docker Desktop va chay lai file nay."
+        read -p "Nhan Enter de tiep tuc..."
         exit 0
     else
         echo "[+] Ban da chon dung Cloud Database."
@@ -70,13 +75,14 @@ if ! command -v docker &> /dev/null; then
 fi
 
 # 5. Start DB
-if [ "$SKIP_DOCKER" != true ]; then
+if [ "$SKIP_DOCKER" = false ]; then
     echo "[+] Dang kiem tra va khoi dong Database (Docker)..."
     npm run db:up
     if [ $? -ne 0 ]; then
         echo "[!] Khong the chay Docker. Co the do Docker Desktop chua mo."
         read -p "Ban co muon bo qua Docker va dung Cloud DB khong? (y/n): " skip_docker
         if [ "$skip_docker" != "y" ]; then
+            read -p "Nhan Enter de thoat..."
             exit 1
         fi
     fi
@@ -95,6 +101,7 @@ if [ $? -ne 0 ]; then
     echo ""
     read -p "Ban co muon tiep tuc chay App ma khong can DB khong? (y/n): " ignore_db
     if [ "$ignore_db" == "n" ]; then
+        read -p "Nhan Enter de thoat..."
         exit 1
     fi
 fi
@@ -105,3 +112,7 @@ echo "[+] MOI THU DA SAN SANG!"
 echo "[+] Dang khoi dong Giao dien tai http://localhost:3000"
 echo ""
 npm run dev
+if [ $? -ne 0 ]; then
+    echo "[X] App bi dung dot ngot."
+    read -p "Nhan Enter de thoat..."
+fi
