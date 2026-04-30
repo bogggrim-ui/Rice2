@@ -7,6 +7,10 @@ export interface IInventoryRepository {
   getProductById(id: string): Promise<Product | null>;
   getAllProducts(includeInactive?: boolean): Promise<Product[]>;
 
+  // Category Management
+  getAllCategories(): Promise<any[]>;
+  createCategory(data: { name: string; slug: string; icon?: string; description?: string }): Promise<any>;
+
   // Warehouse Management
   createWarehouse(data: Omit<Warehouse, 'id'>): Promise<Warehouse>;
   getAllWarehouses(): Promise<Warehouse[]>;
@@ -19,7 +23,7 @@ export interface IInventoryRepository {
   createReservation(data: any, tx?: any): Promise<any>;
   deleteReservations(orderId: string, tx?: any): Promise<any>;
   getReservations(orderId: string, tx?: any): Promise<any[]>;
-  getInventorySummary(filters?: { agencyId?: string; warehouseId?: string }): Promise<any>;
+  getInventorySummary(filters?: { agencyId?: string; warehouseId?: string; productId?: string }): Promise<any>;
   updateBatchesStatus(where: any, status: any): Promise<number>;
   getExpiringBatches(now: Date, soon: Date): Promise<any[]>;
   

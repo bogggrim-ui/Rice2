@@ -134,47 +134,65 @@ export function DashboardClient({ initialPendingUsers, stats }: DashboardClientP
             </div>
 
             {/* Network Map Area */}
-            <div className="card-premium" style={{ minHeight: '400px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', background: '#f8fafc', position: 'relative', overflow: 'hidden' }}>
-              <div className="light-leak light-leak-gold" style={{ top: '-50%', left: '-20%' }} />
+            <div className="card-premium" style={{ 
+              minHeight: '400px', 
+              display: 'flex', 
+              flexDirection: 'column', 
+              alignItems: 'center', 
+              justifyContent: 'center', 
+              background: '#f8fafc', 
+              position: 'relative', 
+              overflow: 'hidden',
+              border: '1px solid #e2e8f0'
+            }}>
+              {/* Actual Map Background */}
+              <div style={{ 
+                position: 'absolute', 
+                inset: '20px', 
+                backgroundImage: 'url("/images/vietnam-map.png")', 
+                backgroundSize: 'contain', 
+                backgroundPosition: 'center', 
+                backgroundRepeat: 'no-repeat',
+                opacity: 0.8,
+                zIndex: 0,
+                filter: 'grayscale(100%) brightness(1.2) contrast(0.8)'
+              }} />
               
-              <div style={{ textAlign: 'center', zIndex: 10 }}>
-                <div style={{ width: '64px', height: '64px', borderRadius: '50%', background: 'white', boxShadow: '0 8px 24px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
-                  <MapIcon size={30} color="#14532d" />
+              <div style={{ textAlign: 'center', zIndex: 10, background: 'rgba(248, 250, 252, 0.7)', padding: '10px 20px', borderRadius: '16px', backdropFilter: 'blur(4px)' }}>
+                <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'white', boxShadow: '0 8px 24px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
+                  <MapIcon size={24} color="#14532d" />
                 </div>
-                <h2 style={{ fontSize: '24px', fontWeight: '900', color: '#1e293b' }}>Bản Đồ Mạng Lưới Tương Tác</h2>
-                <p style={{ fontSize: '14px', color: '#64748b', marginTop: '8px', fontWeight: '500' }}>Trực quan hóa phân bổ thị trường theo khu vực</p>
+                <h2 style={{ fontSize: '20px', fontWeight: '900', color: '#1e293b' }}>Bản Đồ Mạng Lưới Tương Tác</h2>
+                <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px', fontWeight: '500' }}>Trực quan hóa phân bổ thị trường theo khu vực</p>
               </div>
 
-              {/* Decorative Map Grid */}
-              <div style={{ position: 'absolute', inset: 0, opacity: 0.03, backgroundImage: 'radial-gradient(#000 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
-
               {/* Node Labels */}
-              <RegionNode top="20%" left="30%" label="Tây Bắc Bộ" count={12} color="#10b981" />
-              <RegionNode top="45%" left="25%" label="Bắc Trung Bộ" count={8} color="#f59e0b" />
-              <RegionNode bottom="25%" right="35%" label="Đông Nam Bộ" count={24} color="#3b82f6" />
-              <RegionNode bottom="15%" left="45%" label="ĐBSCL" count={36} color="#ef4444" />
+              <RegionNode top="12%" left="28%" label="Tây Bắc Bộ" count={12} color="#10b981" />
+              <RegionNode top="35%" left="45%" label="Bắc Trung Bộ" count={8} color="#f59e0b" />
+              <RegionNode bottom="28%" right="35%" label="Đông Nam Bộ" count={24} color="#3b82f6" />
+              <RegionNode bottom="15%" left="40%" label="ĐBSCL" count={36} color="#ef4444" />
             </div>
 
             {/* Quick Actions */}
             <div className="flex-col" style={{ gap: '16px' }}>
-               <h3 style={{ fontSize: '18px', fontWeight: '800' }}>Hành Động Nhanh</h3>
+               <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>Hành Động Nhanh</h3>
                <div className="stat-grid-3">
-                  <Link href="/admin/agencies" className="card-premium hover-lift" style={{ textDecoration: 'none', background: '#14532d', color: 'white', borderColor: '#14532d' }}>
-                    <div className="flex-col" style={{ alignItems: 'center', gap: '12px', padding: '10px 0' }}>
+                  <Link href="/admin/agencies" className="hover-lift" style={{ textDecoration: 'none' }}>
+                    <div className="card-premium" style={{ background: '#14532d', color: 'white', borderColor: '#14532d', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
                        <Users size={32} />
-                       <span style={{ fontSize: '14px', fontWeight: '800' }}>Cấp Tài Khoản Đại Lý/CTV</span>
+                       <span style={{ fontSize: '14px', fontWeight: '800', textAlign: 'center' }}>Cấp Tài Khoản Đại Lý/CTV</span>
                     </div>
                   </Link>
-                  <Link href="/admin/products" className="card-premium hover-lift" style={{ textDecoration: 'none' }}>
-                    <div className="flex-col" style={{ alignItems: 'center', gap: '12px', padding: '10px 0' }}>
+                  <Link href="/admin/products" className="hover-lift" style={{ textDecoration: 'none' }}>
+                    <div className="card-premium" style={{ background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
                        <Package size={32} className="text-emerald-700" />
-                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>Thêm Sản Phẩm Mới</span>
+                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>Thêm Sản Phẩm Mới</span>
                     </div>
                   </Link>
-                  <Link href="/admin/analytics" className="card-premium hover-lift" style={{ textDecoration: 'none' }}>
-                    <div className="flex-col" style={{ alignItems: 'center', gap: '12px', padding: '10px 0' }}>
+                  <Link href="/admin/analytics" className="hover-lift" style={{ textDecoration: 'none' }}>
+                    <div className="card-premium" style={{ background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
                        <Zap size={32} className="text-amber-500" />
-                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a' }}>Báo Cáo Thu Hoạch</span>
+                       <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>Báo Cáo Thu Hoạch</span>
                     </div>
                   </Link>
                </div>

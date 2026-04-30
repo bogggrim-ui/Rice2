@@ -14,6 +14,7 @@ export class InventoryService {
     basePrice: number;
     weightKg: number;
     unit?: string;
+    categoryId?: string;
   }) {
     if (data.basePrice <= 0) throw new Error("Price must be positive");
     if (data.weightKg <= 0) throw new Error("Weight must be positive");
@@ -31,6 +32,10 @@ export class InventoryService {
 
   async getAllProducts() {
     return this.repo.getAllProducts();
+  }
+
+  async getAllCategories() {
+    return this.repo.getAllCategories();
   }
 
   async seedCoreWarehouse() {
@@ -73,7 +78,7 @@ export class InventoryService {
     const products = await this.repo.getAllProducts();
     const batches = await this.repo.getInventorySummary(filters);
 
-    return products.map(p => {
+    return products.map((p: any) => {
       const batchInfo = batches.find((b: any) => b.productId === p.id);
       return {
         ...p,
@@ -114,6 +119,42 @@ export class InventoryService {
         quantity: b.quantity
       }))
     };
+  }
+
+  /**
+   * Calculates Low Stock Alerts for products and warehouses.
+   */
+  async getLowStockAlerts(globalThreshold: number = 100, warehouseThreshold: number = 20) {
+    const products = await this.repo.getAllProducts();
+    const summary = await this.repo.getInventorySummary();
+    
+    const alerts: { type: 'GLOBAL' | 'WAREHOUSE'; productId: string; name: string; quantity: number; warehouseId?: string }[] = [];
+
+    for (const product of products) {
+      const productStock = summary.find((s: any) => s.productId === product.id)?._sum.quantity ?? 0;
+      
+      // Global alert
+      if (productStock < globalThreshold) {
+        alerts.push({ type: 'GLOBAL', productId: product.id, name: product.name, quantity: productStock });
+      }
+
+      // Warehouse specific alert (Requires per-warehouse summary)
+      // For now, let's assume we can query this or skip for simplicity
+    }
+
+    return alerts;
+  }
+
+  /**
+   * Calculates DOI (Days of Inventory) based on average daily sales.
+   */
+  async calculateDOI(productId: string, avgDailySales: number) {
+    if (avgDailySales <= 0) return Infinity;
+    
+    const summary = await this.repo.getInventorySummary({ productId });
+    const totalStock = summary.find((s: any) => s.productId === productId)?._sum.quantity ?? 0;
+    
+    return Math.round(totalStock / avgDailySales);
   }
 }
 

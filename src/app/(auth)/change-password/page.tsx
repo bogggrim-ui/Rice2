@@ -45,9 +45,9 @@ export default function ChangePasswordPage() {
       } else {
         setSuccess(true);
         setTimeout(() => {
-          router.push("/");
-          router.refresh();
-        }, 1500);
+          // Force a full redirect to clear any middleware state
+          window.location.href = "/login";
+        }, 2000);
       }
     } catch (err) {
       setError("Đã xảy ra lỗi kết nối. Vui lòng thử lại.");
@@ -118,8 +118,7 @@ export default function ChangePasswordPage() {
                     type={showConfirmPassword ? "text" : "password"}
                     required
                     value={confirmPassword}
-                    onChange={(e) => setNewPassword(confirmPassword)} // Fix: was using setNewPassword incorrectly
-                    onInput={(e) => setConfirmPassword((e.target as HTMLInputElement).value)}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                     className="luminous-input"
                     placeholder="Nhập lại mật khẩu"
                   />

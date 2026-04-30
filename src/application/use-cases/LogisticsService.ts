@@ -76,4 +76,15 @@ export class LogisticsService implements ILogisticsService, ILogisticsProvider {
       distance: best.distanceKm
     };
   }
+
+  async findCandidateWarehouses(lat: number, lon: number, productId: string, requiredQty: number, topN: number) {
+    const scored = await this.scoreWarehouses(lat, lon, productId, requiredQty);
+    return scored
+      .filter(s => s.isAvailable)
+      .slice(0, topN)
+      .map(s => ({
+        id: s.id,
+        distance: s.distanceKm
+      }));
+  }
 }

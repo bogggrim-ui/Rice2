@@ -34,23 +34,31 @@ export class FulfillmentService {
     const reservationExpiresAt = new Date(Date.now() + 15 * 60 * 1000); // 15 mins
 
     for (const item of items) {
-      let warehouseId: string | undefined;
-      
-      // 1. Smart Routing (Now using scored candidates)
+      // 1. Smart Routing (Hybrid: Top 3 candidates)
+      let candidates: any[] = [];
       if (customerLocation) {
-        const nearest = await this.logisticsService.findNearestWarehouse(
+        candidates = await this.logisticsService.findCandidateWarehouses(
           customerLocation.lat, 
           customerLocation.lon, 
           item.productId, 
-          item.quantity
+          item.quantity,
+          3 // Top 3 nearest
         );
-        if (nearest) warehouseId = nearest.id;
+      } else {
+        // Fallback to all warehouses if no location
+        const warehouses = await this.inventoryRepo.getAllWarehouses();
+        candidates = warehouses.map(w => ({ id: w.id }));
       }
 
-      // 2. Batch Selection (FEFO)
+      // 2. Batch Selection (FEFO across candidates)
       let remainingToReserve = item.quantity;
+      const candidateIds = candidates.map(c => c.id);
+      
+      // Fetch and combine batches from all candidate warehouses, then sort by FEFO
       const allBatches = await this.inventoryRepo.getBatchesByProduct(item.productId, tx);
-      const batches = warehouseId ? allBatches.filter(b => b.warehouseId === warehouseId) : allBatches;
+      const batches = allBatches
+        .filter(b => candidateIds.includes(b.warehouseId))
+        .sort((a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
 
       for (const batch of batches) {
         if (remainingToReserve === 0) break;
@@ -72,7 +80,7 @@ export class FulfillmentService {
       }
 
       if (remainingToReserve > 0) {
-        throw new Error(`Không đủ hàng vật lý trong kho cho sản phẩm ${item.productId}`);
+        throw new Error(`Không đủ hàng vật lý trong kho ứng viên cho sản phẩm ${item.productId}`);
       }
     }
   }

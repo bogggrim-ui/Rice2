@@ -19,6 +19,7 @@ export interface ICommissionService {
 
 export interface ILogisticsService {
   findNearestWarehouse(lat: number, lon: number, productId: string, requiredQty: number): Promise<any>;
+  findCandidateWarehouses(lat: number, lon: number, productId: string, requiredQty: number, topN: number): Promise<any[]>;
   calculateDistance(lat1: number, lon1: number, lat2: number, lon2: number): number;
 }
 

@@ -38,7 +38,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           user = (await prisma.user.findFirst({
             where: {
               OR: [
-                { email: { equals: identifier, mode: 'insensitive' } },
+                { email: identifier },
                 { phone: identifier },
               ],
             },

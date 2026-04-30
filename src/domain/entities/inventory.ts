@@ -1,4 +1,10 @@
-// src/domain/entities/Product.ts
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  icon?: string | null;
+}
+
 export interface Product {
   id: string;
   name: string;
@@ -8,10 +14,11 @@ export interface Product {
   unit: string;
   weightKg: any;
   basePrice: any;
-  images: string[];
+  images: any; // Using any for compatibility between string (SQLite) and string[] (Postgres)
   isActive: boolean;
   createdAt: Date;
   updatedAt: Date;
+  category?: Category | null;
 }
 
 // src/domain/entities/Warehouse.ts
@@ -26,7 +33,7 @@ export interface Warehouse {
 }
 
 // src/domain/entities/Batch.ts
-export type InventoryStatus = 'AVAILABLE' | 'RESERVED' | 'SOLD' | 'DAMAGED' | 'EXPIRED';
+export type InventoryStatus = 'AVAILABLE' | 'RESERVED' | 'SOLD' | 'DAMAGED' | 'EXPIRED' | 'IN_TRANSIT';
 
 export interface Batch {
   id: string;

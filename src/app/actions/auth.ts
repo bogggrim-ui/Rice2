@@ -150,7 +150,7 @@ export async function forceChangePassword(data: any) {
       } as any
     });
 
-    return { success: true };
+    return { success: true, message: "Đổi mật khẩu thành công. Đang quay lại trang đăng nhập..." };
   } catch (error: any) {
     if (error.name === "ZodError") {
       return { error: error.errors[0].message };

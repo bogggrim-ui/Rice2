@@ -6,11 +6,18 @@ import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { Pool } from "pg";
 
-const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL;
-const pool = new Pool({ connectionString });
-const adapter = new PrismaPg(pool);
+const connectionString = process.env.DIRECT_URL || process.env.DATABASE_URL || "";
+const isSqlite = connectionString.startsWith("file:");
 
-const prisma: PrismaClient = new PrismaClient({ adapter });
+let prisma: PrismaClient;
+
+if (isSqlite) {
+  prisma = new PrismaClient();
+} else {
+  const pool = new Pool({ connectionString });
+  const adapter = new PrismaPg(pool);
+  prisma = new PrismaClient({ adapter });
+}
 
 async function main() {
   console.log("Seeding real market data with warehouse and batches...");
@@ -71,6 +78,13 @@ async function main() {
     }
   });
 
+  console.log("--------------------------------------");
+  console.log("INITIAL OWNER ACCOUNT CREATED/VERIFIED");
+  console.log(`Email:    ${ownerEmail}`);
+  console.log(`Password: AgriSystemOwner@2026`);
+  console.log(`Role:     OWNER (Dùng tab ADMIN để đăng nhập)`);
+  console.log("--------------------------------------");
+
   // 4. Create Certifications
   const certs = [
     { name: "VietGAP", description: "Thực hành sản xuất nông nghiệp tốt tại Việt Nam", imageUrl: "/leaf-icon.png" },
@@ -103,7 +117,7 @@ async function main() {
         weightKg: 50,
         categoryId: gaoCategory.id,
         moq: 500, // 500kg minimum
-        images: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=800"],
+        images: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=800",
         wholesaleTiers: {
           create: [
             { minQty: 1000, price: 21000 },

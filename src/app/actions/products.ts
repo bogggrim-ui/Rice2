@@ -19,7 +19,8 @@ export async function upsertProductAction(formData: FormData) {
   const price = Number(formData.get("price"));
   const weightKg = Number(formData.get("weightKg"));
   const imageUrl = formData.get("imageUrl") as string;
-  const category = (formData.get("category") as string) || "General";
+  const sku = formData.get("sku") as string;
+  const categoryId = formData.get("categoryId") as string;
 
   const slug = slugify(name, { lower: true, locale: "vi", strict: true });
 
@@ -27,11 +28,13 @@ export async function upsertProductAction(formData: FormData) {
     const data = {
       name,
       slug,
+      sku,
       description,
       basePrice: price,
       weightKg,
-      images: imageUrl ? [imageUrl] : [],
-      isActive: true
+      images: imageUrl ? imageUrl : "", // Fixed: model expects string? for images in schema but the action previously used array
+      isActive: true,
+      categoryId
     };
 
     if (id) {
@@ -41,12 +44,25 @@ export async function upsertProductAction(formData: FormData) {
       });
     } else {
       await prisma.product.create({ 
-        data: { ...data, sku: `RICE-${Date.now()}` } 
+        data 
       });
     }
 
     revalidatePath("/(public)/products");
-    revalidatePath("/(admin)/inventory/products");
+    revalidatePath("/(admin)/admin/products");
+    return { success: true };
+  } catch (error: any) {
+    return { error: error.message };
+  }
+}
+
+export async function deleteProductAction(id: string) {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized");
+
+  try {
+    await prisma.product.delete({ where: { id } });
+    revalidatePath("/(admin)/admin/products");
     return { success: true };
   } catch (error: any) {
     return { error: error.message };

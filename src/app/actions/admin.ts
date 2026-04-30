@@ -4,11 +4,10 @@ import { prisma } from "@/infrastructure/database/client";
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
-import { Role } from "@prisma/client";
 
 export async function approveUser(userId: string) {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") {
+  if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
     throw new Error("Không có quyền thực hiện hành động này");
   }
 
@@ -28,7 +27,7 @@ export async function approveUser(userId: string) {
 
 export async function rejectUser(userId: string) {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") {
+  if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
     throw new Error("Không có quyền thực hiện hành động này");
   }
 
@@ -45,7 +44,7 @@ export async function rejectUser(userId: string) {
 
 export async function getPendingUsers() {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") {
+  if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
     throw new Error("Không có quyền truy cập");
   }
 
@@ -60,7 +59,7 @@ export async function getPendingUsers() {
 
 export async function getUnassignedPendingUsers() {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") {
+  if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
     throw new Error("Không có quyền truy cập");
   }
 

@@ -14,8 +14,17 @@ const createPrismaClient = () => {
     });
   }
 
+  const isSqlite = connectionString.startsWith("file:");
+
+  if (isSqlite) {
+    console.log("ℹ️ Using SQLite database (Native Client)");
+    return new PrismaClient({
+      log: process.env.NODE_ENV === "development" ? ["query", "error", "warn"] : ["error"],
+    });
+  }
+
   try {
-    // Use standard pg Pool for Supabase (compatible with both Node.js and Serverless)
+    // Use standard pg Pool for Postgres
     const pool = new pg.Pool({ 
       connectionString,
       max: 10,

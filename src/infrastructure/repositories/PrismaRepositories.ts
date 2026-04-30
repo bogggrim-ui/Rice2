@@ -111,7 +111,10 @@ export class PrismaInventoryRepository implements IInventoryRepository {
   async createProduct(data: any) { return await prisma.product.create({ data }); }
   async updateProduct(id: string, data: any) { return await prisma.product.update({ where: { id }, data }); }
   async getProductById(id: string) { return await prisma.product.findUnique({ where: { id } }); }
-  async getAllProducts() { return await prisma.product.findMany(); }
+  async getAllProducts() { return await prisma.product.findMany({ include: { category: true } }); }
+
+  async getAllCategories() { return await prisma.category.findMany({ orderBy: { sortOrder: 'asc' } }); }
+  async createCategory(data: any) { return await prisma.category.create({ data }); }
 
   async createWarehouse(data: any) { return await prisma.warehouse.create({ data }); }
   async getAllWarehouses() { return await prisma.warehouse.findMany({ include: { batches: true } }); }
@@ -153,10 +156,17 @@ export class PrismaInventoryRepository implements IInventoryRepository {
     });
   }
 
-  async getInventorySummary() {
-    // Basic implementation for now
+  async getInventorySummary(filters?: { agencyId?: string; warehouseId?: string; productId?: string }) {
+    const where: any = { status: "AVAILABLE" };
+    if (filters?.productId) where.productId = filters.productId;
+    if (filters?.warehouseId) where.warehouseId = filters.warehouseId;
+    if (filters?.agencyId) {
+      where.warehouse = { agencyId: filters.agencyId };
+    }
+
     return await prisma.batch.groupBy({
       by: ['productId'],
+      where,
       _sum: { quantity: true }
     });
   }
