@@ -7,8 +7,12 @@ export interface IAuditService {
     entityType: string,
     entityId: string,
     metadata?: any,
+    tx?: any,
+    severity?: "INFO" | "WARN" | "CRITICAL",
     ipAddress?: string
   ): Promise<any>;
+  
+  withContext(context: { userId?: string | null; ipAddress?: string }): IAuditService;
 }
 
 export interface ICommissionService {

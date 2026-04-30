@@ -10,10 +10,12 @@
 - **Ledger**: The source of truth for all financial movements. Every balance change must have a corresponding Ledger Entry.
 - **Credit Limit**: The maximum debt an **Agency** is allowed to carry for stock imports.
 - **Smart Routing**: The process of selecting the nearest qualified **Warehouse** to fulfill an **Order**.
+- **Allocation Plan**: A pre-calculated strategy mapping specific **Order Items** to available **Batches** in designated **Warehouses**.
 
 ## Business Rules
 
 - **FEFO (First Expired, First Out)**: Rice with the earliest expiry date must be reserved/sold first.
+- **FIFO (First In, First Out)**: In the absence of critical expiry data, items added to the inventory earliest are sold first.
 - **Fulfillment Locality**: Orders should be fulfilled by the warehouse closest to the recipient to minimize cost.
 - **Financial Integrity**: All commission and credit updates must be atomic and recorded in the audit log.
 - **Hold Expiration**: Reservations expire after 15 minutes if payment is not received.

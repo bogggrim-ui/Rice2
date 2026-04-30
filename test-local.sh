@@ -16,7 +16,7 @@ fi
 
 # 2. Prisma Generate
 echo "[>] Đang cập nhật Database Client..."
-npx prisma generate
+npx prisma@6.4.1 generate
 
 # 3. Build App
 echo ""

@@ -17,7 +17,7 @@ if not exist "node_modules\" (
 
 :: 2. Prisma Generate
 echo [>] Dang cap nhat Database Client...
-call npx prisma generate
+call npx prisma@6.4.1 generate
 
 :: 3. Build App
 echo.

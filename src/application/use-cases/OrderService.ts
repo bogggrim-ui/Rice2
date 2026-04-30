@@ -1,4 +1,3 @@
-import { Prisma } from "../../infrastructure/database/prisma-types";
 import { 
   ICommissionService, 
   IAuditService, 
@@ -9,6 +8,10 @@ import { IOrderRepository } from "../../domain/repositories/order";
 import { IFinancialRepository } from "../../domain/repositories/financial";
 import { IUnitOfWork } from "../../domain/interfaces/unit-of-work";
 import { OutboxService } from "../services/OutboxService";
+import { IOrderStateMachine } from "../interfaces/order-lifecycle";
+import { IPricingEngine } from "../interfaces/pricing";
+
+import { OrderStatus } from "@prisma/client";
 
 export class OrderService {
   constructor(
@@ -19,30 +22,34 @@ export class OrderService {
     private fulfillmentService: FulfillmentService,
     private auditService: IAuditService,
     private notificationService: INotificationService,
-    private outboxService: OutboxService
+    private outboxService: OutboxService,
+    private stateMachine: IOrderStateMachine,
+    private pricingEngine: IPricingEngine
   ) {}
 
   /**
    * Creates a draft order with SOFT RESERVATION.
-   * High performance: Only touches Product virtual stock, not Batches.
+   * Deep Pricing: Uses PricingEngine to handle wholesale tiers and negotiations.
    */
   async createOrder(
     userId: string, 
-    items: { productId: string; quantity: number; price: number }[],
+    items: { productId: string; quantity: number }[],
     shippingInfo?: { name: string; phone: string; address: string; lat?: number; lon?: number }
   ) {
-    const totalAmount = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
-
     return this.unitOfWork.runInTransaction(async (tx) => {
+      // 1. DEEP PRICING
+      const pricing = await this.pricingEngine.calculateOrder(userId, items, tx);
+
       const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
       const reservationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
 
       const order = await this.orderRepo.createOrder({
         orderNumber,
         userId,
-        status: "PENDING_PAYMENT",
-        totalAmount,
-        finalAmount: totalAmount,
+        status: OrderStatus.DRAFT,
+        totalAmount: pricing.totalAmount,
+        finalAmount: pricing.finalAmount,
+        discount: pricing.totalDiscount,
         recipientName: shippingInfo?.name,
         recipientPhone: shippingInfo?.phone,
         shippingAddress: shippingInfo?.address,
@@ -50,106 +57,49 @@ export class OrderService {
         longitude: shippingInfo?.lon,
         reservationExpiresAt,
         items: {
-          create: items.map((item) => ({
-            productId: item.productId,
-            quantity: item.quantity,
-            unitPrice: item.price,
-            totalPrice: item.price * item.quantity,
-          })),
+          create: items.map((item) => {
+            const detail = pricing.items[item.productId];
+            return {
+              productId: item.productId,
+              quantity: item.quantity,
+              unitPrice: detail.totalPrice / item.quantity,
+              totalPrice: detail.totalPrice,
+            };
+          }),
         },
       }, tx);
 
-      // ADVANCED: Reserve Virtual Stock (Soft)
+      // 2. SOFT RESERVATION
       await this.fulfillmentService.reserveVirtual(items, tx);
 
-      // ASYNC: Queue Welcome Notification via Outbox
-      await this.outboxService.queue("SEND_NOTIFICATION", {
-        userId,
-        title: "Đơn hàng đã được tạo",
-        body: `Đơn hàng #${orderNumber} của bạn đang chờ thanh toán.`
-      }, tx);
+      // 3. LOG & NOTIFY
+      await this.auditService.withContext({ userId }).logAction(userId, "ORDER_CREATED", "Order", order.id, { total: pricing.finalAmount }, tx);
 
       return order;
     });
   }
 
   /**
-   * ATOMIC: Process payment + Hard Allocation (Physical) + Commission.
+   * DEEP TRANSITION: Delegate all logic and side-effects to OrderStateMachine.
    */
-  async finalizeOrderPayment(orderId: string, referenceCode: string) {
-    return this.unitOfWork.runInTransaction(async (tx) => {
-      const order = await this.orderRepo.getOrderById(orderId);
-
-      if (!order || order.status === "PAID" || order.status === "COMPLETED") {
-        throw new Error("Đơn hàng không tồn tại hoặc đã được thanh toán");
-      }
-
-      // ADVANCED: Hard Allocation (Convert Virtual -> Physical)
-      // We don't restore virtual here because allocatePhysical is the "Commit"
-      // If we want to be precise, we could restore virtual then allocate physical, 
-      // but keeping it simple: Virtual was just a guard.
-      await this.fulfillmentService.allocatePhysical(
-        orderId, 
-        (order as any).items, 
-        order.latitude && order.longitude ? { lat: Number(order.latitude), lon: Number(order.longitude) } : undefined,
-        tx
-      );
-
-      // Update Order Status
-      await this.orderRepo.updateOrderStatus(orderId, "PAID", tx);
-
-      // ASYNC: Commissions and Notifications
-      await this.outboxService.queue("PROCESS_COMMISSION", { orderId }, tx);
-      await this.outboxService.queue("SEND_NOTIFICATION", {
-        userId: order.userId,
-        title: "Thanh toán thành công",
-        body: `Cảm ơn bạn! Đơn hàng #${(order as any).orderNumber} đã được thanh toán.`
-      }, tx);
-
-      // Audit Log
-      await this.auditService.logAction(
-        order.userId,
-        "PAYMENT_FINALIZED",
-        "ORDER",
-        orderId,
-        { amount: Number(order.finalAmount), ref: referenceCode }
-      );
-
-      return order;
-    });
+  async finalizeOrderPayment(orderId: string, actorId: string) {
+    return this.stateMachine.transition(orderId, "PAY", actorId);
   }
 
-  async cancelOrder(orderId: string, userId?: string) {
-    return this.unitOfWork.runInTransaction(async (tx) => {
-      const order = await this.orderRepo.getOrderById(orderId);
-      if (!order) throw new Error("Order not found");
-
-      const updatedOrder = await this.orderRepo.updateOrderStatus(orderId, "CANCELLED", tx);
-
-      // ADVANCED: Release both Virtual and Physical
-      await this.fulfillmentService.release(orderId, (order as any).items, tx);
-
-      return updatedOrder;
-    });
+  async startPayment(orderId: string, actorId: string) {
+    return this.stateMachine.transition(orderId, "START_PAYMENT", actorId);
   }
 
-  async completeOrder(orderId: string) {
-    return this.unitOfWork.runInTransaction(async (tx) => {
-      await this.commissionService.releaseCommissions(orderId, tx);
-      const order = await this.orderRepo.updateOrderStatus(orderId, "COMPLETED", tx);
-
-      await this.outboxService.queue("SEND_NOTIFICATION", {
-        userId: order.userId,
-        title: "Đơn hàng hoàn tất",
-        body: `Đơn hàng #${(order as any).orderNumber} đã hoàn tất.`
-      }, tx);
-
-      return order;
-    });
+  async cancelOrder(orderId: string, actorId: string) {
+    return this.stateMachine.transition(orderId, "CANCEL", actorId);
   }
 
-  async cleanupExpiredReservations() {
-    return 0; 
+  async completeOrder(orderId: string, actorId: string) {
+    return this.stateMachine.transition(orderId, "COMPLETE", actorId);
+  }
+
+  async shipOrder(orderId: string, actorId: string) {
+    return this.stateMachine.transition(orderId, "SHIP", actorId);
   }
 
   async getActiveShipments() {

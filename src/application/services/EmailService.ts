@@ -76,4 +76,20 @@ export class EmailService {
       console.error("Failed to send payout status email:", error);
     }
   }
+
+  async sendRawEmail(to: string, subject: string, body: string) {
+    const client = this.resend;
+    if (!client) return;
+
+    try {
+      await client.emails.send({
+        from: this.fromEmail,
+        to,
+        subject,
+        html: `<p>${body}</p>`,
+      });
+    } catch (error) {
+      console.error("Failed to send raw email:", error);
+    }
+  }
 }

@@ -27,6 +27,13 @@ import { OnboardingService } from "./use-cases/OnboardingService";
 import { OwnerService } from "./use-cases/OwnerService";
 import { RefillService } from "./services/RefillService";
 
+import { OrderStateMachine } from "./use-cases/OrderStateMachine";
+import { PricingEngine } from "./use-cases/PricingEngine";
+import { NotificationOrchestrator } from "./use-cases/NotificationOrchestrator";
+import { InventoryPredictor } from "./use-cases/InventoryPredictor";
+import { FinancialOperator } from "./use-cases/FinancialOperator";
+import { HierarchyManager } from "./use-cases/HierarchyManager";
+
 class ServiceRegistry {
   private static instance: ServiceRegistry;
   
@@ -35,10 +42,14 @@ class ServiceRegistry {
   private _creditService: CreditService;
   private _logisticsService: LogisticsService;
   private _ledgerService: LedgerService;
+  private _financialOperator: FinancialOperator;
+  private _hierarchyManager: HierarchyManager;
   private _fulfillmentService: FulfillmentService;
   private _notificationService: NotificationService;
+  private _notificationOrchestrator: NotificationOrchestrator;
   private _fraudService: FraudService;
   private _inventoryService: InventoryService;
+  private _inventoryPredictor: InventoryPredictor;
   private _taxService: TaxService;
   private _emailService: EmailService;
   private _analyticsService: AnalyticsService;
@@ -51,6 +62,8 @@ class ServiceRegistry {
   private _aiService: AIService;
   private _vietQrService: VietQRService;
   private _orderService: OrderService;
+  private _orderStateMachine: OrderStateMachine;
+  private _pricingEngine: PricingEngine;
   private _outboxService: OutboxService;
 
   private constructor() {
@@ -64,10 +77,18 @@ class ServiceRegistry {
     this._outboxService = new OutboxService();
     this._auditService = new AuditService();
     this._notificationService = new NotificationService();
+    this._emailService = new EmailService();
+    this._notificationOrchestrator = new NotificationOrchestrator(this._emailService);
     
     // Ledger is now DEEP, requires financialRepo
     this._ledgerService = new LedgerService(financialRepo, this._auditService);
     
+    // Deep Modules
+    this._financialOperator = new FinancialOperator(this._ledgerService, this._auditService);
+    this._hierarchyManager = new HierarchyManager();
+    this._pricingEngine = new PricingEngine();
+    this._inventoryPredictor = new InventoryPredictor();
+
     this._creditService = new CreditService(this._ledgerService);
     this._logisticsService = new LogisticsService();
     
@@ -75,10 +96,9 @@ class ServiceRegistry {
     this._fulfillmentService = new FulfillmentService(inventoryRepo, this._logisticsService);
     
     this._fraudService = new FraudService(this._auditService);
-    this._inventoryService = new InventoryService(inventoryRepo, this._auditService);
+    this._inventoryService = new InventoryService(inventoryRepo, this._auditService, this._inventoryPredictor);
     
     this._taxService = new TaxService();
-    this._emailService = new EmailService();
     this._analyticsService = new AnalyticsService();
     this._onboardingService = new OnboardingService();
     this._ownerService = new OwnerService();
@@ -89,12 +109,22 @@ class ServiceRegistry {
     this._aiService = new AIService();
     this._vietQrService = new VietQRService();
     
-    // Commission requires repos and deepened ledger
+    // Commission requires repos and deepened financial/hierarchy modules
     this._commissionService = new CommissionService(
       financialRepo,
       orderRepo,
-      this._ledgerService,
+      this._financialOperator,
+      this._hierarchyManager,
       this._auditService
+    );
+
+    // Order State Machine coordinates transitions and side effects
+    this._orderStateMachine = new OrderStateMachine(
+      orderRepo,
+      this._fulfillmentService,
+      this._commissionService,
+      this._auditService,
+      this._notificationService
     );
 
     // Order Service is the high-level coordinator
@@ -106,7 +136,9 @@ class ServiceRegistry {
       this._fulfillmentService,
       this._auditService,
       this._notificationService,
-      this._outboxService
+      this._outboxService,
+      this._orderStateMachine,
+      this._pricingEngine
     );
   }
 
@@ -124,8 +156,10 @@ class ServiceRegistry {
   get ledgerService() { return this._ledgerService; }
   get fulfillmentService() { return this._fulfillmentService; }
   get notificationService() { return this._notificationService; }
+  get notificationOrchestrator() { return this._notificationOrchestrator; }
   get fraudService() { return this._fraudService; }
   get inventoryService() { return this._inventoryService; }
+  get inventoryPredictor() { return this._inventoryPredictor; }
   get taxService() { return this._taxService; }
   get emailService() { return this._emailService; }
   get analyticsService() { return this._analyticsService; }
@@ -138,7 +172,10 @@ class ServiceRegistry {
   get aiService() { return this._aiService; }
   get vietQrService() { return this._vietQrService; }
   get orderService() { return this._orderService; }
+  get orderStateMachine() { return this._orderStateMachine; }
+  get pricingEngine() { return this._pricingEngine; }
   get outboxService() { return this._outboxService; }
+  get hierarchyManager() { return this._hierarchyManager; }
 }
 
 export const registry = ServiceRegistry.getInstance();

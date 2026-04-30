@@ -1,41 +1,58 @@
-import { prisma } from "../../infrastructure/database/client";
+import { prisma as globalPrisma } from "../../infrastructure/database/client";
 import { IAuditService } from "../interfaces/services";
 
 export class AuditService implements IAuditService {
+  constructor(private context: { userId?: string | null; ipAddress?: string } = {}) {}
+
   /**
-   * Log a security or business critical action
+   * DEPTH: High. Automatically merges context and enriches metadata.
    */
+  withContext(context: { userId?: string | null; ipAddress?: string }): IAuditService {
+    return new AuditService({ ...this.context, ...context });
+  }
+
   async logAction(
     userId: string | null,
     action: string,
     entityType: string,
     entityId: string,
     metadata?: any,
+    tx?: any, // Support transaction
+    severity: "INFO" | "WARN" | "CRITICAL" = "INFO",
     ipAddress?: string
   ) {
     try {
-      return await prisma.auditLog.create({
+      const finalUserId = userId || this.context.userId || null;
+      const finalIp = ipAddress || this.context.ipAddress;
+      const client = tx || globalPrisma;
+      
+      const enrichedMetadata = {
+        ...metadata,
+        _system: {
+          timestamp: new Date().toISOString(),
+          environment: process.env.NODE_ENV,
+          version: "2.0.0"
+        }
+      };
+
+      return await client.auditLog.create({
         data: {
-          userId,
+          userId: finalUserId,
           action,
           entityType,
           entityId,
-          metadata: metadata || {},
-          ipAddress
+          severity,
+          metadata: enrichedMetadata,
+          ipAddress: finalIp
         }
       });
     } catch (error) {
       console.error("Failed to write audit log:", error);
-      // We don't throw here to prevent blocking the main business logic
-      // in case of logging failure, but in high-sec apps we might.
     }
   }
 
-  /**
-   * Fetch recent logs for Admin Dashboard
-   */
   async getRecentLogs(limit = 50) {
-    return prisma.auditLog.findMany({
+    return globalPrisma.auditLog.findMany({
       take: limit,
       orderBy: { createdAt: "desc" }
     });
