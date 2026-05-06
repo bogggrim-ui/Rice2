@@ -5,4 +5,5 @@ export interface IOrderRepository {
   getOrderById(id: string): Promise<any>;
   updateOrderStatus(id: string, status: string, tx?: any): Promise<Order>;
   getActiveShipments(): Promise<any[]>;
+  getOrdersWithExpiredReservations(now: Date): Promise<any[]>;
 }

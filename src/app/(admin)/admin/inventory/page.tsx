@@ -15,10 +15,13 @@ import Link from "next/link";
 import { formatDistanceToNow } from "date-fns";
 import { vi } from "date-fns/locale";
 
+import { InventoryPredictor } from "@/application/use-cases/InventoryPredictor";
+
 // Initialize services
 const repo = new PrismaInventoryRepository();
 const audit = new AuditService();
-const inventoryService = new InventoryService(repo, audit);
+const predictor = new InventoryPredictor();
+const inventoryService = new InventoryService(repo, audit, predictor);
 
 export default async function InventoryDashboard() {
   const products = await inventoryService.getInventoryOverview();
@@ -177,7 +180,7 @@ export default async function InventoryDashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
               {lowStockAlerts.length > 0 ? (
-                lowStockAlerts.map((alert, idx) => (
+                lowStockAlerts.map((alert: any, idx: number) => (
                   <div key={idx} className="flex items-start gap-3 p-3 rounded-xl bg-rose-50/50 border border-rose-100">
                     <div className="mt-1">
                       <div className="font-medium text-slate-900 text-sm">{alert.name}</div>
@@ -201,7 +204,7 @@ export default async function InventoryDashboard() {
             </CardHeader>
             <CardContent className="space-y-4">
               {expiringSoonList.length > 0 ? (
-                expiringSoonList.map((batch, idx) => (
+                expiringSoonList.map((batch: any, idx: number) => (
                   <div key={idx} className="flex flex-col gap-1 p-3 rounded-xl bg-amber-50/50 border border-amber-100">
                     <div className="font-medium text-slate-900 text-sm">{batch.product}</div>
                     <div className="flex justify-between items-center">

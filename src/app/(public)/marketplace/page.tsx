@@ -3,6 +3,8 @@ import { getMetadata } from "@/infrastructure/seo/config";
 import Link from "next/link";
 import "../../marketplace.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = getMetadata(
   "Sàn Giao Dịch Nông Sản",
   "Sàn giao dịch nông sản sỉ dành cho đại lý và nhà thu mua số lượng lớn. Giá tốt nhất từ kho tổng."

@@ -1,5 +1,5 @@
 import { Prisma } from "../../infrastructure/database/prisma-types";
-import { ILogisticsService } from "../interfaces/services";
+import { ILogisticsService } from "@/application/interfaces/services";
 import { IInventoryRepository } from "../../domain/repositories/inventory";
 import { BatchAllocator } from "./BatchAllocator";
 

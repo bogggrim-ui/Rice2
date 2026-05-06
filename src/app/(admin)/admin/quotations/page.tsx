@@ -47,7 +47,7 @@ export default async function AdminQuotationsPage() {
 
                 <div className="flex gap-4 mb-6">
                   <div className="w-16 h-16 rounded-xl bg-slate-800 overflow-hidden flex-shrink-0">
-                    <img src={q.product.images[0]} alt="" className="w-100 h-100 object-cover" />
+                    <img src={q.product.images[0] || "/about-hero.png"} alt="" className="w-100 h-100 object-cover" />
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-slate-200">{q.product.name}</h3>

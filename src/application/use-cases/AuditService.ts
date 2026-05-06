@@ -1,5 +1,5 @@
 import { prisma as globalPrisma } from "../../infrastructure/database/client";
-import { IAuditService } from "../interfaces/services";
+import { IAuditService } from "@/application/interfaces/services";
 
 export class AuditService implements IAuditService {
   constructor(private context: { userId?: string | null; ipAddress?: string } = {}) {}

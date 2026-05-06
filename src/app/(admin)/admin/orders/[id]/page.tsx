@@ -165,7 +165,7 @@ export default async function OrderDetailsPage({
                     </tr>
                   </thead>
                   <tbody style={{ background: 'white' }}>
-                    {order.items.map(item => (
+                    {order.items.map((item: any) => (
                       <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9' }} className="hover:bg-slate-50 transition-colors">
                         <td style={{ padding: '20px 32px' }}>
                           <div className="flex-row" style={{ gap: '16px' }}>
@@ -273,7 +273,7 @@ export default async function OrderDetailsPage({
                             <p style={{ fontSize: '12px', fontWeight: '800', textTransform: 'uppercase' }}>Chưa có dữ liệu phân bổ</p>
                          </div>
                        ) : (
-                         order.commissions.map(c => (
+                         order.commissions.map((c: any) => (
                            <div key={c.userId} style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #f1f5f9', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                               <div className="flex-row" style={{ gap: '12px' }}>
                                  <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'white', border: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '10px', fontWeight: '900', color: '#14532d' }}>

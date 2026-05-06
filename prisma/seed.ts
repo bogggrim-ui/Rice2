@@ -117,7 +117,7 @@ async function main() {
         weightKg: 50,
         categoryId: gaoCategory.id,
         moq: 500, // 500kg minimum
-        images: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=800",
+        images: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=800"],
         wholesaleTiers: {
           create: [
             { minQty: 1000, price: 21000 },

@@ -1,5 +1,5 @@
 import { prisma } from "../../infrastructure/database/client";
-import { IAuditService } from "../interfaces/services";
+import { IAuditService } from "@/application/interfaces/services";
 
 export class FraudService {
   constructor(private auditService: IAuditService) {}

@@ -3,6 +3,8 @@ import { getMetadata } from "@/infrastructure/seo/config";
 import Link from "next/link";
 import "../../products.css";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = getMetadata(
   "Danh mục Nông sản",
   "Khám phá mạng lưới cung ứng nông sản sạch, chất lượng cao từ các vùng nguyên liệu tiêu chuẩn."

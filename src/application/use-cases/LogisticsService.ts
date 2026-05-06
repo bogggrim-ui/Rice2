@@ -1,5 +1,5 @@
 import { prisma } from "../../infrastructure/database/client";
-import { ILogisticsService } from "../interfaces/services";
+import { ILogisticsService } from "@/application/interfaces/services";
 import { ILogisticsProvider, ScoredWarehouse } from "../../domain/interfaces/logistics-provider";
 
 export class LogisticsService implements ILogisticsService, ILogisticsProvider {

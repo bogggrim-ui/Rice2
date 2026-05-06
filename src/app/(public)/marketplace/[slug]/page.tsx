@@ -7,6 +7,8 @@ import { auth } from "@/infrastructure/auth/auth";
 import "../../../marketplace.css";
 import B2BProductActions from "@/app/components/B2BProductActions";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = await prisma.product.findUnique({ where: { slug } });

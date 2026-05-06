@@ -1,9 +1,9 @@
 import { Prisma } from "@prisma/client";
-import { ICommissionService, IAuditService } from "../interfaces/services";
+import { ICommissionService, IAuditService } from "@/application/interfaces/services";
 import { IFinancialRepository } from "../../domain/repositories/financial";
 import { IOrderRepository } from "../../domain/repositories/order";
-import { IHierarchyManager } from "../interfaces/membership";
-import { IFinancialOperator } from "../interfaces/financial";
+import { IHierarchyManager } from "@/application/interfaces/membership";
+import { IFinancialOperator } from "@/application/interfaces/financial";
 
 export class CommissionService implements ICommissionService {
   private rates = [0.10, 0.05, 0.02]; // Level 1, 2, 3

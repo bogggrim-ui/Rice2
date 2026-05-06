@@ -1,5 +1,5 @@
 import { prisma } from "../../infrastructure/database/client";
-import { ICreditService } from "../interfaces/services";
+import { ICreditService } from "@/application/interfaces/services";
 import { LedgerService } from "./LedgerService";
 
 export class CreditService implements ICreditService {

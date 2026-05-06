@@ -32,7 +32,7 @@ export async function upsertProductAction(formData: FormData) {
       description,
       basePrice: price,
       weightKg,
-      images: imageUrl ? imageUrl : "", // Fixed: model expects string? for images in schema but the action previously used array
+      images: imageUrl ? [imageUrl] : [],
       isActive: true,
       categoryId
     };

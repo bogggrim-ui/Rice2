@@ -13,7 +13,7 @@ export async function completeOrderAction(formData: FormData) {
   const orderId = formData.get("orderId") as string;
 
   try {
-    await orderService.completeOrder(orderId);
+    await orderService.completeOrder(orderId, session.user.id);
     revalidatePath("/admin/shipments");
     revalidatePath(`/admin/orders/${orderId}`);
     return { success: true };

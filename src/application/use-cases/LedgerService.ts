@@ -1,5 +1,5 @@
 import { Prisma } from "../../infrastructure/database/prisma-types";
-import { IAuditService } from "../interfaces/services";
+import { IAuditService } from "@/application/interfaces/services";
 import { IFinancialRepository } from "../../domain/repositories/financial";
 
 export type LedgerTransactionType = "CREDIT" | "DEBIT";

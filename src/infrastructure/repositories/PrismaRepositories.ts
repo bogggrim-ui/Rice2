@@ -105,6 +105,16 @@ export class PrismaOrderRepository implements IOrderRepository {
       orderBy: { createdAt: "desc" }
     });
   }
+
+  async getOrdersWithExpiredReservations(now: Date) {
+    return await prisma.order.findMany({
+      where: {
+        status: "DRAFT",
+        reservationExpiresAt: { lt: now }
+      },
+      include: { items: true }
+    });
+  }
 }
 
 export class PrismaInventoryRepository implements IInventoryRepository {

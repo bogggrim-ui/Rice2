@@ -115,7 +115,7 @@ export default async function AdminShipmentsPage() {
 
                   {/* Items Summary */}
                   <div className="flex-row" style={{ gap: '8px', flexWrap: 'wrap', marginBottom: '32px' }}>
-                     {s.items.map((item, idx) => (
+                     {s.items.map((item: any, idx: number) => (
                        <div key={idx} style={{ background: 'white', border: '1px solid #e2e8f0', padding: '6px 12px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '8px' }}>
                           <Package size={12} className="text-accent" />
                           <span style={{ fontSize: '11px', fontWeight: '900', color: '#14532d' }}>{item.quantity}×</span>

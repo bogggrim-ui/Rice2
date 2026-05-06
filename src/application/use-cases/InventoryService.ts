@@ -1,6 +1,6 @@
 import { IInventoryRepository } from "../../domain/repositories/inventory";
-import { IAuditService } from "../interfaces/services";
-import { IInventoryPredictor } from "../interfaces/inventory-analytics";
+import { IAuditService } from "@/application/interfaces/services";
+import { IInventoryPredictor } from "@/application/interfaces/inventory-analytics";
 
 export class InventoryService {
   constructor(
@@ -25,7 +25,7 @@ export class InventoryService {
       ...data,
       unit: data.unit ?? "kg",
       isActive: true,
-      images: JSON.stringify([])
+      images: []
     });
 
     await this.auditService.logAction(null, "PRODUCT_CREATED", "PRODUCT", product.id, { name: data.name, sku: data.sku });
@@ -124,5 +124,15 @@ export class InventoryService {
         quantity: b.quantity
       }))
     };
+  }
+
+  async getLowStockAlerts(threshold: number) {
+    const products = await this.getInventoryOverview();
+    return products
+      .filter((p: any) => p.stock < threshold)
+      .map((p: any) => ({
+        name: p.name,
+        quantity: p.stock
+      }));
   }
 }

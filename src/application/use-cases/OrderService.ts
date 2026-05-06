@@ -2,14 +2,14 @@ import {
   ICommissionService, 
   IAuditService, 
   INotificationService 
-} from "../interfaces/services";
+} from "@/application/interfaces/services";
 import { FulfillmentService } from "./FulfillmentService";
 import { IOrderRepository } from "../../domain/repositories/order";
 import { IFinancialRepository } from "../../domain/repositories/financial";
 import { IUnitOfWork } from "../../domain/interfaces/unit-of-work";
 import { OutboxService } from "../services/OutboxService";
-import { IOrderStateMachine } from "../interfaces/order-lifecycle";
-import { IPricingEngine } from "../interfaces/pricing";
+import { IOrderStateMachine } from "@/application/interfaces/order-lifecycle";
+import { IPricingEngine } from "@/application/interfaces/pricing";
 
 import { OrderStatus } from "@prisma/client";
 
@@ -108,5 +108,20 @@ export class OrderService {
 
   async getOrderById(id: string) {
     return this.orderRepo.getOrderById(id);
+  }
+
+  async cleanupExpiredReservations(): Promise<number> {
+    const now = new Date();
+    const expiredOrders = await this.orderRepo.getOrdersWithExpiredReservations(now);
+    
+    let count = 0;
+    for (const order of expiredOrders) {
+      await this.unitOfWork.runInTransaction(async (tx) => {
+        await this.fulfillmentService.release(order.id, order.items, tx);
+        await this.orderRepo.updateOrderStatus(order.id, OrderStatus.CANCELLED, tx);
+      });
+      count++;
+    }
+    return count;
   }
 }
