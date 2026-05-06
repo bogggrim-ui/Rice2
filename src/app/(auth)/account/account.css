@@ -253,6 +253,33 @@
   }
 }
 
+@media (max-width: 768px) {
+  .account-container {
+    padding: 24px 16px;
+    gap: 24px;
+  }
+
+  .referral-widget {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .kyc-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .payout-card {
+    padding: 20px;
+  }
+
+  .payout-input {
+    font-size: 20px;
+    padding: 16px;
+  }
+}
+
 /* ── Refill Predictor ── */
 .refill-predictor {
   padding: 24px;

@@ -32,7 +32,14 @@ async function fixRLS() {
       'Commission',
       'LedgerEntry',
       'AuditLog',
-      'Notification'
+      'Notification',
+      'GlobalSetting',
+      'TicketMessage',
+      'SupportTicket',
+      'Certification',
+      'WholesaleTier',
+      'QuotationRequest',
+      '_ProductCertifications'
     ];
 
     for (const table of tables) {

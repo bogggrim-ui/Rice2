@@ -24,7 +24,7 @@ export async function requestPayoutAction(amount: number) {
     throw new Error(`Số tiền rút tối thiểu là ${MIN_THRESHOLD.toLocaleString()}đ`);
   }
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: any) => {
     const user = await tx.user.findUnique({ where: { id: userId } });
     if (!user) throw new Error("User not found");
 
@@ -84,7 +84,7 @@ export async function handlePayoutDecisionAction(requestId: string, decision: "A
   const session = await auth();
   if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized");
 
-  return prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx: any) => {
     const request = await tx.payoutRequest.findUnique({
       where: { id: requestId },
       include: { user: true }

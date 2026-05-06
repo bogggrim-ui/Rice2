@@ -29,7 +29,7 @@ export class RefillPredictor {
         const diffTime = Math.abs(orders[i].createdAt.getTime() - orders[i+1].createdAt.getTime());
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         
-        const item = orders[i].items.find(it => it.productId === productId);
+        const item = orders[i].items.find((it: any) => it.productId === productId);
         const qty = item ? item.quantity : 1;
         
         // Normalize days by kg (e.g. if 10kg lasts 30 days, 1kg lasts 3 days)
@@ -39,7 +39,7 @@ export class RefillPredictor {
 
     const avgDaysPerKg = totalDays / totalKg;
     const lastOrder = orders[0];
-    const lastItem = lastOrder.items.find(it => it.productId === productId);
+    const lastItem = lastOrder.items.find((it: any) => it.productId === productId);
     const lastQty = lastItem ? lastItem.quantity : 1;
 
     // Estimate: Last quantity * avg days per kg

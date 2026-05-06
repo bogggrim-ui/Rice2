@@ -255,7 +255,15 @@ export default async function AccountPage() {
   );
 }
 
-function MemberStat({ label, value, icon, color, bg }: any) {
+interface MemberStatProps {
+  label: string;
+  value: string | number;
+  icon: React.ReactNode;
+  color: string;
+  bg: string;
+}
+
+function MemberStat({ label, value, icon, color, bg }: MemberStatProps) {
   return (
     <div className="card-premium" style={{ borderLeft: `4px solid ${color}`, padding: '24px' }}>
        <div className="justify-between" style={{ marginBottom: '16px' }}>
@@ -272,7 +280,12 @@ function MemberStat({ label, value, icon, color, bg }: any) {
   );
 }
 
-function EmptyState({ icon, text }: any) {
+interface EmptyStateProps {
+  icon: React.ReactNode;
+  text: string;
+}
+
+function EmptyState({ icon, text }: EmptyStateProps) {
    return (
       <div className="flex-col" style={{ alignItems: 'center', justifyContent: 'center', padding: '60px 0', opacity: 0.3, textAlign: 'center' }}>
          <div style={{ marginBottom: '16px' }}>{icon}</div>
