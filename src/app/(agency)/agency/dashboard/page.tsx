@@ -9,7 +9,11 @@ import {
   ShoppingCart,
   ArrowRight,
   Zap,
-  Activity
+  Activity,
+  Box,
+  Truck,
+  TrendingDown,
+  LayoutGrid
 } from "lucide-react";
 import Link from "next/link";
 import React from "react";
@@ -35,169 +39,192 @@ export default async function AgencyDashboardPage() {
 
   return (
     <div className="dashboard-container">
-      <div className="dot-pattern" />
-      
-      {/* Header Section */}
-      <div className="dashboard-header">
+      {/* Premium Header */}
+      <header className="dashboard-header animate-reveal" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '40px' }}>
         <div>
-          <h1 className="header-title">
-            Kho hàng <span className="text-glow-gold" style={{ color: '#fbbf24' }}>{user.name}</span>
+          <div className="status-pill premium" style={{ marginBottom: '12px' }}>
+            <LayoutGrid size={12} style={{ marginRight: '6px' }} />
+            Agency Command Center
+          </div>
+          <h1 className="header-title" style={{ fontSize: '36px', fontWeight: '800', color: 'white' }}>
+            Kho hàng <span style={{ color: 'var(--color-accent)' }}>{user.name}</span>
           </h1>
-          <p style={{ color: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Activity size={16} color="#fbbf24" /> Báo cáo vận hành kho và đối soát công nợ thực tế.
+          <p style={{ color: 'rgba(255,255,255,0.5)', display: 'flex', alignItems: 'center', gap: '8px', fontSize: '15px' }}>
+            <Activity size={16} color="var(--color-accent)" /> 
+            Báo cáo vận hành kho và đối soát công nợ thực tế.
           </p>
         </div>
         
-        <Link href="/inventory/replenish" className="replenish-btn">
+        <Link href="/inventory/replenish" className="btn-action premium">
           <ShoppingCart size={18} />
-          <span>Nhập thêm gạo</span>
+          <span>Nhập thêm hàng</span>
           <ArrowRight size={18} />
         </Link>
-      </div>
+      </header>
 
-      <div className="dashboard-grid">
-        {/* Credit Line Visualizer */}
-        <div className="glass-card">
-          <div className="card-icon" style={{ color: '#fbbf24' }}>
-            <CreditCard size={24} />
+      {/* Bento Grid Layout */}
+      <div className="dashboard-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '24px', marginBottom: '40px' }}>
+        
+        {/* Credit Card - High Priority */}
+        <div className="card-premium animate-reveal delay-1" style={{ background: 'var(--color-bg-dark)', border: '1px solid var(--glass-border)', padding: '32px' }}>
+          <div className="flex-row justify-between" style={{ marginBottom: '32px' }}>
+            <div style={{ background: 'rgba(251, 191, 36, 0.1)', color: 'var(--color-accent)', padding: '12px', borderRadius: '16px' }}>
+              <CreditCard size={24} />
+            </div>
+            <span className="status-pill warning">Credit Line</span>
           </div>
-          <div className="card-label">Premium Credit Line</div>
-          <div className="card-value text-glow-gold" style={{ color: '#fbbf24' }}>
-            {Number(user.currentDebt).toLocaleString()}đ
+          
+          <div className="flex-col" style={{ gap: '4px', marginBottom: '32px' }}>
+            <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.5)', fontWeight: '700' }}>DƯ NỢ HIỆN TẠI</span>
+            <h2 style={{ fontSize: '36px', fontWeight: '900', color: 'var(--color-accent)' }}>
+              {Number(user.currentDebt).toLocaleString()}đ
+            </h2>
           </div>
 
           <div className="credit-progress-container">
-            <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '12px' }}>
+            <div className="flex-row justify-between" style={{ marginBottom: '12px' }}>
               <div>
-                <div className="card-label">Khả dụng</div>
-                <div style={{ color: '#10b981', fontWeight: 'bold' }}>{availableCredit.toLocaleString()}đ</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: '700' }}>HẠN MỨC CÒN LẠI</div>
+                <div style={{ color: 'var(--color-primary-light)', fontWeight: '800', fontSize: '16px' }}>{availableCredit.toLocaleString()}đ</div>
               </div>
               <div style={{ textAlign: 'right' }}>
-                <div className="card-label">Sử dụng</div>
-                <div style={{ fontWeight: 'bold' }}>{creditUsagePercent.toFixed(1)}%</div>
+                <div style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', fontWeight: '700' }}>SỬ DỤNG</div>
+                <div style={{ fontWeight: '800', fontSize: '16px', color: 'white' }}>{creditUsagePercent.toFixed(1)}%</div>
               </div>
             </div>
-            <div className="progress-bar-bg">
+            <div style={{ width: '100%', height: '8px', background: 'rgba(255,255,255,0.05)', borderRadius: '4px', overflow: 'hidden' }}>
               <div 
-                className={`progress-bar-fill ${creditUsagePercent > 80 ? 'danger' : 'accent'}`}
-                style={{ width: `${creditUsagePercent}%` }}
+                style={{ 
+                  width: `${creditUsagePercent}%`, 
+                  height: '100%', 
+                  background: creditUsagePercent > 80 ? 'var(--color-danger)' : 'var(--color-accent)',
+                  boxShadow: `0 0 10px ${creditUsagePercent > 80 ? 'var(--color-danger)' : 'var(--color-accent)'}50`
+                }}
               />
             </div>
           </div>
         </div>
 
         {/* Stock Status Card */}
-        <div className="glass-card">
-          <div className="card-icon" style={{ color: '#10b981' }}>
-            <Package size={24} />
-          </div>
-          <div className="card-label">Tồn kho tổng quát</div>
-          <div className="card-value">
-            {totalStock.toLocaleString()} <span style={{ fontSize: '14px', color: 'rgba(255,255,255,0.4)', textTransform: 'uppercase' }}>bao</span>
+        <div className="card-premium animate-reveal delay-2" style={{ background: 'white', padding: '32px' }}>
+          <div className="flex-row justify-between" style={{ marginBottom: '32px' }}>
+            <div style={{ background: 'rgba(16, 185, 129, 0.1)', color: 'var(--color-primary)', padding: '12px', borderRadius: '16px' }}>
+              <Package size={24} />
+            </div>
+            <span className="status-pill success">Stock Active</span>
           </div>
           
-          <div style={{ marginTop: '32px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <div className="status-indicator">
-              <TrendingUp size={16} />
+          <div className="flex-col" style={{ gap: '4px', marginBottom: '32px' }}>
+            <span style={{ fontSize: '14px', color: 'var(--color-text-secondary)', fontWeight: '700' }}>TỔNG TỒN KHO</span>
+            <h2 style={{ fontSize: '36px', fontWeight: '900', color: 'var(--color-text-primary)' }}>
+              {totalStock.toLocaleString()} <span style={{ fontSize: '14px', color: 'var(--color-text-muted)' }}>BAO</span>
+            </h2>
+          </div>
+          
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <div className="flex-row gap-3" style={{ fontSize: '14px', color: 'var(--color-text-secondary)', fontWeight: '600' }}>
+              <TrendingUp size={16} color="var(--color-primary)" />
               <span>Dự báo tiêu thụ: <strong>+50 bao/tuần</strong></span>
             </div>
             
             {totalStock < 20 ? (
-              <div className="status-indicator error">
+              <div className="flex-row gap-3" style={{ fontSize: '14px', color: 'var(--color-danger)', fontWeight: '700' }}>
                 <AlertCircle size={16} />
                 <span>Cảnh báo: Sắp hết gạo!</span>
               </div>
             ) : (
-              <div className="status-indicator success">
+              <div className="flex-row gap-3" style={{ fontSize: '14px', color: 'var(--color-primary)', fontWeight: '700' }}>
                 <Zap size={16} />
-                <span>Mức tồn kho: Ổn định</span>
+                <span>Mức tồn kho: Rất ổn định</span>
               </div>
             )}
           </div>
         </div>
 
-        {/* Action & Stats Sidebar */}
-        <div className="glass-card stats-sidebar">
-          <h3 style={{ fontSize: '18px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Activity size={20} color="#fbbf24" /> Hoạt động gần đây
+        {/* Recent Activity Bento Item */}
+        <div className="card-premium animate-reveal delay-3" style={{ background: 'white', padding: '32px' }}>
+          <h3 style={{ fontSize: '18px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
+            <Activity size={20} color="var(--color-primary)" /> Hoạt động gần đây
           </h3>
           
-          <div className="sidebar-item">
-            <span className="sidebar-label">Đơn hàng đã xuất</span>
-            <div style={{ textAlign: 'right' }}>
-              <div className="sidebar-value">12</div>
-              <div className="card-label">Hôm nay</div>
-            </div>
-          </div>
-
-          <div className="sidebar-item">
-            <span className="sidebar-label">Doanh thu tạm tính</span>
-            <div style={{ textAlign: 'right' }}>
-              <div className="sidebar-value" style={{ color: '#fbbf24' }}>4.8M</div>
-              <div className="card-label">VND</div>
-            </div>
-          </div>
-
-          <div className="sidebar-item">
-            <span className="sidebar-label">Gạo đã rời kho</span>
-            <div style={{ textAlign: 'right' }}>
-              <div className="sidebar-value">240kg</div>
-              <div className="card-label">Logistics</div>
-            </div>
+          <div className="flex-col" style={{ gap: '20px' }}>
+            {[
+              { label: 'Đơn hàng đã xuất', value: '12', sub: 'Hôm nay', icon: <Truck size={14} /> },
+              { label: 'Doanh thu tạm tính', value: '4.8M', sub: 'VND', icon: <DollarSign size={14} />, color: 'var(--color-accent)' },
+              { label: 'Gạo đã rời kho', value: '240kg', sub: 'Logistics', icon: <Box size={14} /> }
+            ].map((item, idx) => (
+              <div key={idx} className="flex-row justify-between" style={{ padding: '16px', background: '#f8fafc', borderRadius: '16px', border: '1px solid #f1f5f9' }}>
+                <div className="flex-col" style={{ gap: '2px' }}>
+                  <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--color-text-muted)', textTransform: 'uppercase' }}>{item.label}</span>
+                  <div className="flex-row gap-2" style={{ fontSize: '18px', fontWeight: '900', color: item.color || 'var(--color-text-primary)' }}>
+                    {item.value}
+                  </div>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <div style={{ fontSize: '11px', fontWeight: '800', color: 'var(--color-text-muted)' }}>{item.sub}</div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
-      {/* Detailed Stock Table */}
-      <div className="table-container">
-        <div className="table-header">
-          <h3 style={{ fontSize: '18px', fontWeight: '900', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <Package size={20} color="#fbbf24" /> 
-            Chi tiết tại {agencyWarehouse?.name || "Chi nhánh"}
-          </h3>
-          <Link href="/inventory" style={{ fontSize: '10px', fontWeight: '800', color: '#fbbf24', textDecoration: 'none', textTransform: 'uppercase', letterSpacing: '0.15em' }}>Tất cả kho hàng</Link>
+      {/* Detailed Stock Table - Expanded Bento Section */}
+      <div className="card-premium animate-reveal delay-4" style={{ background: 'white', padding: '32px' }}>
+        <div className="flex-row justify-between" style={{ marginBottom: '32px' }}>
+          <div>
+            <h3 style={{ fontSize: '20px', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <Package size={22} color="var(--color-primary)" /> 
+              Chi tiết tại {agencyWarehouse?.name || "Chi nhánh chính"}
+            </h3>
+            <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', marginTop: '4px' }}>Danh sách lô hàng đang lưu kho thực tế</p>
+          </div>
+          <Link href="/inventory" className="btn-text" style={{ fontSize: '12px', fontWeight: '800', color: 'var(--color-primary)' }}>
+            QUẢN LÝ TẤT CẢ KHO <ArrowRight size={14} style={{ marginLeft: '6px' }} />
+          </Link>
         </div>
         
-        <div className="table-row head">
-          <div>Sản phẩm / Mã lô</div>
-          <div>Khối lượng</div>
-          <div>Giá trị dự kiến</div>
-          <div style={{ textAlign: 'right' }}>Trình trạng</div>
-        </div>
-
-        {agencyWarehouse?.batches.map(batch => (
-          <div key={batch.id} className="table-row">
-            <div>
-              <div className="product-name">{batch.product.name}</div>
-              <div className="product-sku">ID: {batch.batchCode}</div>
-            </div>
-            <div>
-              <span style={{ fontSize: '18px', fontWeight: '900' }}>{batch.quantity}</span>
-              <span style={{ fontSize: '12px', color: 'rgba(255,255,255,0.4)', marginLeft: '4px', textTransform: 'uppercase' }}>bao</span>
-            </div>
-            <div style={{ fontWeight: 'bold' }}>
-              {(Number(batch.product.basePrice) * batch.quantity).toLocaleString()}₫
-            </div>
-            <div style={{ textAlign: 'right' }}>
-              <span style={{ 
-                fontSize: '10px', 
-                fontWeight: '900', 
-                padding: '6px 12px', 
-                borderRadius: '100px',
-                border: '1px solid',
-                backgroundColor: batch.quantity > 50 ? 'rgba(16, 185, 129, 0.1)' : 'rgba(239, 68, 68, 0.1)',
-                borderColor: batch.quantity > 50 ? 'rgba(16, 185, 129, 0.2)' : 'rgba(239, 68, 68, 0.2)',
-                color: batch.quantity > 50 ? '#10b981' : '#ef4444'
-              }}>
-                {batch.quantity > 50 ? 'DỒI DÀO' : 'HẠN CHẾ'}
-              </span>
-            </div>
-          </div>
-        ))}
+        <table className="admin-table">
+          <thead>
+            <tr>
+              <th>Sản phẩm / Mã lô</th>
+              <th>Khối lượng</th>
+              <th>Giá trị dự kiến</th>
+              <th style={{ textAlign: 'right' }}>Trình trạng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {agencyWarehouse?.batches.map((batch, idx) => (
+              <tr key={batch.id} className="animate-reveal" style={{ animationDelay: `${0.1 * idx}s` }}>
+                <td>
+                  <div className="flex-col" style={{ gap: '2px' }}>
+                    <div style={{ fontWeight: '800', color: 'var(--color-text-primary)' }}>{batch.product.name}</div>
+                    <div style={{ fontSize: '11px', fontWeight: '700', color: 'var(--color-text-muted)', letterSpacing: '0.05em' }}>ID: {batch.batchCode}</div>
+                  </div>
+                </td>
+                <td>
+                  <span style={{ fontSize: '18px', fontWeight: '900' }}>{batch.quantity}</span>
+                  <span style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginLeft: '4px', textTransform: 'uppercase', fontWeight: '700' }}>bao</span>
+                </td>
+                <td style={{ fontWeight: '800', color: 'var(--color-text-primary)' }}>
+                  {(Number(batch.product.basePrice) * batch.quantity).toLocaleString()}₫
+                </td>
+                <td style={{ textAlign: 'right' }}>
+                  <span className={`status-pill ${batch.quantity > 50 ? 'success' : 'danger'}`}>
+                    {batch.quantity > 50 ? 'DỒI DÀO' : 'HẠN CHẾ'}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
 
         {(!agencyWarehouse || agencyWarehouse.batches.length === 0) && (
-          <div style={{ padding: '80px', textAlign: 'center', color: 'rgba(255,255,255,0.3)', fontStyle: 'italic' }}>
-            Kho hàng hiện tại chưa có dữ liệu lô hàng.
+          <div style={{ padding: '80px', textAlign: 'center', background: '#f8fafc', borderRadius: '24px', border: '2px dashed #e2e8f0' }}>
+            <Box size={48} color="var(--color-text-muted)" style={{ marginBottom: '16px', opacity: 0.3 }} />
+            <p style={{ fontSize: '15px', color: 'var(--color-text-muted)', fontWeight: '600' }}>
+              Kho hàng hiện tại chưa có dữ liệu lô hàng.
+            </p>
           </div>
         )}
       </div>

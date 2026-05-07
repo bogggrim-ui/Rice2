@@ -4,9 +4,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "sqlite"
   url      = env("DATABASE_URL")
-  directUrl = env("DIRECT_URL")
 }
 
 // ── Auth.js Tables ──────────────────────────────────
@@ -172,7 +171,7 @@ model Product {
   unit        String   @default("kg")
   weightKg    Float  
   basePrice   Float  
-  images      String[]
+  images      String?
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

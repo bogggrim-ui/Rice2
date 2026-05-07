@@ -1,16 +1,15 @@
 import { auth } from "@/infrastructure/auth/auth";
-
-
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
   ArrowRight, 
-  ChevronRight, 
   Globe, 
   Leaf, 
   Shield, 
   Zap,
-  LayoutDashboard
+  BarChart3,
+  Users,
+  Store
 } from "lucide-react";
 import "./landing.css";
 
@@ -31,7 +30,7 @@ export default async function Home() {
       <aside className="landing-sidebar">
         <div className="sidebar-glow" />
         
-        <div className="sidebar-content">
+        <div className="sidebar-content animate-reveal">
           <div className="brand-tag">Premium Agronomy Platform</div>
           <h1 className="sidebar-title">
             Hệ sinh thái<br />
@@ -44,7 +43,7 @@ export default async function Home() {
           </p>
         </div>
 
-        <div className="sidebar-stats">
+        <div className="sidebar-stats animate-reveal delay-1">
           <div className="sidebar-stat-item">
             <h4>1000+</h4>
             <p>Nông dân</p>
@@ -62,7 +61,7 @@ export default async function Home() {
 
       {/* Main Section */}
       <main className="landing-main">
-        <nav className="nav-top">
+        <nav className="nav-top animate-reveal">
           <Link href="/products" className="nav-link">Sản phẩm</Link>
           <Link href="/marketplace" className="nav-link">Marketplace</Link>
           <Link href="/stories" className="nav-link">Câu chuyện</Link>
@@ -71,51 +70,89 @@ export default async function Home() {
         </nav>
 
         <div className="main-content">
-          <div style={{ width: '48px', height: '48px', borderRadius: '12px', backgroundColor: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '32px' }}>
-            <Leaf size={24} color="#059669" />
-          </div>
-          
-          <h2 className="main-heading">
-            Quản lý vận hành,<br />
-            Tăng trưởng bền vững.
-          </h2>
-          
-          <p className="main-desc">
-            AgriSystem cung cấp bộ công cụ toàn diện từ quản lý kho, POS, đến đối soát công nợ tự động. 
-            Giúp các đại lý và đối tác tập trung vào việc kinh doanh, chúng tôi lo phần công nghệ.
-          </p>
-
-          <div className="action-btns">
-            <Link href="/login" className="btn-primary">
-              Đăng nhập ngay
-              <ArrowRight size={20} />
-            </Link>
-            <Link href="/register" className="btn-secondary">
-              Tạo tài khoản
-            </Link>
-          </div>
-
-          <div className="features-preview">
-            <div className="feature-item">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                <Zap size={18} color="#fbbf24" />
-                <h5>Vận hành 24/7</h5>
-              </div>
-              <p>Hệ thống Cloud mạnh mẽ đảm bảo dữ liệu luôn sẵn sàng mọi lúc, mọi nơi.</p>
+          <div className="animate-reveal delay-1">
+            <div style={{ width: '64px', height: '64px', borderRadius: '18px', backgroundColor: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '40px', boxShadow: '0 10px 20px rgba(5, 150, 105, 0.1)' }}>
+              <Leaf size={32} color="#059669" />
             </div>
-            <div className="feature-item">
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '12px' }}>
-                <Shield size={18} color="#059669" />
-                <h5>Bảo mật tuyệt đối</h5>
+            
+            <h2 className="main-heading">
+              Quản lý vận hành,<br />
+              Tăng trưởng bền vững.
+            </h2>
+            
+            <p className="main-desc">
+              AgriSystem cung cấp bộ công cụ toàn diện từ quản lý kho, POS, đến đối soát công nợ tự động. 
+              Giúp các đại lý và đối tác tập trung vào việc kinh doanh, chúng tôi lo phần công nghệ.
+            </p>
+
+            <div className="action-btns">
+              <Link href="/login" className="btn-primary">
+                Đăng nhập ngay
+                <ArrowRight size={20} />
+              </Link>
+              <Link href="/register" className="btn-secondary">
+                Tạo tài khoản
+              </Link>
+            </div>
+          </div>
+
+          {/* Bento Grid Features */}
+          <div className="bento-grid animate-reveal delay-2">
+            <div className="bento-item large">
+              <div className="bento-icon" style={{ backgroundColor: '#064e3b' }}>
+                <BarChart3 size={24} color="white" />
               </div>
-              <p>Minh bạch hóa mọi giao dịch thông qua cơ chế xác thực và phân quyền đa lớp.</p>
+              <div>
+                <h5>Phân tích Thông minh</h5>
+                <p>Theo dõi tăng trưởng, dự báo sản lượng và tối ưu hóa lợi nhuận dựa trên dữ liệu thời gian thực.</p>
+              </div>
+            </div>
+
+            <div className="bento-item">
+              <div className="bento-icon" style={{ backgroundColor: '#fff7ed' }}>
+                <Zap size={24} color="#fbbf24" />
+              </div>
+              <div>
+                <h5>Vận hành 24/7</h5>
+                <p>Hệ thống Cloud mạnh mẽ luôn sẵn sàng.</p>
+              </div>
+            </div>
+
+            <div className="bento-item">
+              <div className="bento-icon" style={{ backgroundColor: '#f0fdf4' }}>
+                <Shield size={24} color="#059669" />
+              </div>
+              <div>
+                <h5>Bảo mật</h5>
+                <p>Minh bạch hóa mọi giao dịch.</p>
+              </div>
+            </div>
+
+            <div className="bento-item">
+              <div className="bento-icon" style={{ backgroundColor: '#eff6ff' }}>
+                <Globe size={24} color="#3b82f6" />
+              </div>
+              <div>
+                <h5>Mở rộng quy mô</h5>
+                <p>Kết nối không giới hạn các điểm bán và vùng nguyên liệu.</p>
+              </div>
+            </div>
+
+            <div className="bento-item">
+              <div className="bento-icon" style={{ backgroundColor: '#fef3c7' }}>
+                <Users size={24} color="#d97706" />
+              </div>
+              <div>
+                <h5>Hỗ trợ Đối tác</h5>
+                <p>Đào tạo và đồng hành với mạng lưới đại lý toàn quốc.</p>
+              </div>
             </div>
           </div>
         </div>
 
-        <footer style={{ marginTop: 'auto', paddingTop: '80px', fontSize: '12px', color: '#9ca3af' }}>
-          <div style={{ display: 'flex', gap: '24px' }}>
-            <span>© 2026 AgriSystem ERP</span>
+        <footer style={{ marginTop: 'auto', paddingTop: '80px', fontSize: '13px', color: '#9ca3af' }} className="animate-reveal delay-3">
+          <div style={{ display: 'flex', gap: '32px' }}>
+            <span>© 2026 AgriSystem ERP — Premium Agronomy Platform</span>
             <Link href="/terms" style={{ color: 'inherit', textDecoration: 'none' }}>Điều khoản</Link>
             <Link href="/privacy" style={{ color: 'inherit', textDecoration: 'none' }}>Bảo mật</Link>
           </div>

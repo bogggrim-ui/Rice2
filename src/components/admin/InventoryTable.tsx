@@ -51,8 +51,8 @@ export function InventoryTable({ products }: InventoryTableProps) {
       </div>
 
       {/* The Table */}
-      <div style={{ overflowX: 'auto' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+      <div className="table-responsive-container">
+        <table className="admin-table">
           <thead>
             <tr style={{ background: '#f8fafc', borderBottom: '1px solid #f1f5f9' }}>
               <th style={{ padding: '20px 24px', fontSize: '10px', fontWeight: '900', color: '#64748b', textTransform: 'uppercase', letterSpacing: '1px' }}>Sản phẩm / SKU</th>

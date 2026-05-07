@@ -44,7 +44,7 @@ export default async function CatalogPage({
         </p>
       </header>
 
-      <div className="category-filter-bar mb-12" style={{ display: 'flex', justifyContent: 'center', gap: '12px', flexWrap: 'wrap' }}>
+      <div className="category-filter-bar mb-12">
         <Link 
           href="/products"
           className={`category-filter-item ${!categorySlug ? 'active' : ''}`}
@@ -65,32 +65,35 @@ export default async function CatalogPage({
       <div className="product-grid">
         {products.length > 0 ? (
           products.map(p => (
-            <div key={p.id} className="p-card">
-              <div className="p-image-placeholder">
+            <div key={p.id} className="card-premium animate-reveal" style={{ padding: 0 }}>
+              <div className="product-image-wrapper">
                 <img 
-                  src={p.images[0] || "/about-hero.png"} 
+                  src={p.images[0] || "/images/rice-premium.png"} 
                   alt={p.name} 
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  className="product-image"
                 />
-                <div className="p-sku-badge">{p.sku}</div>
-                <div className="gradient-overlay"></div>
+                <div className="sku-tag">
+                  {p.sku}
+                </div>
               </div>
               
-              <div className="p-details">
-                <div style={{ fontSize: '10px', color: '#fbbf24', fontWeight: '800', marginBottom: '8px', textTransform: 'uppercase' }}>
+              <div className="product-info" style={{ padding: '32px' }}>
+                <div style={{ fontSize: '11px', color: 'var(--color-primary-light)', fontWeight: '800', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '1px' }}>
                   {p.category?.name || 'Nông sản'}
                 </div>
-                <h3>{p.name}</h3>
-                <p className="p-desc line-clamp-2">{p.description}</p>
+                <h3 style={{ fontSize: '22px', fontWeight: '850', marginBottom: '16px', color: 'var(--color-text-primary)' }}>{p.name}</h3>
+                <p className="description" style={{ fontSize: '14px', color: 'var(--color-text-muted)', lineHeight: '1.6', marginBottom: '24px' }}>
+                  {p.description}
+                </p>
                 
-                <div className="p-footer">
-                  <div className="p-price">
-                    <span className="unit">Đang triển khai tại nhiều tỉnh thành</span>
-                  </div>
-                  <Link href="/marketplace" className="btn-buy" style={{ textDecoration: 'none' }}>
-                    Xem giá sỉ
-                  </Link>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '14px 18px', background: '#f8fafc', borderRadius: '14px', border: '1px solid var(--color-border)', marginBottom: '24px' }}>
+                   <div style={{ width: '8px', height: '8px', background: 'var(--color-primary-light)', borderRadius: '50%', boxShadow: '0 0 10px var(--color-primary-light)' }}></div>
+                   <span style={{ fontSize: '12px', fontWeight: '700', color: 'var(--color-text-primary)' }}>Đang triển khai tại nhiều tỉnh thành</span>
                 </div>
+                
+                <Link href="/marketplace" className="btn-view-detail" style={{ textDecoration: 'none' }}>
+                  Xem giá sỉ tại Marketplace
+                </Link>
               </div>
             </div>
           ))
@@ -101,9 +104,9 @@ export default async function CatalogPage({
         )}
       </div>
 
-      <section style={{ marginTop: '120px', padding: '80px', background: '#020a05', borderRadius: '32px', color: 'white', textAlign: 'center' }}>
-        <h2 style={{ fontSize: '32px', fontWeight: '900', marginBottom: '24px' }}>Bạn là nhà thu mua số lượng lớn?</h2>
-        <p style={{ opacity: 0.7, marginBottom: '40px', maxWidth: '600px', margin: '0 auto 40px' }}>
+      <section className="cta-section">
+        <h2>Bạn là nhà thu mua số lượng lớn?</h2>
+        <p>
           Truy cập Sàn giao dịch Marketplace để xem bảng giá sỉ chi tiết theo từng cấp độ và thực hiện đặt hàng trực tiếp từ hệ thống kho tổng.
         </p>
         <Link href="/marketplace" className="btn-primary" style={{ display: 'inline-flex', margin: '0 auto' }}>

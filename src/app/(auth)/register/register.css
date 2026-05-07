@@ -84,6 +84,28 @@
   }
   .register-right {
     width: 100%;
-    padding: 40px 20px;
+    padding: 60px 24px;
+    min-height: 100vh;
+  }
+  
+  .register-right h2 {
+    font-size: 28px !important;
+  }
+  
+  .onboarding-card {
+    padding: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .btn-register-main {
+    height: 56px;
+    font-size: 14px;
+    border-radius: 16px;
+  }
+  
+  .footer-utility-btn {
+    padding: 8px 12px;
+    font-size: 9px;
   }
 }

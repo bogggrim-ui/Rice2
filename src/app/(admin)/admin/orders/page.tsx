@@ -169,24 +169,4 @@ export default async function AdminOrdersListPage() {
                          style={{ 
                            display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', 
                            background: 'white', border: '1px solid #e2e8f0', borderRadius: '8px',
-                           fontSize: '11px', fontWeight: '800', color: '#14532d', textDecoration: 'none',
-                           transition: 'all 0.2s'
-                         }}
-                         className="hover-lift"
-                       >
-                          CHI TIẾT
-                          <ChevronRight size={14} />
-                       </Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-
+                           fo

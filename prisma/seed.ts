@@ -117,7 +117,7 @@ async function main() {
         weightKg: 50,
         categoryId: gaoCategory.id,
         moq: 500, // 500kg minimum
-        images: ["https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=800"],
+        images: isSqlite ? "/images/rice_premium_st25_1778130953330.png" : ["/images/rice_premium_st25_1778130953330.png"],
         wholesaleTiers: {
           create: [
             { minQty: 1000, price: 21000 },
@@ -135,8 +135,10 @@ async function main() {
     });
 
     // Add a batch with quality metrics
-    await prisma.batch.create({
-      data: {
+    await prisma.batch.upsert({
+      where: { batchCode: "B2B-ST25-001" },
+      update: {},
+      create: {
         batchCode: "B2B-ST25-001",
         productId: b2bProduct.id,
         warehouseId: "default-warehouse-ka",
@@ -163,5 +165,4 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect();
-  });
+  

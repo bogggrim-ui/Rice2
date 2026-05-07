@@ -7,7 +7,8 @@ import {
   Search,
   Filter,
   ArrowUpDown,
-  FileDown
+  FileDown,
+  Sparkles
 } from "lucide-react";
 import ProductManager from "./_components/ProductManager";
 
@@ -18,17 +19,25 @@ export default async function AdminProductsPage() {
   const categories = await inventoryService.getAllCategories();
 
   return (
-    <div className="flex-col" style={{ gap: '40px' }}>
+    <div className="flex-col" style={{ gap: '48px' }}>
       {/* Header Section */}
-      <div className="flex-row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+      <div className="flex-row animate-reveal" style={{ justifyContent: 'space-between', alignItems: 'flex-end' }}>
         <div>
-          <h1 style={{ fontSize: '32px', fontWeight: '900', color: '#0f172a', letterSpacing: '-1px' }}>Hệ Thống Sản Phẩm</h1>
-          <p style={{ color: '#64748b', fontWeight: '600', marginTop: '4px' }}>Trung tâm điều phối và quản lý danh mục sản phẩm toàn quốc.</p>
+          <div className="status-pill premium" style={{ marginBottom: '12px' }}>
+            <Sparkles size={12} style={{ marginRight: '6px' }} />
+            System Administration
+          </div>
+          <h1 style={{ fontSize: '40px', fontWeight: '900', color: 'var(--color-text-primary)', letterSpacing: '-0.03em', lineHeight: '1' }}>
+            Quản lý <span style={{ color: 'var(--color-primary)' }}>Sản Phẩm</span>
+          </h1>
+          <p style={{ color: 'var(--color-text-muted)', fontWeight: '600', marginTop: '12px', fontSize: '16px' }}>
+            Trung tâm điều phối và quản lý danh mục sản phẩm toàn quốc.
+          </p>
         </div>
         <div className="flex-row" style={{ gap: '16px' }}>
-          <button className="btn-secondary" style={{ padding: '12px 24px' }}>
+          <button className="btn-secondary" style={{ padding: '14px 28px', borderRadius: '16px' }}>
             <FileDown size={20} />
-            Xuất Báo Cáo
+            <span>Xuất Báo Cáo</span>
           </button>
         </div>
       </div>

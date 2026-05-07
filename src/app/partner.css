@@ -231,11 +231,25 @@
   gap: 16px;
 }
 
-@media (max-width: 1200px) {
-  .partner-stats-grid { grid-template-columns: 1fr; }
-  .partner-dual-grid { grid-template-columns: 1fr; }
+@media (max-width: 1024px) {
+  .partner-container { padding: 80px 24px 40px; }
+  .partner-stats-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .stat-glass-card { padding: 32px; min-height: 200px; }
+  .stat-value { font-size: 32px; }
 }
 
 @media (max-width: 768px) {
-  .partner-header { flex-direction: column; align-items: flex-start; }
+  .partner-header { flex-direction: column; align-items: flex-start; margin-bottom: 40px; }
+  .partner-stats-grid { grid-template-columns: 1fr; }
+  .partner-dual-grid { grid-template-columns: 1fr; }
+  .badge-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .partner-btn-withdraw { width: 100%; justify-content: center; }
+  .stat-glass-card { border-radius: 24px; }
+}
+
+@media (max-width: 480px) {
+  .partner-container { padding-top: 100px; }
+  .partner-title { font-size: 28px; }
+  .badge-grid { grid-template-columns: 1fr; }
+  .retention-card { flex-direction: column; align-items: flex-start; gap: 12px; }
 }
