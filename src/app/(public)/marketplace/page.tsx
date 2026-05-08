@@ -169,5 +169,3 @@ export default async function MarketplacePage({
     </div>
   );
 }
- }}>
-                    <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--color-text-pri
