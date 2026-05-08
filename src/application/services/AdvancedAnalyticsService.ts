@@ -225,14 +225,14 @@ export class AdvancedAnalyticsService {
     }
 
     const results = Array.from(catMap.values());
-    const totalRev = results.reduce((s: number, r: CategoryMetric) => s + r.revenue, 0);
+    const totalRev = results.reduce((s: number, r) => s + r.revenue, 0);
 
     return results
-      .map((r: CategoryMetric) => ({
+      .map((r) => ({
         ...r,
         percentage: totalRev > 0 ? Math.round((r.revenue / totalRev) * 1000) / 10 : 0,
       }))
-      .sort((a: CategoryMetric, b: CategoryMetric) => b.revenue - a.revenue);
+      .sort((a, b) => b.revenue - a.revenue) as CategoryMetric[];
   }
 
   // ── 4. Top Products ─────────────────────────────────
