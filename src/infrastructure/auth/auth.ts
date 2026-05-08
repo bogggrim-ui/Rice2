@@ -10,7 +10,7 @@ import bcrypt from "bcryptjs";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  debug: true,
+  debug: process.env.NODE_ENV === "development",
   trustHost: true,
   secret: process.env.AUTH_SECRET,
   cookies: {
