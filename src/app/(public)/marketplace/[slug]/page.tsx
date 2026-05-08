@@ -2,7 +2,9 @@ import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { getFirstImage } from "@/lib/image-utils";
 import RFQButton from "@/components/marketplace/RFQButton";
+
 import { auth } from "@/infrastructure/auth/auth";
 import "../../../marketplace.css";
 import B2BProductActions from "@/app/components/B2BProductActions";
@@ -46,7 +48,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         <div className="pd-visual glass-card">
           <div className="pd-main-img">
             <img 
-              src={p.images[0] || "/about-hero.png"} 
+              src={getFirstImage(p.images, "/about-hero.png")} 
               alt={p.name} 
             />
             <span className="pd-sku-tag">{p.sku}</span>

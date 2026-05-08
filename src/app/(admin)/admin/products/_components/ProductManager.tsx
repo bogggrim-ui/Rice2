@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import ProductForm from "./ProductForm";
 import { deleteProductAction } from "@/app/actions/products";
+import { getFirstImage } from "@/lib/image-utils";
+
 
 interface ProductManagerProps {
   products: any[];
@@ -128,8 +130,8 @@ export default function ProductManager({ products, categories }: ProductManagerP
                   <td>
                     <div className="flex-row" style={{ gap: '20px' }}>
                       <div className="avatar-square" style={{ width: '56px', height: '56px', background: '#f8fafc', border: '1px solid #f1f5f9' }}>
-                        {p.images && (Array.isArray(p.images) ? p.images[0] : p.images) ? (
-                          <img src={Array.isArray(p.images) ? p.images[0] : p.images} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+                        {getFirstImage(p.images, "") ? (
+                          <img src={getFirstImage(p.images)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                         ) : (
                           <ImageIcon size={24} color="var(--color-text-muted)" />
                         )}
