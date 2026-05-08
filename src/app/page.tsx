@@ -57,6 +57,23 @@ export default async function Home() {
             <p>Tỉnh thành</p>
           </div>
         </div>
+
+        <div className="sidebar-trust animate-reveal delay-2" style={{ marginTop: '64px' }}>
+          <p style={{ fontSize: '11px', color: 'rgba(255,255,255,0.4)', fontWeight: '800', textTransform: 'uppercase', letterSpacing: '0.2em', marginBottom: '24px' }}>
+            Đối tác chiến lược & Tin cậy
+          </p>
+          <div style={{ display: 'flex', gap: '40px', opacity: 0.6, flexWrap: 'wrap' }}>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'white', fontSize: '14px', fontWeight: '700' }}>
+               <Shield size={18} color="#fbbf24" /> Oryza Trust
+             </div>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'white', fontSize: '14px', fontWeight: '700' }}>
+               <Zap size={18} color="#fbbf24" /> Agri-Fast
+             </div>
+             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', color: 'white', fontSize: '14px', fontWeight: '700' }}>
+               <Leaf size={18} color="#fbbf24" /> Eco-Farm
+             </div>
+          </div>
+        </div>
       </aside>
 
       {/* Main Section */}
