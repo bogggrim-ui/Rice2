@@ -9,7 +9,7 @@
   --color-bg-dark: #010604;
   --color-bg-primary: #fcfdfc;
   --color-bg-secondary: #ffffff;
-  
+
   --color-text-primary: #061e14;
   --color-text-secondary: #334155;
   --color-text-muted: #64748b;
@@ -27,7 +27,7 @@
   /* Shadows & Depth */
   --shadow-premium: 0 40px 100px -20px rgba(4, 57, 39, 0.15);
   --shadow-glow: 0 0 30px rgba(16, 185, 129, 0.2);
-  
+
   --radius-2xl: 28px;
   --radius-3xl: 48px;
 }
@@ -98,9 +98,9 @@ body {
 }
 
 /* ── Custom Layout Engine (Replacing broken Tailwind) ── */
-.admin-layout { 
-  display: flex; 
-  min-height: 100vh; 
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
 }
 
 .admin-sidebar {
