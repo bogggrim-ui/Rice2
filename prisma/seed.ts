@@ -117,7 +117,9 @@ async function main() {
         weightKg: 50,
         categoryId: gaoCategory.id,
         moq: 500, // 500kg minimum
-        images: isSqlite ? "/images/rice_premium_st25_1778130953330.png" : ["/images/rice_premium_st25_1778130953330.png"],
+        images: isSqlite 
+          ? "/images/rice_premium_st25_1778130953330.png" 
+          : JSON.stringify(["/images/rice_premium_st25_1778130953330.png"]),
         wholesaleTiers: {
           create: [
             { minQty: 1000, price: 21000 },
@@ -165,4 +167,5 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-  
+    await prisma.$disconnect();
+  });
