@@ -10,4 +10,4 @@ Using the canonical triage label vocabulary. See `docs/agents/triage-labels.md`.
 
 ### Domain docs
 
-Single-context layout with one CONTEXT.md at the root. See `docs/agents/domain.md`.
+Multi-context layout with a CONTEXT-MAP.md at the root. See `docs/agents/domain.md`.
