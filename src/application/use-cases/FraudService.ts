@@ -58,8 +58,8 @@ export class FraudService {
       where: {
         action: "IDENTITY_VERIFIED",
         OR: [
-          { metadata: { path: ["cccdHash"], equals: cccdHash } },
-          { metadata: { path: ["bankHash"], equals: bankAccountHash } }
+          { metadata: { path: "cccdHash", equals: cccdHash } },
+          { metadata: { path: "bankHash", equals: bankAccountHash } }
         ]
       }
     });
