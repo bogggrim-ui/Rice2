@@ -164,9 +164,20 @@ export default async function AdminOrdersListPage() {
                       </div>
                     </td>
                     <td style={{ padding: '20px 32px', textAlign: 'right' }}>
-                       <Link 
-                         href={`/admin/orders/${order.id}`}
-                         style={{ 
-                           display: 'inline-flex', alignItems: 'center', gap: '8px', padding: '8px 16px', 
-                           background: 'white', border: '1px solid #e2e8f0', borderRadius: '8px',
-                           fo
+                            fontSize: '12px', fontWeight: '800', color: '#1e293b', textDecoration: 'none' 
+                          }}
+                        >
+                          CHI TIẾT
+                          <ArrowUpRight size={14} />
+                        </Link>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}

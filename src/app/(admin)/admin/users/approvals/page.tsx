@@ -101,8 +101,9 @@ export default function ApprovalsPage() {
             <Filter size={18} />
             <span>Lọc kết quả</span>
           </button>
-        </div>
-      </div>
+      </header>
+
+
 
       {/* Stats Bento Grid */}
       <div className="dashboard-grid">
