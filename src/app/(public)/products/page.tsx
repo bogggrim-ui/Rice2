@@ -1,7 +1,9 @@
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
+import { getFirstImage } from "@/lib/image-utils";
 import Link from "next/link";
 import "../../products.css";
+import "../../marketplace.css";
 
 export const dynamic = "force-dynamic";
 
@@ -15,29 +17,46 @@ export default async function CatalogPage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const categories = await prisma.category.findMany({
-    where: { isActive: true },
-    orderBy: { sortOrder: "asc" },
-  });
+  let categories: any[] = [];
+  let products: any[] = [];
+  let categorySlug: string | undefined;
 
-  const categorySlug = (await searchParams).category;
+  try {
+    const params = await searchParams;
+    categorySlug = params.category;
 
-  const products = await prisma.product.findMany({
-    where: { 
-      isActive: true,
-      category: categorySlug ? { slug: categorySlug } : undefined
-    },
-    include: { 
-      category: true,
-      certifications: true
-    },
-    orderBy: { createdAt: "desc" }
-  });
+    // Fetch categories and products in parallel for better performance
+    const [categoriesRes, productsRes] = await Promise.all([
+      prisma.category.findMany({
+        where: { isActive: true },
+        orderBy: { sortOrder: "asc" },
+      }),
+      prisma.product.findMany({
+        where: { 
+          isActive: true,
+          category: categorySlug ? { slug: categorySlug } : undefined
+        },
+        include: { 
+          category: true,
+          certifications: true
+        },
+        orderBy: { createdAt: "desc" }
+      })
+    ]);
+
+    categories = categoriesRes;
+    products = productsRes;
+  } catch (error) {
+    console.error("❌ Error fetching catalog data:", error);
+    // In case of error, we can still render the page with empty data 
+    // or Next.js will catch it if we re-throw. 
+    // For now, we'll show an empty state with a message.
+  }
 
   return (
     <div className="marketplace-container">
       <header className="hero-section">
-        <div className="brand-tag mb-4 justify-center">Product Showcase</div>
+        <div className="brand-tag mb-4 justify-center" style={{ display: 'inline-flex' }}>Product Showcase</div>
         <h1 className="hero-title">Mạng Lưới Nông Sản Việt</h1>
         <p className="hero-subtitle">
           Khám phá danh mục nông sản chất lượng cao được quản lý và kiểm duyệt nghiêm ngặt trong hệ sinh thái AgriSystem.
@@ -65,10 +84,10 @@ export default async function CatalogPage({
       <div className="product-grid">
         {products.length > 0 ? (
           products.map(p => (
-            <div key={p.id} className="card-premium animate-reveal" style={{ padding: 0 }}>
+            <div key={p.id} className="product-card animate-reveal" style={{ padding: 0 }}>
               <div className="product-image-wrapper">
                 <img 
-                  src={p.images[0] || "/images/rice-premium.png"} 
+                  src={getFirstImage(p.images, "/images/rice-premium.png")} 
                   alt={p.name} 
                   className="product-image"
                 />
@@ -99,7 +118,7 @@ export default async function CatalogPage({
           ))
         ) : (
           <div style={{ gridColumn: '1/-1', textAlign: 'center', padding: '100px 0', opacity: 0.5 }}>
-            <p>Hiện chưa có sản phẩm nào trong danh mục này.</p>
+            <p>Hiện chưa có sản phẩm nào trong danh mục này hoặc hệ thống đang bảo trì.</p>
           </div>
         )}
       </div>
@@ -109,10 +128,11 @@ export default async function CatalogPage({
         <p>
           Truy cập Sàn giao dịch Marketplace để xem bảng giá sỉ chi tiết theo từng cấp độ và thực hiện đặt hàng trực tiếp từ hệ thống kho tổng.
         </p>
-        <Link href="/marketplace" className="btn-primary" style={{ display: 'inline-flex', margin: '0 auto' }}>
+        <Link href="/marketplace" className="btn-primary" style={{ display: 'inline-flex', margin: '0 auto', textDecoration: 'none' }}>
           Vào Marketplace ngay
         </Link>
       </section>
     </div>
   );
 }
+

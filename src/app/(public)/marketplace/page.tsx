@@ -1,5 +1,6 @@
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
+import { getFirstImage } from "@/lib/image-utils";
 import Link from "next/link";
 import { 
   Sparkles, 
@@ -26,25 +27,38 @@ export default async function MarketplacePage({
 }: {
   searchParams: Promise<{ category?: string }>;
 }) {
-  const categories = await prisma.category.findMany({
-    orderBy: { name: "asc" },
-  });
+  let categories: any[] = [];
+  let products: any[] = [];
+  let categorySlug: string | undefined;
 
-  const categorySlug = (await searchParams).category;
+  try {
+    const params = await searchParams;
+    categorySlug = params.category;
 
-  const products = await prisma.product.findMany({
-    where: { 
-      isActive: true,
-      category: categorySlug ? { slug: categorySlug } : undefined
-    },
-    include: { 
-      category: true,
-      wholesaleTiers: {
-        orderBy: { minQty: 'asc' }
-      }
-    },
-    orderBy: { createdAt: "desc" }
-  });
+    const [categoriesRes, productsRes] = await Promise.all([
+      prisma.category.findMany({
+        orderBy: { name: "asc" },
+      }),
+      prisma.product.findMany({
+        where: { 
+          isActive: true,
+          category: categorySlug ? { slug: categorySlug } : undefined
+        },
+        include: { 
+          category: true,
+          wholesaleTiers: {
+            orderBy: { minQty: 'asc' }
+          }
+        },
+        orderBy: { createdAt: "desc" }
+      })
+    ]);
+
+    categories = categoriesRes;
+    products = productsRes;
+  } catch (error) {
+    console.error("❌ Error fetching marketplace data:", error);
+  }
 
   return (
     <div className="marketplace-container">
@@ -114,10 +128,10 @@ export default async function MarketplacePage({
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '32px' }}>
         {products.length > 0 ? (
           products.map((p, idx) => (
-            <div key={p.id} className="card-premium animate-reveal group" style={{ padding: '0', overflow: 'hidden', animationDelay: `${0.05 * idx}s`, border: '1px solid #f1f5f9', background: 'white' }}>
+            <div key={p.id} className="product-card animate-reveal group" style={{ padding: '0', overflow: 'hidden', animationDelay: `${0.05 * idx}s`, border: '1px solid #f1f5f9', background: 'white' }}>
                 <div style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden' }}>
                   <img 
-                    src={p.images[0] || "/about-hero.png"} 
+                    src={getFirstImage(p.images, "/about-hero.png")} 
                     alt={p.name} 
                     style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
                     className="group-hover:scale-110"
@@ -134,4 +148,26 @@ export default async function MarketplacePage({
                 
                 <div style={{ padding: '24px' }}>
                   <div className="flex-row" style={{ justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '12px' }}>
+                    <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--color-text-primary)' }}>{p.name}</h3>
+                  </div>
+                  <p className="description" style={{ fontSize: '14px', color: 'var(--color-text-muted)', marginBottom: '24px' }}>
+                    {p.description}
+                  </p>
+                  <Link href="/marketplace" className="btn-view-detail" style={{ textDecoration: 'none' }}>
+                    Xem giá sỉ
+                  </Link>
+                </div>
+            </div>
+          ))
+        ) : (
+          <div className="empty-state">
+            <h3>Chưa có sản phẩm</h3>
+            <p>Hệ thống hiện chưa có sản phẩm sỉ trong danh mục này.</p>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+ }}>
                     <h3 style={{ fontSize: '20px', fontWeight: '900', color: 'var(--color-text-pri
