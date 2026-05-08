@@ -232,7 +232,7 @@ function Badge({ icon, title, active = false, locked = false }: { icon: string, 
       borderRadius: '20px',
       border: active ? '1px solid rgba(255,255,255,0.1)' : '1px solid transparent',
       opacity: locked ? 0.3 : 1,
-      grayscale: locked ? '100%' : '0'
+      filter: locked ? 'grayscale(100%)' : 'none'
     }}>
       <span style={{ fontSize: '32px', filter: locked ? 'grayscale(1)' : 'none' }}>{icon}</span>
       <span style={{ fontSize: '11px', fontWeight: '800', textTransform: 'uppercase', color: 'white', textAlign: 'center', letterSpacing: '0.05em' }}>{title}</span>
