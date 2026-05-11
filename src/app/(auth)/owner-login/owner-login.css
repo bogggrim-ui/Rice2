@@ -42,7 +42,21 @@
 .owner-input-group {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
+}
+
+.owner-input-wrap {
+  position: relative;
+  display: block;
+}
+
+.owner-input-wrap svg {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #64748b;
 }
 
 .owner-input-group label {
@@ -54,13 +68,16 @@
 }
 
 .owner-input {
+  box-sizing: border-box;
   width: 100%;
+  min-height: 54px;
   background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 12px;
-  padding: 16px 16px 16px 48px;
+  padding: 14px 16px 14px 48px;
   color: white;
   font-size: 16px;
+  line-height: 1.5;
   transition: all 0.2s ease;
 }
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useTransition } from "react";
 import { ShieldAlert, Loader2, Lock, Mail, TerminalSquare } from "lucide-react";
 import { loginWithCredentials } from "@/app/actions/auth";
 import "./owner-login.css";
@@ -43,8 +43,8 @@ export default function OwnerLoginPage() {
           
           <div className="owner-input-group">
             <label>Master Identifier</label>
-            <div style={{ position: 'relative' }}>
-              <Mail size={18} style={{ position: 'absolute', left: '16px', top: '16px', color: '#64748b' }} />
+            <div className="owner-input-wrap">
+              <Mail size={18} aria-hidden />
               <input 
                 name="identifier"
                 type="text" 
@@ -58,8 +58,8 @@ export default function OwnerLoginPage() {
 
           <div className="owner-input-group">
             <label>Security Key</label>
-            <div style={{ position: 'relative' }}>
-              <Lock size={18} style={{ position: 'absolute', left: '16px', top: '16px', color: '#64748b' }} />
+            <div className="owner-input-wrap">
+              <Lock size={18} aria-hidden />
               <input 
                 name="password"
                 type="password" 
