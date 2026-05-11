@@ -3,6 +3,11 @@
 import React, { useState, useEffect } from "react";
 import { Plus, Package, Zap } from "lucide-react";
 import { upsertProductAction } from "@/app/actions/products";
+import { getFirstImage } from "@/lib/image-utils";
+
+function firstStoredImage(images: unknown): string {
+  return getFirstImage(images, "");
+}
 
 interface Category {
   id: string;
@@ -23,7 +28,7 @@ export default function ProductForm({ categories, initialData, onCancel }: Produ
   const [categoryId, setCategoryId] = useState(initialData?.categoryId || "");
   const [weightKg, setWeightKg] = useState(initialData?.weightKg || "");
   const [price, setPrice] = useState(initialData?.basePrice || "");
-  const [imageUrl, setImageUrl] = useState(initialData?.images || "");
+  const [imageUrl, setImageUrl] = useState(firstStoredImage(initialData?.images));
 
   useEffect(() => {
     if (initialData) {
@@ -33,7 +38,7 @@ export default function ProductForm({ categories, initialData, onCancel }: Produ
       setCategoryId(initialData.categoryId || "");
       setWeightKg(initialData.weightKg);
       setPrice(initialData.basePrice);
-      setImageUrl(initialData.images || "");
+      setImageUrl(firstStoredImage(initialData.images));
       setIsAutoSku(false);
     }
   }, [initialData]);

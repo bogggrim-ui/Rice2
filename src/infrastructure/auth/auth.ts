@@ -1,29 +1,16 @@
 import NextAuth from "next-auth";
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import { prisma } from "@/infrastructure/database/client";
-import { cookies } from "next/headers";
 import { authConfig } from "./auth.config";
-import { Role } from "@prisma/client";
 
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
-  debug: process.env.NODE_ENV === "development",
+  debug:
+    process.env.NODE_ENV === "development" || process.env.AUTH_DEBUG === "1",
   trustHost: true,
   secret: process.env.AUTH_SECRET,
-  cookies: {
-    sessionToken: {
-      name: process.env.NODE_ENV === "production" ? `__Secure-authjs.session-token` : `authjs.session-token`,
-      options: {
-        httpOnly: true,
-        sameSite: "lax",
-        path: "/",
-        secure: process.env.NODE_ENV === "production",
-      },
-    },
-  },
   providers: [
     ...authConfig.providers,
     Credentials({
@@ -83,9 +70,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   // Removed adapter to use pure JWT sessions for stability on Netlify
   callbacks: {
     ...authConfig.callbacks,
-    async signIn({ user, account }) {
-      return true;
-    },
     async jwt({ token, user, trigger, session }) {
       if (user) {
         token.role = (user as any).role;

@@ -4,8 +4,10 @@ import { auth } from "@/infrastructure/auth/auth";
 import { prisma } from "@/infrastructure/database/client";
 import { revalidatePath } from "next/cache";
 import { registry } from "@/application/registry";
+import { computeKycAuditHashes } from "@/lib/identity-audit-hash";
 
 const auditService = registry.auditService;
+const fraudService = registry.fraudService;
 
 /**
  * User submits KYC (Identity card) data.
@@ -24,7 +26,7 @@ export async function submitKycAction(formData: FormData) {
   }
 
   try {
-    const updatedUser = await prisma.user.update({
+    await prisma.user.update({
       where: { id: userId },
       data: {
         kycIdNumber,
@@ -34,14 +36,8 @@ export async function submitKycAction(formData: FormData) {
       }
     });
 
-    // Audit log for security
-    await auditService.logAction(
-      userId,
-      "KYC_SUBMITTED",
-      "User",
-      userId,
-      { kycIdNumber }
-    );
+    const { cccdHash } = computeKycAuditHashes(kycIdNumber, null);
+    await auditService.logAction(userId, "KYC_SUBMITTED", "User", userId, { cccdHash });
 
     revalidatePath("/account");
     return { success: true };
@@ -60,10 +56,41 @@ export async function verifyKycAction(userId: string, status: "VERIFIED" | "REJE
   const session = await auth();
   if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized");
 
+  let verifiedIdentityMetadata: { cccdHash: string; bankHash?: string } | undefined;
+
+  if (status === "VERIFIED") {
+    const subject = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { kycIdNumber: true, bankAccountNumber: true },
+    });
+    if (!subject?.kycIdNumber?.trim()) {
+      throw new Error("Người dùng chưa có số CCCD để duyệt.");
+    }
+    const { cccdHash, bankHash } = computeKycAuditHashes(
+      subject.kycIdNumber,
+      subject.bankAccountNumber
+    );
+    const duplicate = await fraudService.checkIdentityDuplicate(
+      cccdHash,
+      bankHash || null,
+      userId
+    );
+    if (duplicate) {
+      throw new Error(
+        "CCCD hoặc số tài khoản ngân hàng trùng với tài khoản đã được xác minh trước đó."
+      );
+    }
+    verifiedIdentityMetadata = { cccdHash, ...(bankHash ? { bankHash } : {}) };
+  }
+
   await prisma.user.update({
     where: { id: userId },
-    data: { kycStatus: status }
+    data: { kycStatus: status },
   });
+
+  if (verifiedIdentityMetadata) {
+    await auditService.logAction(userId, "IDENTITY_VERIFIED", "User", userId, verifiedIdentityMetadata);
+  }
 
   // Notify user
   await prisma.notification.create({

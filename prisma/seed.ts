@@ -63,9 +63,12 @@ async function main() {
   await prisma.user.upsert({
     where: { email: ownerEmail },
     update: {
+      name: ownerName,
       phone: ownerPhone,
+      password: hashedPassword,
       role: "OWNER" as Role,
       status: UserStatus.APPROVED,
+      requiresPasswordChange: false,
     },
     create: {
       email: ownerEmail,
@@ -75,14 +78,14 @@ async function main() {
       role: "OWNER" as Role,
       status: UserStatus.APPROVED,
       requiresPasswordChange: false,
-    }
+    },
   });
 
   console.log("--------------------------------------");
   console.log("INITIAL OWNER ACCOUNT CREATED/VERIFIED");
   console.log(`Email:    ${ownerEmail}`);
   console.log(`Password: AgriSystemOwner@2026`);
-  console.log(`Role:     OWNER (Dùng tab ADMIN để đăng nhập)`);
+  console.log(`Role:     OWNER (đăng nhập tại /owner-login hoặc /login)`);
   console.log("--------------------------------------");
 
   // 4. Create Certifications
@@ -117,9 +120,7 @@ async function main() {
         weightKg: 50,
         categoryId: gaoCategory.id,
         moq: 500, // 500kg minimum
-        images: isSqlite 
-          ? "/images/rice_premium_st25_1778130953330.png" 
-          : JSON.stringify(["/images/rice_premium_st25_1778130953330.png"]),
+        images: ["/images/rice_premium_st25_1778130953330.png"],
         wholesaleTiers: {
           create: [
             { minQty: 1000, price: 21000 },

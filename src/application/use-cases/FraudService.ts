@@ -53,15 +53,26 @@ export class FraudService {
    * IDENTITY DUPLICATION CHECK:
    * Ensures CCCD (ID Card) hash or Bank Account hash isn't already used.
    */
-  async checkIdentityDuplicate(cccdHash: string, bankAccountHash: string): Promise<boolean> {
+  /**
+   * True if another user already completed verification with the same CCCD or bank fingerprint.
+   * @param excludeEntityId — usually the User id being verified; skips that user's own prior audit rows.
+   */
+  async checkIdentityDuplicate(
+    cccdHash: string,
+    bankAccountHash: string | null,
+    excludeEntityId?: string
+  ): Promise<boolean> {
+    const orFilters = [{ metadata: { path: ["cccdHash"], equals: cccdHash } }];
+    if (bankAccountHash) {
+      orFilters.push({ metadata: { path: ["bankHash"], equals: bankAccountHash } });
+    }
+
     const duplicate = await prisma.auditLog.findFirst({
       where: {
         action: "IDENTITY_VERIFIED",
-        OR: [
-          { metadata: { path: ["cccdHash"], equals: cccdHash } },
-          { metadata: { path: ["bankHash"], equals: bankAccountHash } }
-        ]
-      }
+        ...(excludeEntityId ? { NOT: { entityId: excludeEntityId } } : {}),
+        OR: orFilters,
+      },
     });
 
     return !!duplicate;

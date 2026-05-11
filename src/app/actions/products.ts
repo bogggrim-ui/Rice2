@@ -32,7 +32,7 @@ export async function upsertProductAction(formData: FormData) {
       description,
       basePrice: price,
       weightKg,
-      images: imageUrl ? JSON.stringify([imageUrl]) : null,
+      images: imageUrl?.trim() ? [imageUrl.trim()] : [],
       isActive: true,
       categoryId
     };

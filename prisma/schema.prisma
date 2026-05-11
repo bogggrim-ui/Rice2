@@ -172,7 +172,7 @@ model Product {
   unit        String   @default("kg")
   weightKg    Float  
   basePrice   Float  
-  images      String?
+  images      String[]  @default([])
   isActive    Boolean  @default(true)
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

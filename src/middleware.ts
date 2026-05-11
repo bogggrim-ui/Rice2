@@ -21,10 +21,10 @@ export async function middleware(request: NextRequest) {
 
   // 3. Role-based Redirects
   
-  // Protect Owner Routes
+  // Protect Owner Routes (session must be readable with same cookie config as auth.config)
   if (path.startsWith('/owner')) {
     if (session?.user?.role !== 'OWNER') {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return NextResponse.redirect(new URL('/owner-login', request.url));
     }
   }
 

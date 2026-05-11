@@ -8,6 +8,21 @@ export const authConfig = {
     signIn: "/login",
   },
   session: { strategy: "jwt" },
+  /** Must match `auth.ts` so middleware (Edge) reads the same session cookie as Route Handlers. */
+  cookies: {
+    sessionToken: {
+      name:
+        process.env.NODE_ENV === "production"
+          ? "__Secure-authjs.session-token"
+          : "authjs.session-token",
+      options: {
+        httpOnly: true,
+        sameSite: "lax",
+        path: "/",
+        secure: process.env.NODE_ENV === "production",
+      },
+    },
+  },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
