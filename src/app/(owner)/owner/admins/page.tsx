@@ -1,15 +1,8 @@
-import { getAdminsAction, createAdminAction, toggleAdminStatusAction } from "@/app/actions/owner";
-import { 
-  UserPlus, 
-  Shield, 
-  MoreVertical,
-  Mail,
-  Calendar,
-  UserCheck,
-  UserX
-} from "lucide-react";
+import { getAdminsAction, toggleAdminStatusAction } from "@/app/actions/owner";
+import { Shield, Mail, Calendar, UserCheck, UserX } from "lucide-react";
 
 import AdminForm from "./_components/AdminForm";
+import AdminRowActions from "./_components/AdminRowActions";
 
 export default async function OwnerAdminsPage() {
   const admins = await getAdminsAction();
@@ -61,11 +54,22 @@ export default async function OwnerAdminsPage() {
                   </span>
                 </td>
                 <td>
-                  <form action={toggleAdminStatusAction.bind(null, admin.id, admin.status)}>
-                    <button type="submit" className={`btn-icon ${admin.status === 'APPROVED' ? 'text-danger' : 'text-success'}`} title={admin.status === 'APPROVED' ? 'Khóa tài khoản' : 'Mở khóa'}>
-                      {admin.status === 'APPROVED' ? <UserX size={18} /> : <UserCheck size={18} />}
-                    </button>
-                  </form>
+                  <div className="flex-row gap-3 items-center flex-wrap">
+                    <form action={toggleAdminStatusAction.bind(null, admin.id, admin.status)}>
+                      <button
+                        type="submit"
+                        className={`btn-icon ${admin.status === "APPROVED" ? "text-danger" : "text-success"}`}
+                        title={admin.status === "APPROVED" ? "Khóa tài khoản" : "Mở khóa"}
+                      >
+                        {admin.status === "APPROVED" ? (
+                          <UserX size={18} />
+                        ) : (
+                          <UserCheck size={18} />
+                        )}
+                      </button>
+                    </form>
+                    <AdminRowActions adminId={admin.id} adminName={admin.name} />
+                  </div>
                 </td>
               </tr>
             ))}

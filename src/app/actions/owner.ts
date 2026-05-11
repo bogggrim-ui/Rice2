@@ -73,24 +73,93 @@ export async function toggleAdminStatusAction(adminId: string, currentStatus: st
   
   revalidatePath("/owner/admins");
 }
-export async function resetUserPasswordAction(userId: string, formData: FormData) {
-  await ensureOwner();
-  
-  const newPassword = formData.get("newPassword") as string;
-  if (!newPassword) throw new Error("Vui lòng nhập mật khẩu mới");
+export async function resetUserPasswordAction(
+  userId: string,
+  formData: FormData
+): Promise<{ success: true } | { error: string }> {
+  try {
+    await ensureOwner();
+  } catch {
+    return { error: "Không có quyền thực hiện hành động này." };
+  }
 
-  // Validate password complexity
-  passwordSchema.parse(newPassword);
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { role: true },
+  });
+  if (!target || target.role !== "ADMIN") {
+    return { error: "Chỉ có thể cấp lại mật khẩu cho tài khoản quản trị viên." };
+  }
+
+  const newPassword = (formData.get("newPassword") as string)?.trim();
+  if (!newPassword) {
+    return { error: "Vui lòng nhập mật khẩu mới." };
+  }
+
+  try {
+    passwordSchema.parse(newPassword);
+  } catch {
+    return {
+      error:
+        "Mật khẩu không hợp lệ. Tối thiểu 8 ký tự, gồm chữ hoa, số và ký tự đặc biệt.",
+    };
+  }
 
   const hashedPassword = await bcrypt.hash(newPassword, 10);
-
   await prisma.user.update({
     where: { id: userId },
-    data: { 
+    data: {
       password: hashedPassword,
-      requiresPasswordChange: true // Force them to change it again after reset
-    } as any
+      requiresPasswordChange: true,
+    },
   });
 
+  revalidatePath("/owner/admins");
+  return { success: true };
+}
+
+export async function deleteAdminAction(
+  adminId: string
+): Promise<{ success: true } | { error: string }> {
+  try {
+    await ensureOwner();
+  } catch {
+    return { error: "Không có quyền thực hiện hành động này." };
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: adminId },
+    select: { id: true, role: true },
+  });
+  if (!target || target.role !== "ADMIN") {
+    return { error: "Không tìm thấy quản trị viên." };
+  }
+
+  const adminCount = await prisma.user.count({ where: { role: "ADMIN" } });
+  if (adminCount <= 1) {
+    return { error: "Không thể xóa quản trị viên cuối cùng." };
+  }
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.user.updateMany({
+        where: { managedById: adminId },
+        data: { managedById: null },
+      });
+      await tx.user.delete({ where: { id: adminId } });
+    });
+  } catch (e: unknown) {
+    const code = typeof e === "object" && e !== null && "code" in e ? (e as { code?: string }).code : undefined;
+    if (code === "P2003") {
+      return {
+        error:
+          "Không thể xóa: tài khoản còn dữ liệu liên quan (đơn hàng, yêu cầu chi trả, …). Hãy khóa tài khoản thay thế.",
+      };
+    }
+    console.error("deleteAdminAction:", e);
+    return { error: "Không thể xóa tài khoản. Vui lòng thử lại." };
+  }
+
+  revalidatePath("/owner/admins");
   return { success: true };
 }
