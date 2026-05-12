@@ -71,7 +71,7 @@ export function DashboardLayoutShell({
           onClick={() => setIsSidebarOpen(false)}
           style={{
             position: 'fixed', inset: 0, background: 'rgba(15, 23, 42, 0.4)',
-            backdropFilter: 'blur(4px)', zIndex: 950
+            backdropFilter: 'blur(4px)', zIndex: 'var(--z-overlay)'
           }}
         />
       )}
@@ -102,8 +102,8 @@ export function DashboardLayoutShell({
         </div>
 
         <div
+          className="stack-context"
           style={{
-            position: "relative",
             minWidth: 0,
             width: "100%",
           }}

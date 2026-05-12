@@ -59,7 +59,7 @@ export function DashboardClient({ initialPendingUsers, stats }: DashboardClientP
       <div className="dashboard-grid">
         {/* Approvals Column */}
         <div className="col-4">
-          <div className="card-premium" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+          <div className="card-premium card-premium--no-hover-lift" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
             <div className="justify-between" style={{ marginBottom: '24px' }}>
               <div>
                 <h3 style={{ fontSize: '18px', fontWeight: '800' }}>Yêu Cầu Chờ Duyệt</h3>
@@ -103,9 +103,9 @@ export function DashboardClient({ initialPendingUsers, stats }: DashboardClientP
 
         {/* Stats and Map Column */}
         <div className="col-8">
-          <div className="flex-col" style={{ gap: '32px' }}>
+          <div className="flex-col" style={{ gap: '32px', minHeight: 0, width: '100%' }}>
             {/* Stats Cards */}
-            <div className="stat-grid-3">
+            <div className="stat-grid-3 admin-dashboard-stat-row">
               <StatCard 
                 title="Tổng Doanh Số Đóng Góp" 
                 value={`${(stats.revenue / 1000000000).toFixed(1)} Tỷ`} 
@@ -134,31 +134,17 @@ export function DashboardClient({ initialPendingUsers, stats }: DashboardClientP
             </div>
 
             {/* Network Map Area */}
-            <div className="card-premium" style={{ 
-              minHeight: '400px', 
-              display: 'flex', 
-              flexDirection: 'column', 
-              alignItems: 'center', 
-              justifyContent: 'center', 
-              background: '#f8fafc', 
-              position: 'relative', 
-              overflow: 'hidden',
+            <div
+              className="card-premium card-premium--no-hover-lift admin-dashboard-map-panel"
+              style={{
+              height: 'auto',
+              flexShrink: 0,
+              minHeight: '400px',
+              background: '#f8fafc',
               border: '1px solid #e2e8f0'
-            }}>
-              {/* Actual Map Background */}
-              <div style={{ 
-                position: 'absolute', 
-                inset: '20px', 
-                backgroundImage: 'url("/images/vietnam-map.png")', 
-                backgroundSize: 'contain', 
-                backgroundPosition: 'center', 
-                backgroundRepeat: 'no-repeat',
-                opacity: 0.8,
-                zIndex: 0,
-                filter: 'grayscale(100%) brightness(1.2) contrast(0.8)'
-              }} />
-              
-              <div style={{ textAlign: 'center', zIndex: 10, background: 'rgba(248, 250, 252, 0.7)', padding: '10px 20px', borderRadius: '16px', backdropFilter: 'blur(4px)' }}>
+            }}
+            >
+              <div style={{ textAlign: 'center', padding: '8px 0 18px' }}>
                 <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'white', boxShadow: '0 8px 24px rgba(0,0,0,0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 12px' }}>
                   <MapIcon size={24} color="#14532d" />
                 </div>
@@ -166,31 +152,46 @@ export function DashboardClient({ initialPendingUsers, stats }: DashboardClientP
                 <p style={{ fontSize: '13px', color: '#64748b', marginTop: '4px', fontWeight: '500' }}>Trực quan hóa phân bổ thị trường theo khu vực</p>
               </div>
 
-              {/* Node Labels */}
-              <RegionNode top="12%" left="28%" label="Tây Bắc Bộ" count={12} color="#10b981" />
-              <RegionNode top="35%" left="45%" label="Bắc Trung Bộ" count={8} color="#f59e0b" />
-              <RegionNode bottom="28%" right="35%" label="Đông Nam Bộ" count={24} color="#3b82f6" />
-              <RegionNode bottom="15%" left="40%" label="ĐBSCL" count={36} color="#ef4444" />
+              <div style={{ position: 'relative', minHeight: '290px', borderRadius: '18px', overflow: 'hidden' }}>
+                {/* Actual Map Background */}
+                <div style={{ 
+                  position: 'absolute',
+                  inset: 0,
+                  backgroundImage: 'url("/images/vietnam-map.png")', 
+                  backgroundSize: 'contain', 
+                  backgroundPosition: 'center', 
+                  backgroundRepeat: 'no-repeat',
+                  opacity: 0.8,
+                  zIndex: 0,
+                  filter: 'grayscale(100%) brightness(1.2) contrast(0.8)'
+                }} />
+                
+                {/* Node Labels */}
+                <RegionNode top="12%" left="20%" label="Tây Bắc Bộ" count={12} color="#10b981" />
+                <RegionNode top="36%" left="44%" label="Bắc Trung Bộ" count={8} color="#f59e0b" />
+                <RegionNode bottom="26%" right="28%" label="Đông Nam Bộ" count={24} color="#3b82f6" />
+                <RegionNode bottom="14%" left="37%" label="ĐBSCL" count={36} color="#ef4444" />
+              </div>
             </div>
 
             {/* Quick Actions */}
             <div className="flex-col" style={{ gap: '16px' }}>
                <h3 style={{ fontSize: '18px', fontWeight: '800', color: '#0f172a' }}>Hành Động Nhanh</h3>
-               <div className="stat-grid-3">
-                  <Link href="/admin/agencies" className="hover-lift" style={{ textDecoration: 'none' }}>
-                    <div className="card-premium" style={{ background: '#14532d', color: 'white', borderColor: '#14532d', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
+               <div className="stat-grid-3 admin-dashboard-quick-row">
+                  <Link href="/admin/agencies" style={{ textDecoration: 'none' }}>
+                    <div className="card-premium card-premium--no-hover-lift" style={{ background: '#14532d', color: 'white', borderColor: '#14532d', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
                        <Users size={32} />
                        <span style={{ fontSize: '14px', fontWeight: '800', textAlign: 'center' }}>Cấp Tài Khoản Đại Lý/CTV</span>
                     </div>
                   </Link>
-                  <Link href="/admin/products" className="hover-lift" style={{ textDecoration: 'none' }}>
-                    <div className="card-premium" style={{ background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
+                  <Link href="/admin/products" style={{ textDecoration: 'none' }}>
+                    <div className="card-premium card-premium--no-hover-lift" style={{ background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
                        <Package size={32} className="text-emerald-700" />
                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>Thêm Sản Phẩm Mới</span>
                     </div>
                   </Link>
-                  <Link href="/admin/analytics" className="hover-lift" style={{ textDecoration: 'none' }}>
-                    <div className="card-premium" style={{ background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
+                  <Link href="/admin/analytics" style={{ textDecoration: 'none' }}>
+                    <div className="card-premium card-premium--no-hover-lift" style={{ background: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '24px' }}>
                        <Zap size={32} className="text-amber-500" />
                        <span style={{ fontSize: '14px', fontWeight: '800', color: '#0f172a', textAlign: 'center' }}>Báo Cáo Thu Hoạch</span>
                     </div>
@@ -210,7 +211,7 @@ function RegionNode({ top, left, right, bottom, label, count, color }: any) {
       position: 'absolute', top, left, right, bottom, 
       background: 'white', padding: '10px 14px', borderRadius: '12px', 
       boxShadow: '0 10px 25px rgba(0,0,0,0.08)', display: 'flex', alignItems: 'center', gap: '10px',
-      animation: 'fadeIn 0.5s ease-out', border: '1px solid #f1f5f9'
+      animation: 'fadeIn 0.5s ease-out', border: '1px solid #f1f5f9', zIndex: 2
     }}>
       <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: color }} />
       <div className="flex-col" style={{ gap: '2px' }}>
@@ -258,7 +259,7 @@ function ApprovalItem({ id, name, detail, initials, time, color, onApprove, load
 
 function StatCard({ title, value, change, isUp, icon, subtext, isSpecial }: any) {
   return (
-    <div className="card-premium" style={{ 
+    <div className="card-premium card-premium--no-hover-lift" style={{ 
       background: isSpecial ? '#fffbeb' : 'white', 
       borderColor: isSpecial ? '#fef3c7' : '#f1f5f9',
       boxShadow: '0 10px 15px -3px rgba(0,0,0,0.04)'

@@ -34,7 +34,7 @@ export default function AgencyLayout({
       <header style={{ 
         position: 'sticky', 
         top: 0, 
-        zIndex: 1000, 
+        zIndex: 'var(--z-sidebar)', 
         backgroundColor: "var(--portal-header-bg)", 
         backdropFilter: 'blur(16px)', 
         borderBottom: '1px solid rgba(255, 255, 255, 0.05)' 
@@ -99,7 +99,7 @@ export default function AgencyLayout({
       {/* Mobile Menu Overlay */}
       {isMobileMenuOpen && (
         <div style={{ 
-          position: 'fixed', inset: 0, top: '80px', zIndex: 900, 
+          position: 'fixed', inset: 0, top: '80px', zIndex: 'var(--z-overlay)', 
           backgroundColor: 'var(--portal-canvas)', padding: '40px 24px',
           display: 'flex', flexDirection: 'column', gap: '16px'
         }}>

@@ -29,7 +29,7 @@ export default async function PartnerLayout({
       <header style={{ 
         position: 'sticky', 
         top: 0, 
-        zIndex: 100, 
+        zIndex: 'var(--z-sticky)', 
         backgroundColor: "var(--portal-header-bg)", 
         backdropFilter: 'blur(16px)', 
         borderBottom: '1px solid rgba(255, 255, 255, 0.05)' 

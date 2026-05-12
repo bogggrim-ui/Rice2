@@ -48,15 +48,15 @@ export function AdjustCreditModal({ isOpen, onClose, agency }: AdjustCreditModal
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 'var(--z-modal)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
       <div 
         style={{ position: 'absolute', inset: 0, background: 'rgba(15, 23, 42, 0.4)', backdropFilter: 'blur(8px)' }}
         onClick={onClose}
       />
       
       <div className="card-premium" style={{ 
-        position: 'relative', width: '100%', maxWidth: '400px', padding: '0', 
-        overflow: 'hidden', animation: 'scaleUp 0.3s ease-out' 
+        position: 'relative', width: '100%', maxWidth: '400px', padding: '0',
+        maxHeight: '90vh', overflowY: 'auto', overflowX: 'hidden', animation: 'scaleUp 0.3s ease-out' 
       }}>
         <div style={{ padding: '24px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0' }}>
           <div className="justify-between">

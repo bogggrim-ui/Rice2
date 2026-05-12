@@ -89,6 +89,16 @@
 
   /* Fixed PublicNavbar clearance (see public-page-shell.css) */
   --public-nav-height: 104px;
+
+  /* Layer scale (avoid ad-hoc z-index collisions) */
+  --z-base: 0;
+  --z-content: 1;
+  --z-float: 10;
+  --z-sticky: 900;
+  --z-overlay: 950;
+  --z-sidebar: 1000;
+  --z-modal: 2000;
+  --z-toast: 3000;
 }
 
 html {
@@ -256,21 +266,40 @@ html {
   box-shadow: var(--shadow-xl);
 }
 
-html,
-body {
+/* Single vertical scroll owner: avoid nested html+body scrollbars (Windows/Chrome).
+   Hide viewport scrollbars on both html and body (either may be the scroll root). */
+html {
   height: auto !important;
   min-height: 100%;
-  overflow-y: auto !important;
   overflow-x: hidden;
+  overflow-y: auto;
   scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+html::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
 }
 
 body {
+  height: auto !important;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: visible;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   font-family: "Inter", "Manrope", sans-serif;
   background: var(--color-bg-primary);
   color: var(--color-text-primary);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  background: transparent;
 }
 
 /* ── Custom Layout Engine (Replacing broken Tailwind) ── */
@@ -290,7 +319,7 @@ body {
   padding: 40px 24px;
   display: flex;
   flex-direction: column;
-  z-index: 1000;
+  z-index: var(--z-sidebar);
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -313,7 +342,7 @@ body {
   background: rgba(255, 255, 255, 0.8);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--color-border);
-  z-index: 900;
+  z-index: var(--z-sticky);
   padding: 0 20px;
   align-items: center;
   justify-content: space-between;
@@ -434,20 +463,105 @@ body {
   gap: 16px;
 }
 
-/* ── Components ── */
+/* ── Components ── (single .card-premium — no duplicate override block below) */
 .card-premium {
   background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-2xl);
   padding: 32px;
   box-shadow: var(--shadow-sm);
-  height: 100%;
+  position: relative;
+  overflow: visible;
+  isolation: isolate;
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.card-premium::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at top right,
+    var(--glass-glow),
+    transparent
+  );
+  pointer-events: none;
+  opacity: 0.35;
+  z-index: 0;
+}
+
+.card-premium > * {
+  position: relative;
+  z-index: 1;
+}
+
+.card-premium:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: var(--color-primary-light);
+}
+
+.card-premium.card-premium--no-hover-lift:hover {
+  transform: none;
+  box-shadow: var(--shadow-md);
+  border-color: var(--color-border-strong);
+}
+
+/* Stronger glass / depth — opt-in to avoid layout-heavy defaults on every card */
+.card-premium.card-premium--glass {
+  background: var(--glass-white);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-premium);
+  overflow: hidden;
+}
+
+.card-premium.card-premium--glass::before {
+  opacity: 0.55;
+}
+
+.card-premium.card-premium--glass:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 28px 56px -16px rgba(4, 57, 39, 0.16);
+}
+
+.card-premium.card-premium--glass.card-premium--no-hover-lift:hover {
+  transform: none;
+  box-shadow: var(--shadow-lg);
 }
 
 .stat-grid-3 {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 24px;
+}
+
+/* Equal-height KPI / CTA tiles only — avoid flex-column siblings (e.g. map card) resolving height:100% to the full grid row. */
+.stat-grid-3 .card-premium {
+  height: 100%;
+}
+
+.stat-grid-3 > a {
+  display: flex;
+  min-width: 0;
+  align-self: stretch;
+}
+
+/* Admin dashboard: keep map layer from painting over KPI / quick rows if any stacking glitch */
+.admin-dashboard-stat-row,
+.admin-dashboard-quick-row {
+  position: relative;
+  z-index: 2;
+}
+
+.admin-dashboard-map-panel {
+  position: relative;
+  z-index: 1;
 }
 
 .nav-item {
@@ -502,7 +616,7 @@ body {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 400px;
+  width: min(400px, 100%);
 }
 
 .search-input {
@@ -590,7 +704,7 @@ body {
   filter: blur(120px);
   opacity: 0.15;
   pointer-events: none;
-  z-index: 0;
+  z-index: var(--z-base);
 }
 
 .light-leak-gold {
@@ -643,35 +757,32 @@ body {
   border-radius: var(--radius-3xl);
 }
 
-/* ── Premium Card Architecture ── */
-.card-premium {
-  background: var(--glass-white);
-  backdrop-filter: blur(24px);
-  border: 1px solid white;
-  border-radius: var(--radius-2xl);
-  padding: 40px;
-  box-shadow: var(--shadow-premium);
-  transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+/* Layer/stacking helpers */
+.stack-context {
   position: relative;
-  overflow: hidden;
+  isolation: isolate;
 }
 
-.card-premium::before {
-  content: "";
+.stack-layer-base {
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    circle at top right,
-    var(--glass-glow),
-    transparent
-  );
-  pointer-events: none;
+  z-index: var(--z-base);
 }
 
-.card-premium:hover {
-  transform: translateY(-12px);
-  box-shadow: 0 60px 120px -30px rgba(4, 57, 39, 0.2);
-  border-color: var(--color-primary-light);
+.stack-layer-content {
+  position: relative;
+  z-index: var(--z-content);
+}
+
+.stack-layer-float {
+  position: relative;
+  z-index: var(--z-float);
+}
+
+.safe-overlay-header {
+  position: relative;
+  z-index: var(--z-content);
+  margin-bottom: 16px;
 }
 
 /* Partner hero floats: no glass/backdrop (avoids vertical “seam” over photos) */

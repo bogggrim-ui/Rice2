@@ -41,7 +41,7 @@ export default function StoriesPage() {
             <BookOpen size={14} style={{ marginRight: '8px' }} />
             SUCCESS STORIES
           </div>
-          <h1 className="font-display-nexus" style={{ fontSize: '72px', fontWeight: '950', marginBottom: '24px', letterSpacing: '-0.05em', color: '#064e3b', lineHeight: '1' }}>
+          <h1 className="font-display-nexus" style={{ fontSize: 'clamp(42px, 8vw, 72px)', fontWeight: '950', marginBottom: '24px', letterSpacing: '-0.05em', color: '#064e3b', lineHeight: '1' }}>
             Câu chuyện <br/><span style={{ color: '#10b981' }}>Thành công</span>
           </h1>
           <p style={{ fontSize: '20px', color: '#64748b', lineHeight: '1.6', fontWeight: '500' }}>
@@ -52,7 +52,7 @@ export default function StoriesPage() {
 
       {/* Stories Grid */}
       <section style={{ maxWidth: '1200px', margin: '0 auto 120px', padding: '0 24px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', gap: '48px' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(320px, 100%), 1fr))', gap: '48px' }}>
           {stories.map((story, index) => (
             <div key={index} className="card-premium group" style={{ padding: 0, overflow: 'hidden', background: '#ffffff', border: '1px solid #f1f5f9', boxShadow: '0 20px 50px rgba(0,0,0,0.05)' }}>
               <div style={{ position: 'relative', height: '340px', overflow: 'hidden' }}>
@@ -134,7 +134,7 @@ export default function StoriesPage() {
       {/* CTA Section */}
       <section style={{ padding: '140px 0', textAlign: 'center', background: '#ffffff' }}>
         <div style={{ maxWidth: '800px', margin: '0 auto', padding: '0 24px' }}>
-          <h2 className="font-display-nexus" style={{ fontSize: '56px', fontWeight: '950', marginBottom: '24px', color: '#064e3b', letterSpacing: '-0.04em' }}>Viết tiếp câu chuyện của bạn?</h2>
+          <h2 className="font-display-nexus" style={{ fontSize: 'clamp(34px, 6vw, 56px)', fontWeight: '950', marginBottom: '24px', color: '#064e3b', letterSpacing: '-0.04em' }}>Viết tiếp câu chuyện của bạn?</h2>
           <p style={{ fontSize: '20px', color: '#64748b', marginBottom: '48px', fontWeight: '500' }}>Gia nhập hệ sinh thái AgriSystem ngay hôm nay để tối ưu hóa quy trình vận hành và bứt phá doanh thu.</p>
           <div className="flex-row" style={{ gap: '20px', justifyContent: 'center' }}>
             <Link href="/register" className="btn-primary" style={{ padding: '24px 48px', fontSize: '18px', background: '#064e3b', color: 'white', borderRadius: '24px' }}>Bắt đầu ngay</Link>

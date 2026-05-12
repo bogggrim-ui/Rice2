@@ -77,15 +77,15 @@ export function CreateAgencyModal({ isOpen, onClose }: CreateAgencyModalProps) {
   }
 
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 2000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 'var(--z-modal)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
       <div 
         style={{ position: 'absolute', inset: 0, background: 'rgba(15, 23, 42, 0.4)', backdropFilter: 'blur(8px)' }}
         onClick={onClose}
       />
       
       <div className="card-premium" style={{ 
-        position: 'relative', width: '100%', maxWidth: '550px', padding: '0', 
-        overflow: 'hidden', animation: 'scaleUp 0.3s ease-out' 
+        position: 'relative', width: '100%', maxWidth: '550px', padding: '0',
+        maxHeight: '90vh', overflowY: 'auto', overflowX: 'hidden', animation: 'scaleUp 0.3s ease-out' 
       }}>
         <div style={{ padding: '32px', background: 'linear-gradient(135deg, #14532d 0%, #064e3b 100%)', color: 'white' }}>
           <div className="justify-between">
@@ -125,7 +125,7 @@ export function CreateAgencyModal({ isOpen, onClose }: CreateAgencyModalProps) {
                 </div>
               )}
 
-              <div className="flex-row" style={{ gap: '20px' }}>
+              <div className="flex-row" style={{ gap: '20px', flexWrap: 'wrap' }}>
                 <div className="flex-col" style={{ gap: '8px', flex: 1 }}>
                   <label style={{ fontSize: '12px', fontWeight: '800', color: '#64748b' }}>Họ và tên</label>
                   <div className="search-container" style={{ padding: '0 16px' }}>
@@ -200,7 +200,7 @@ export function CreateAgencyModal({ isOpen, onClose }: CreateAgencyModalProps) {
                 </div>
               </div>
 
-              <div className="flex-row" style={{ gap: '20px' }}>
+              <div className="flex-row" style={{ gap: '20px', flexWrap: 'wrap' }}>
                 <div className="flex-col" style={{ gap: '8px', flex: 1 }}>
                   <label style={{ fontSize: '12px', fontWeight: '800', color: '#64748b' }}>Loại tài khoản</label>
                   <select name="role" required className="search-input" style={{ width: '100%', height: '44px', background: '#f8fafc', border: '1px solid #e2e8f0', borderRadius: '12px', padding: '0 16px' }}>
