@@ -29,24 +29,24 @@ export default function AgencyLayout({
   if (!session) return null;
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#020a05', color: 'white', position: 'relative' }}>
+    <div className="agency-theme" style={{ position: "relative" }}>
       {/* Agency Top Navbar */}
       <header style={{ 
         position: 'sticky', 
         top: 0, 
         zIndex: 1000, 
-        backgroundColor: 'rgba(2, 10, 5, 0.8)', 
+        backgroundColor: "var(--portal-header-bg)", 
         backdropFilter: 'blur(16px)', 
         borderBottom: '1px solid rgba(255, 255, 255, 0.05)' 
       }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 24px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '48px' }}>
             <Link href="/agency/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'white' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: '#064e3b', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Store size={24} color="#fbbf24" style={{ margin: 'auto' }} />
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'var(--portal-emerald)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Store size={24} color="var(--portal-accent)" style={{ margin: 'auto' }} />
               </div>
               <span style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 900, fontSize: '20px', letterSpacing: '-0.02em' }}>
-                RICE<span style={{ color: '#fbbf24' }}>AGENCY</span>
+                RICE<span style={{ color: "var(--portal-accent)" }}>AGENCY</span>
               </span>
             </Link>
 
@@ -78,7 +78,7 @@ export default function AgencyLayout({
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
              <div className="desktop-user-info" style={{ textAlign: 'right' }}>
                <p style={{ fontSize: '14px', fontWeight: '800', color: 'white', margin: 0 }}>{session.user.name}</p>
-               <p style={{ fontSize: '10px', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Agency Partner</p>
+               <p style={{ fontSize: '10px', color: 'var(--portal-accent)', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Agency Partner</p>
              </div>
              
              <button 
@@ -100,7 +100,7 @@ export default function AgencyLayout({
       {isMobileMenuOpen && (
         <div style={{ 
           position: 'fixed', inset: 0, top: '80px', zIndex: 900, 
-          backgroundColor: '#020a05', padding: '40px 24px',
+          backgroundColor: 'var(--portal-canvas)', padding: '40px 24px',
           display: 'flex', flexDirection: 'column', gap: '16px'
         }}>
            <Link href="/agency/dashboard" onClick={() => setIsMobileMenuOpen(false)} style={mobileNavItemStyle}>
@@ -127,7 +127,7 @@ export default function AgencyLayout({
            
            <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.1)', margin: '20px 0' }} />
            
-           <Link href="/api/auth/signout" style={{ ...mobileNavItemStyle, color: '#ef4444' }}>
+           <Link href="/api/auth/signout" style={{ ...mobileNavItemStyle, color: 'var(--portal-danger)' }}>
              <LogOut size={20} /> <span>Đăng xuất</span>
            </Link>
         </div>

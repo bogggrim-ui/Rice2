@@ -1,8 +1,4 @@
-.marketplace-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: var(--spacing-12) var(--spacing-6);
-}
+@import "./public-page-shell.css";
 
 .hero-section {
   text-align: center;
@@ -172,9 +168,6 @@
 }
 
 @media (max-width: 1024px) {
-  .marketplace-container {
-    padding: 100px 24px 40px;
-  }
   .hero-title {
     font-size: 32px;
   }
@@ -191,9 +184,6 @@
 }
 
 @media (max-width: 480px) {
-  .marketplace-container {
-    padding: 100px 16px 40px;
-  }
   .hero-title {
     font-size: 28px;
   }

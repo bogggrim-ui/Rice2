@@ -1,47 +1,85 @@
 /**
+ * Default when DB has no image, broken paths, or non-URL text in `images`.
+ * Served from `public/images/placeholder-product.svg`.
+ */
+export const PUBLIC_PRODUCT_IMAGE_PLACEHOLDER = "/images/placeholder-product.svg";
+
+function isUsableImageSrc(src: string): boolean {
+  const s = src.trim();
+  if (!s) return false;
+  const lower = s.toLowerCase();
+  if (lower.startsWith("data:image/")) return true;
+  if (s.startsWith("/")) return true;
+  if (/^https?:\/\//i.test(s)) return true;
+  // Relative keys like "uploads/foo.jpg" (no leading slash)
+  if (/\.(png|jpe?g|webp|gif|svg|avif)(\?|#|$)/i.test(s)) return true;
+  return false;
+}
+
+function effectiveFallback(fallback: string): string {
+  return isUsableImageSrc(fallback) ? fallback.trim() : PUBLIC_PRODUCT_IMAGE_PLACEHOLDER;
+}
+
+/**
  * Safely extracts the first image URL from a variety of potential formats:
  * - A simple string URL: "/images/product.png"
  * - A JSON-stringified array: '["/images/product.png"]'
  * - A native array: ["/images/product.png"]
  * - Null or undefined
- * 
+ *
+ * Non-URL strings (e.g. mistaken caption text) fall back to the placeholder.
+ *
  * @param imagesData The images data from the database
  * @param fallback The fallback image URL if no valid image is found
  * @returns A single string URL
  */
-export function getFirstImage(imagesData: any, fallback: string = "/images/rice-premium.png"): string {
-  if (!imagesData) return fallback;
+export function getFirstImage(
+  imagesData: any,
+  fallback: string = PUBLIC_PRODUCT_IMAGE_PLACEHOLDER
+): string {
+  const fb = effectiveFallback(fallback);
 
-  // If it's already an array, return the first element or fallback
+  if (!imagesData) return fb;
+
   if (Array.isArray(imagesData)) {
-    return imagesData.length > 0 ? imagesData[0] : fallback;
+    for (const item of imagesData) {
+      if (item == null) continue;
+      const s = String(item).trim();
+      if (isUsableImageSrc(s)) return s;
+    }
+    return fb;
   }
 
-  // If it's a string, it might be a single URL or a JSON array
-  if (typeof imagesData === 'string') {
+  if (typeof imagesData === "string") {
     const trimmed = imagesData.trim();
-    
-    // Check if it looks like a JSON array
-    if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+
+    if (trimmed.startsWith("[") && trimmed.endsWith("]")) {
       try {
         const parsed = JSON.parse(trimmed);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed[0];
+        if (Array.isArray(parsed)) {
+          for (const item of parsed) {
+            if (item == null) continue;
+            const s = String(item).trim();
+            if (isUsableImageSrc(s)) return s;
+          }
         }
-      } catch (e) {
-        // Not valid JSON, treat as regular string
+      } catch {
+        // Not valid JSON, treat as regular string below
       }
     }
-    
-    // If it's not a JSON array, check if it's a comma-separated list
-    if (trimmed.includes(',')) {
-      const split = trimmed.split(',').map(s => s.trim()).filter(Boolean);
-      if (split.length > 0) return split[0];
+
+    if (trimmed.includes(",")) {
+      const split = trimmed
+        .split(",")
+        .map((x) => x.trim())
+        .filter(Boolean);
+      for (const s of split) {
+        if (isUsableImageSrc(s)) return s;
+      }
     }
 
-    // Otherwise, return the string itself if it's not empty
-    return trimmed || fallback;
+    return isUsableImageSrc(trimmed) ? trimmed : fb;
   }
 
-  return fallback;
+  return fb;
 }

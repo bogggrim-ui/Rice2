@@ -95,11 +95,12 @@ export default function AdminRowActions({ adminId, adminName }: Props) {
 
   return (
     <div className="flex-col gap-2" style={{ alignItems: "flex-start" }}>
-      <div className="flex-row gap-2 items-center flex-wrap">
+      <div className="flex-row gap-3 items-center flex-wrap">
         <button
           type="button"
           className="btn-icon text-primary"
           title="Cấp lại mật khẩu"
+          aria-label="Cấp lại mật khẩu"
           aria-expanded={resetOpen}
           onClick={() => setResetOpen((o) => !o)}
           disabled={isPending}
@@ -110,6 +111,7 @@ export default function AdminRowActions({ adminId, adminName }: Props) {
           type="button"
           className="btn-icon text-danger"
           title="Xóa tài khoản"
+          aria-label="Xóa tài khoản quản trị viên"
           onClick={handleDelete}
           disabled={isPending}
         >

@@ -46,3 +46,22 @@ A dual-font strategy balances editorial elegance with technical precise Vietnam 
 * **Breath & Space:** Prioritize whitespace over dividers. Use at least 12px vertical padding between list items instead of lines.
 * **Asymmetry:** Use intentional shifts (e.g., wide graphs next to narrow status lists) to create a dynamic, modern editorial feel.
 
+
+## 6. Implementation tokens (CSS)
+
+Runtime styling is driven by variables in [`src/app/globals.css`](src/app/globals.css). Use these instead of raw hex in new UI so Owner (light), Marketplace (light), and Agency/Partner (dark shell) stay consistent.
+
+| DESIGN intent | CSS variable(s) |
+| :--- | :--- |
+| Body / page canvas (light) | `--color-bg-primary`, `--color-surface`, `--color-surface-muted` |
+| Primary text / headings | `--color-text-primary`, `--color-text-secondary`, `--color-text-muted`, `--color-label-soft` |
+| Success / danger / warning / info | `--color-success`, `--color-danger`, `--color-warning`, `--color-info` |
+| Status pills / table badges | `--badge-*-bg`, `--badge-*-fg`, `--badge-*-border`; utilities `.badge-success`, `.badge-danger`, `.badge-warning`, `.badge-neutral` |
+| Gold CTAs and wholesale accents | `--portal-accent`, `--portal-accent-deep`, `--color-gold-wholesale` (defaults on `:root`; Agency/Partner rebind inside `.agency-theme` / `.partner-theme`) |
+| Dark Agency/Partner shell | `--portal-canvas`, `--portal-glass`, `--portal-text`, `--portal-accent`, … (scoped on `.agency-theme`, `.partner-theme`) |
+| Owner dashboard overrides | `.owner-theme` resets text/surface tokens for slate + amber; see [`src/app/owner.css`](src/app/owner.css) |
+| Marketplace slate / indigo accents | `--color-slate-800`, `--color-slate-900`, `--color-indigo`, `--color-indigo-surface`, `--color-indigo-border` |
+| Auth / owner-login dark canvas | `--auth-canvas-slate`, `--auth-login-glow-indigo`, `--auth-login-glow-emerald` |
+
+Charts and focus rings should prefer `--chart-series-primary`, `--chart-series-secondary`, and semantic status colors rather than one-off greens.
+

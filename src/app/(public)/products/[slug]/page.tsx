@@ -3,6 +3,7 @@ import { getMetadata } from "@/infrastructure/seo/config";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getFirstImage } from "@/lib/image-utils";
+import { PublicProductImage } from "@/components/public/PublicProductImage";
 import RFQButton from "@/components/marketplace/RFQButton";
 
 import { auth } from "@/infrastructure/auth/auth";
@@ -47,9 +48,11 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       <div className="pd-layout">
         <div className="pd-visual glass-card">
           <div className="pd-main-img">
-            <img 
-              src={getFirstImage(p.images, "/about-hero.png")} 
-              alt={p.name} 
+            <PublicProductImage
+              src={getFirstImage(p.images)}
+              alt={p.name}
+              loading="eager"
+              className="pd-cover-img"
             />
             <span className="pd-sku-tag">{p.sku}</span>
           </div>

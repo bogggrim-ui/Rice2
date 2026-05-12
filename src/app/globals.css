@@ -5,6 +5,7 @@
   --color-primary: #043927;
   --color-primary-light: #10b981;
   --color-accent: #f59e0b;
+  --color-accent-subtle: rgba(245, 158, 11, 0.14);
   --color-accent-gold: linear-gradient(135deg, #fbbf24, #d97706);
   --color-bg-dark: #010604;
   --color-bg-primary: #fcfdfc;
@@ -16,7 +17,62 @@
 
   --color-success: #10b981;
   --color-danger: #ef4444;
+  --color-warning: #f59e0b;
+  --color-info: #0ea5e9;
   --color-border: rgba(0, 0, 0, 0.05);
+  --color-border-strong: #e2e8f0;
+
+  /* Surfaces (light dashboards) */
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-surface-elevated: #f1f5f9;
+
+  /* Badge / status chips (light surfaces) */
+  --badge-success-bg: #dcfce7;
+  --badge-success-fg: #166534;
+  --badge-success-border: #bbf7d0;
+  --badge-danger-bg: #fee2e2;
+  --badge-danger-fg: #991b1b;
+  --badge-danger-border: #fecaca;
+  --badge-warning-bg: #fef3c7;
+  --badge-warning-fg: #92400e;
+  --badge-warning-border: #fde68a;
+  --badge-neutral-bg: #f1f5f9;
+  --badge-neutral-fg: #475569;
+  --badge-neutral-border: #e2e8f0;
+
+  --color-label-soft: #94a3b8;
+
+  --color-bg-sidebar: #ffffff;
+
+  /* Slate / wholesale / indigo (marketplace + modals) */
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-wholesale-frame: #334155;
+  --color-gold-wholesale: #fbbf24;
+  --color-indigo: #6366f1;
+  --color-indigo-surface: #eef2ff;
+  --color-indigo-border: #c7d2fe;
+  --color-violet: #8b5cf6;
+
+  /* Auth / owner-login canvas */
+  --auth-canvas-slate: #020617;
+  --auth-login-glow-indigo: #1e1b4b;
+  --auth-login-glow-emerald: #064e3b;
+
+  /* Gold ramp for CTAs (auth, buttons); `.agency-theme` may rebind the same keys */
+  --portal-accent: #fbbf24;
+  --portal-accent-deep: #d97706;
+
+  /* Charts (shared) */
+  --chart-series-primary: #10b981;
+  --chart-series-secondary: #fbbf24;
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 8px 16px -4px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 18px 40px -12px rgba(15, 23, 42, 0.12);
+  --shadow-xl: 0 28px 56px -16px rgba(15, 23, 42, 0.16);
 
   /* Premium Luminous Glass */
   --glass-white: rgba(255, 255, 255, 0.75);
@@ -30,6 +86,83 @@
 
   --radius-2xl: 28px;
   --radius-3xl: 48px;
+
+  /* Fixed PublicNavbar clearance (see public-page-shell.css) */
+  --public-nav-height: 104px;
+}
+
+html {
+  scroll-padding-top: var(--public-nav-height, 104px);
+}
+
+/* Dark portal shell — add `agency-theme` / `partner-theme` on layout root */
+.agency-theme,
+.partner-theme {
+  --portal-canvas: #020a05;
+  --portal-header-bg: rgba(2, 10, 5, 0.88);
+  --portal-accent: #fbbf24;
+  --portal-accent-subtle: rgba(251, 191, 36, 0.12);
+  --portal-accent-deep: #d97706;
+  --portal-glass: rgba(255, 255, 255, 0.04);
+  --portal-glass-hover: rgba(255, 255, 255, 0.06);
+  --portal-glass-border: rgba(255, 255, 255, 0.09);
+  --portal-glass-border-strong: rgba(255, 255, 255, 0.15);
+  --portal-text: #ffffff;
+  --portal-text-muted: rgba(255, 255, 255, 0.62);
+  --portal-divider: rgba(255, 255, 255, 0.08);
+  --portal-danger: #f87171;
+  --portal-emerald: #064e3b;
+  --portal-overlay-scrim: rgba(2, 10, 5, 0.82);
+}
+
+.agency-theme,
+.partner-theme {
+  min-height: 100vh;
+  position: relative;
+  color: var(--portal-text);
+  background-color: var(--portal-canvas);
+}
+
+/* Status badges (Owner admin + shared) */
+.badge-success,
+.badge-danger,
+.badge-warning,
+.badge-neutral {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+  line-height: 1.2;
+}
+
+.badge-success {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
+  border-color: var(--badge-success-border);
+}
+
+.badge-danger {
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
+  border-color: var(--badge-danger-border);
+}
+
+.badge-warning {
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
+  border-color: var(--badge-warning-border);
+}
+
+.badge-neutral {
+  background: var(--badge-neutral-bg);
+  color: var(--badge-neutral-fg);
+  border-color: var(--badge-neutral-border);
 }
 
 /* Hide Dev Overlays */
@@ -381,8 +514,9 @@ body {
 }
 
 .badge-alert {
-  background: #fef2f2;
-  color: #ef4444;
+  background: var(--badge-danger-bg);
+  color: var(--badge-danger-fg);
+  border: 1px solid var(--badge-danger-border);
   padding: 4px 10px;
   border-radius: 99px;
   font-size: 10px;
@@ -476,32 +610,10 @@ body {
   letter-spacing: -0.02em;
 }
 
-/* ── Shared UI Tokens ── */
-.status-pill {
-  padding: 4px 12px;
-  border-radius: 99px;
-  font-size: 10px;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.status-pill.success {
-  background: #f0fdf4;
-  color: #166534;
-  border: 1px solid #dcfce7;
-}
-
-.status-pill.warning {
-  background: #fffbeb;
-  color: #92400e;
-  border: 1px solid #fef3c7;
-}
-
 .section-label {
   font-size: 10px;
   font-weight: 800;
-  color: #94a3b8;
+  color: var(--color-label-soft);
   text-transform: uppercase;
   letter-spacing: 1px;
   margin-bottom: 8px;
@@ -562,6 +674,21 @@ body {
   border-color: var(--color-primary-light);
 }
 
+/* Partner hero floats: no glass/backdrop (avoids vertical “seam” over photos) */
+.partner-hero-float-card {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 24px;
+  box-shadow: 0 24px 56px rgba(15, 23, 42, 0.14);
+  isolation: isolate;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.partner-hero-float-card::before {
+  content: none !important;
+}
+
 .status-pill {
   display: inline-flex;
   align-items: center;
@@ -571,9 +698,21 @@ body {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  background: #f1f5f9;
+  background: var(--badge-neutral-bg);
   color: var(--color-text-muted);
-  border: 1px solid rgba(0, 0, 0, 0.03);
+  border: 1px solid var(--badge-neutral-border);
+}
+
+.status-pill.success {
+  background: var(--badge-success-bg);
+  color: var(--badge-success-fg);
+  border: 1px solid var(--badge-success-border);
+}
+
+.status-pill.warning {
+  background: var(--badge-warning-bg);
+  color: var(--badge-warning-fg);
+  border: 1px solid var(--badge-warning-border);
 }
 
 .status-pill.premium {

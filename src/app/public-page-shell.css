@@ -1,0 +1,41 @@
+/* Shared layout below fixed PublicNavbar — import from marketplace.css + products.css */
+
+/* One canvas for all (public) routes: matches body edge-to-edge, no “inner frame” color jump */
+.public-browse-shell {
+  min-height: 100vh;
+  background: linear-gradient(
+    180deg,
+    #e8edf0 0%,
+    #e4e9ee 35%,
+    #dfe5ea 100%
+  );
+  background-attachment: fixed;
+}
+
+.marketplace-container {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-top: calc(var(--public-nav-height, 104px) + 20px);
+  padding-right: 24px;
+  padding-bottom: 56px;
+  padding-left: 24px;
+  background: transparent;
+}
+
+@media (max-width: 1024px) {
+  .marketplace-container {
+    padding-top: calc(var(--public-nav-height, 104px) + 12px);
+    padding-right: 24px;
+    padding-bottom: 48px;
+    padding-left: 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .marketplace-container {
+    padding-right: 16px;
+    padding-left: 16px;
+    padding-bottom: 40px;
+  }
+}

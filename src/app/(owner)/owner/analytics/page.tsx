@@ -1,113 +1,206 @@
 import { getSystemAnalyticsAction } from "@/app/actions/owner";
-import { 
-  Users, 
-  ShoppingBag, 
-  TrendingUp, 
+import { auth } from "@/infrastructure/auth/auth";
+import {
+  Users,
+  ShoppingBag,
+  TrendingUp,
   DollarSign,
   ArrowUpRight,
   ArrowDownRight,
-  Clock,
   Activity,
   Calendar,
   Download,
   Server,
   Zap,
-  Globe
 } from "lucide-react";
 import { RevenueChart, UserGrowthChart } from "@/components/owner/SystemCharts";
 
 export default async function OwnerAnalyticsPage() {
-  const analytics = await getSystemAnalyticsAction();
+  const [analytics, session] = await Promise.all([
+    getSystemAnalyticsAction(),
+    auth(),
+  ]);
+
+  const displayName =
+    session?.user?.name?.trim() ||
+    session?.user?.email?.trim() ||
+    "Quản trị";
 
   return (
     <div className="owner-content">
       <header className="page-header animate-reveal">
         <div>
-          <div className="status-pill success" style={{ marginBottom: '12px' }}>
-            <Zap size={12} style={{ marginRight: '6px' }} />
+          <div className="status-pill success" style={{ marginBottom: "12px" }}>
+            <Zap size={12} style={{ marginRight: "6px" }} />
             Live System Analytics
           </div>
           <h1 className="page-title">Bảng điều hành Hệ thống</h1>
-          <p className="page-subtitle">Chào mừng trở lại, Yukimura. Hệ thống đang vận hành ở mức hiệu suất tối ưu.</p>
+          <p className="page-subtitle">
+            Chào mừng trở lại, {displayName}. Hệ thống đang vận hành ở mức hiệu
+            suất tối ưu.
+          </p>
         </div>
         <div className="flex-row gap-4">
-          <button className="btn-action secondary">
+          <button type="button" className="btn-action secondary">
             <Calendar size={16} />
             7 Ngày Qua
           </button>
-          <button className="btn-action premium">
+          <button type="button" className="btn-action premium">
             <Download size={16} />
             Xuất Báo Cáo
           </button>
         </div>
       </header>
 
-      {/* KPI Stats Grid - Bento Style */}
-      <section className="grid-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '24px', marginBottom: '40px' }}>
+      <section className="grid-stats">
         {[
-          { label: 'Tổng người dùng', value: analytics.totalUsers, icon: <Users />, trend: '12.5%', up: true, color: 'var(--color-primary)' },
-          { label: 'Tổng đơn hàng', value: analytics.totalOrders, icon: <ShoppingBag />, trend: '5.2%', up: true, color: '#3b82f6' },
-          { label: 'Doanh thu (VNĐ)', value: analytics.totalRevenue.toLocaleString(), icon: <DollarSign />, trend: '2.1%', up: false, color: '#9333ea' },
-          { label: 'Tăng trưởng tháng', value: '18.5%', icon: <TrendingUp />, trend: '18.5%', up: true, color: '#f59e0b' }
+          {
+            label: "Tổng người dùng",
+            value: analytics.totalUsers,
+            icon: <Users />,
+            trend: "12.5%",
+            up: true,
+            color: "var(--color-primary)",
+          },
+          {
+            label: "Tổng đơn hàng",
+            value: analytics.totalOrders,
+            icon: <ShoppingBag />,
+            trend: "5.2%",
+            up: true,
+            color: "#3b82f6",
+          },
+          {
+            label: "Doanh thu (VNĐ)",
+            value: analytics.totalRevenue.toLocaleString(),
+            icon: <DollarSign />,
+            trend: "2.1%",
+            up: false,
+            color: "#9333ea",
+          },
+          {
+            label: "Tăng trưởng tháng",
+            value: "18.5%",
+            icon: <TrendingUp />,
+            trend: "18.5%",
+            up: true,
+            color: "#f59e0b",
+          },
         ].map((item, idx) => (
-          <div key={idx} className={`card-premium animate-reveal delay-${idx + 1}`} style={{ padding: '24px' }}>
-            <div className="flex-row justify-between" style={{ marginBottom: '20px' }}>
-              <div style={{ background: `${item.color}15`, color: item.color, padding: '12px', borderRadius: '16px' }}>
+          <div
+            key={idx}
+            className={`card-premium animate-reveal delay-${idx + 1}`}
+            style={{ padding: "24px" }}
+          >
+            <div
+              className="flex-row justify-between"
+              style={{ marginBottom: "20px" }}
+            >
+              <div
+                style={{
+                  background: `${item.color}15`,
+                  color: item.color,
+                  padding: "12px",
+                  borderRadius: "16px",
+                }}
+              >
                 {item.icon}
               </div>
-              <div className={`trend-indicator ${item.up ? 'trend-up' : 'trend-down'}`}>
-                {item.up ? <ArrowUpRight size={12} /> : <ArrowDownRight size={12} />}
+              <div
+                className={`trend-indicator ${item.up ? "trend-up" : "trend-down"}`}
+              >
+                {item.up ? (
+                  <ArrowUpRight size={12} />
+                ) : (
+                  <ArrowDownRight size={12} />
+                )}
                 {item.trend}
               </div>
             </div>
-            <p className="stat-label" style={{ color: 'var(--color-text-secondary)', fontSize: '14px', fontWeight: '600' }}>{item.label}</p>
-            <h2 className="stat-value" style={{ fontSize: '32px', fontWeight: '800', marginTop: '4px' }}>{item.value}</h2>
+            <p className="owner-stat-kpi-label">{item.label}</p>
+            <h2
+              className="stat-value"
+              style={{ fontSize: "32px", fontWeight: "800", marginTop: "4px" }}
+            >
+              {item.value}
+            </h2>
           </div>
         ))}
       </section>
 
-      {/* Main Charts - Bento Layout */}
-      <section className="grid-charts" style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px', marginBottom: '24px' }}>
-        <div className="card-premium animate-reveal delay-2" style={{ padding: '32px' }}>
-          <div className="flex-row justify-between" style={{ marginBottom: '40px' }}>
+      <section className="grid-charts owner-dashboard-row">
+        <div className="card-premium animate-reveal delay-2" style={{ padding: "32px" }}>
+          <div
+            className="flex-row justify-between"
+            style={{ marginBottom: "40px" }}
+          >
             <div>
-              <h3 style={{ fontSize: '20px', fontWeight: '800' }}>Phân Tích Doanh Thu</h3>
-              <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>Dòng tiền luân chuyển trong hệ thống</p>
+              <h3 style={{ fontSize: "20px", fontWeight: "800" }}>
+                Phân Tích Doanh Thu
+              </h3>
+              <p style={{ fontSize: "14px", color: "var(--color-text-secondary)" }}>
+                Dòng tiền luân chuyển trong hệ thống
+              </p>
             </div>
             <div className="flex-row gap-3">
               <div className="flex-row gap-2">
-                <span style={{ width: '8px', height: '8px', background: 'var(--color-primary)', borderRadius: '50%' }} />
-                <span style={{ fontSize: '12px', fontWeight: '700' }}>Tăng trưởng</span>
+                <span
+                  style={{
+                    width: "8px",
+                    height: "8px",
+                    background: "var(--color-primary)",
+                    borderRadius: "50%",
+                  }}
+                />
+                <span style={{ fontSize: "12px", fontWeight: "700" }}>
+                  Tăng trưởng
+                </span>
               </div>
             </div>
           </div>
-          <div style={{ height: '350px' }}>
+          <div style={{ height: "350px" }}>
             <RevenueChart data={analytics.revenueTrend} />
           </div>
         </div>
 
-        <div className="card-premium animate-reveal delay-3" style={{ padding: '32px' }}>
-          <h3 style={{ fontSize: '20px', fontWeight: '800', marginBottom: '8px' }}>Tăng Trưởng User</h3>
-          <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)', marginBottom: '32px' }}>Mạng lưới đại lý & CTV mới</p>
-          <div style={{ height: '350px' }}>
+        <div className="card-premium animate-reveal delay-3" style={{ padding: "32px" }}>
+          <h3 style={{ fontSize: "20px", fontWeight: "800", marginBottom: "8px" }}>
+            Tăng Trưởng User
+          </h3>
+          <p
+            style={{
+              fontSize: "14px",
+              color: "var(--color-text-secondary)",
+              marginBottom: "32px",
+            }}
+          >
+            Mạng lưới đại lý & CTV mới
+          </p>
+          <div style={{ height: "350px" }}>
             <UserGrowthChart data={analytics.userTrend} />
           </div>
         </div>
       </section>
 
-      {/* Lower Section: Orders & System Health */}
-      <section className="grid-charts" style={{ display: 'grid', gridTemplateColumns: '1.5fr 1fr', gap: '24px' }}>
-        <div className="card-premium animate-reveal delay-4" style={{ padding: '32px' }}>
-          <div className="flex-row justify-between" style={{ marginBottom: '32px' }}>
+      <section className="grid-charts-split">
+        <div className="card-premium animate-reveal delay-4" style={{ padding: "32px" }}>
+          <div
+            className="flex-row justify-between"
+            style={{ marginBottom: "32px" }}
+          >
             <div>
-              <h3 style={{ fontSize: '20px', fontWeight: '800' }}>Đơn Hàng Mới Nhất</h3>
-              <p style={{ fontSize: '14px', color: 'var(--color-text-secondary)' }}>Cập nhật theo thời gian thực</p>
+              <h3 style={{ fontSize: "20px", fontWeight: "800" }}>
+                Đơn Hàng Mới Nhất
+              </h3>
+              <p style={{ fontSize: "14px", color: "var(--color-text-secondary)" }}>
+                Cập nhật theo thời gian thực
+              </p>
             </div>
-            <button className="btn-text">
-              Xem tất cả <ArrowUpRight size={14} style={{ marginLeft: '4px' }} />
+            <button type="button" className="btn-text">
+              Xem tất cả <ArrowUpRight size={14} style={{ marginLeft: "4px" }} />
             </button>
           </div>
-          
+
           <table className="admin-table">
             <thead>
               <tr>
@@ -118,73 +211,156 @@ export default async function OwnerAnalyticsPage() {
               </tr>
             </thead>
             <tbody>
-              {analytics.recentOrders.map((order: any, idx: number) => (
-                <tr key={order.id} className="animate-reveal" style={{ animationDelay: `${0.1 * idx}s` }}>
-                  <td>
-                    <div className="flex-row gap-3">
-                      <div className="avatar-square">
-                        {order.user.name[0]}
-                      </div>
-                      <span style={{ fontWeight: '700' }}>{order.user.name}</span>
-                    </div>
-                  </td>
-                  <td style={{ color: 'var(--color-text-secondary)', fontWeight: '600' }}>
-                    {new Date(order.createdAt).toLocaleDateString()}
-                  </td>
-                  <td style={{ fontWeight: '800', color: 'var(--color-text-primary)' }}>
-                    {Number(order.finalAmount).toLocaleString()} đ
-                  </td>
-                  <td>
-                    <span className={`status-pill ${order.status === 'COMPLETED' ? 'success' : 'warning'}`}>
-                      {order.status === 'COMPLETED' ? 'Hoàn thành' : 'Chờ xử lý'}
-                    </span>
+              {analytics.recentOrders.length === 0 ? (
+                <tr className="owner-table-empty">
+                  <td colSpan={4}>
+                    Chưa có đơn hàng gần đây. Dữ liệu sẽ hiển thị khi có giao dịch
+                    mới trên hệ thống.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                analytics.recentOrders.map((order: any, idx: number) => {
+                  const customerName =
+                    order.user?.name?.trim() ||
+                    order.user?.email?.trim() ||
+                    "Khách";
+                  const initial =
+                    customerName.trim().charAt(0).toUpperCase() || "?";
+
+                  return (
+                    <tr
+                      key={order.id}
+                      className="animate-reveal"
+                      style={{ animationDelay: `${0.1 * idx}s` }}
+                    >
+                      <td>
+                        <div className="flex-row gap-3">
+                          <div className="avatar-square">{initial}</div>
+                          <span style={{ fontWeight: "700" }}>{customerName}</span>
+                        </div>
+                      </td>
+                      <td
+                        style={{
+                          color: "var(--color-text-secondary)",
+                          fontWeight: "600",
+                        }}
+                      >
+                        {new Date(order.createdAt).toLocaleDateString()}
+                      </td>
+                      <td
+                        style={{
+                          fontWeight: "800",
+                          color: "var(--color-text-primary)",
+                        }}
+                      >
+                        {Number(order.finalAmount).toLocaleString()} đ
+                      </td>
+                      <td>
+                        <span
+                          className={`status-pill ${order.status === "COMPLETED" ? "success" : "warning"}`}
+                        >
+                          {order.status === "COMPLETED"
+                            ? "Hoàn thành"
+                            : "Chờ xử lý"}
+                        </span>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
 
-        <div className="card-premium animate-reveal delay-5" style={{ padding: '32px', background: 'var(--color-bg-dark)', color: 'white' }}>
-          <div className="flex-row gap-3" style={{ marginBottom: '32px' }}>
-            <div style={{ padding: '10px', background: 'rgba(255,255,255,0.05)', borderRadius: '12px' }}>
+        <div
+          className="card-premium animate-reveal delay-5"
+          style={{
+            padding: "32px",
+            background: "var(--color-bg-dark)",
+            color: "white",
+          }}
+        >
+          <div className="flex-row gap-3" style={{ marginBottom: "32px" }}>
+            <div
+              style={{
+                padding: "10px",
+                background: "rgba(255,255,255,0.05)",
+                borderRadius: "12px",
+              }}
+            >
               <Server size={20} color="var(--color-primary-light)" />
             </div>
-            <h3 style={{ fontSize: '20px', fontWeight: '800' }}>Trạng Thái Máy Chủ</h3>
+            <h3 style={{ fontSize: "20px", fontWeight: "800" }}>
+              Trạng Thái Máy Chủ
+            </h3>
           </div>
-          
-          <div className="flex-col" style={{ gap: '32px' }}>
+
+          <div className="flex-col" style={{ gap: "32px" }}>
             {[
-              { label: 'CPU Load', value: 42, color: 'var(--color-primary-light)' },
-              { label: 'RAM Usage', value: 68, color: '#3b82f6' },
-              { label: 'Disk Space', value: 12, color: '#f59e0b' }
+              { label: "CPU Load", value: 42, color: "var(--color-primary-light)" },
+              { label: "RAM Usage", value: 68, color: "#3b82f6" },
+              { label: "Disk Space", value: 12, color: "#f59e0b" },
             ].map((metric, idx) => (
               <div key={idx}>
-                <div className="flex-row justify-between" style={{ marginBottom: '12px' }}>
-                  <span style={{ fontSize: '13px', fontWeight: '700', color: 'rgba(255,255,255,0.5)' }}>{metric.label}</span>
-                  <span style={{ fontSize: '14px', fontWeight: '900' }}>{metric.value}%</span>
+                <div
+                  className="flex-row justify-between"
+                  style={{ marginBottom: "12px" }}
+                >
+                  <span
+                    style={{
+                      fontSize: "13px",
+                      fontWeight: "700",
+                      color: "rgba(255,255,255,0.5)",
+                    }}
+                  >
+                    {metric.label}
+                  </span>
+                  <span style={{ fontSize: "14px", fontWeight: "900" }}>
+                    {metric.value}%
+                  </span>
                 </div>
-                <div style={{ width: '100%', height: '6px', background: 'rgba(255,255,255,0.1)', borderRadius: '3px', overflow: 'hidden' }}>
-                  <div style={{ 
-                    width: `${metric.value}%`, 
-                    height: '100%', 
-                    background: metric.color,
-                    borderRadius: '3px',
-                    boxShadow: `0 0 10px ${metric.color}50`
-                  }} />
+                <div
+                  style={{
+                    width: "100%",
+                    height: "6px",
+                    background: "rgba(255,255,255,0.1)",
+                    borderRadius: "3px",
+                    overflow: "hidden",
+                  }}
+                >
+                  <div
+                    style={{
+                      width: `${metric.value}%`,
+                      height: "100%",
+                      background: metric.color,
+                      borderRadius: "3px",
+                      boxShadow: `0 0 10px ${metric.color}50`,
+                    }}
+                  />
                 </div>
               </div>
             ))}
 
-            <div style={{ 
-              marginTop: '16px', 
-              padding: '20px', 
-              background: 'rgba(16, 185, 129, 0.05)', 
-              borderRadius: '20px', 
-              border: '1px solid rgba(16, 185, 129, 0.1)',
-              backdropFilter: 'blur(10px)'
-            }}>
-              <p style={{ fontSize: '13px', color: 'var(--color-primary-light)', fontWeight: '700', display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div
+              style={{
+                marginTop: "16px",
+                padding: "20px",
+                background: "rgba(16, 185, 129, 0.05)",
+                borderRadius: "20px",
+                border: "1px solid rgba(16, 185, 129, 0.1)",
+                backdropFilter: "blur(10px)",
+              }}
+            >
+              <p
+                style={{
+                  fontSize: "13px",
+                  color: "var(--color-primary-light)",
+                  fontWeight: "700",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                }}
+              >
                 <Activity size={16} />
                 Hệ thống đang hoạt động ổn định.
               </p>
@@ -195,5 +371,3 @@ export default async function OwnerAnalyticsPage() {
     </div>
   );
 }
-
-

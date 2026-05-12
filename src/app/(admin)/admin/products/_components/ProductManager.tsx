@@ -7,7 +7,6 @@ import {
   Edit3, 
   Package, 
   ChevronRight, 
-  ImageIcon,
   Search,
   Filter,
   ArrowUpDown,
@@ -130,11 +129,11 @@ export default function ProductManager({ products, categories }: ProductManagerP
                   <td>
                     <div className="flex-row" style={{ gap: '20px' }}>
                       <div className="avatar-square" style={{ width: '56px', height: '56px', background: '#f8fafc', border: '1px solid #f1f5f9' }}>
-                        {getFirstImage(p.images, "") ? (
-                          <img src={getFirstImage(p.images)} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
-                        ) : (
-                          <ImageIcon size={24} color="var(--color-text-muted)" />
-                        )}
+                        <img
+                          src={getFirstImage(p.images)}
+                          alt={p.name}
+                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                        />
                       </div>
                       <div className="flex-col">
                         <span style={{ fontWeight: '800', color: 'var(--color-text-primary)', fontSize: '16px' }}>{p.name}</span>

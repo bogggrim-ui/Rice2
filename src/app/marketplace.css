@@ -1,3 +1,132 @@
+@import "./public-page-shell.css";
+
+/* B2B marketplace filter row (chips + search, no awkward wrap) */
+.marketplace-b2b-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.marketplace-category-strip {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 0;
+}
+
+.marketplace-category-strip::-webkit-scrollbar {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .marketplace-category-strip {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}
+
+.marketplace-b2b-search {
+  flex-shrink: 0;
+}
+
+.marketplace-b2b-search-input {
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 1px solid #64748b;
+  color: var(--color-text-primary);
+}
+
+.marketplace-b2b-search-input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.marketplace-b2b-search-input:focus {
+  border-color: var(--color-primary-light);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+@media (max-width: 768px) {
+  .marketplace-b2b-filter-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .marketplace-b2b-search input {
+    width: 100% !important;
+  }
+}
+
+.marketplace-product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px;
+  width: 100%;
+}
+
+/* Photo cell: stable ratio, visible mat under broken/placeholder loads */
+.marketplace-product-card-visual {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(150deg, #b8c9c0 0%, #dce4df 38%, #94a3b8 100%);
+  isolation: isolate;
+}
+
+.marketplace-product-cover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
+}
+
+.marketplace-b2b-filter-card {
+  margin-bottom: 56px;
+  padding: 12px;
+  border-radius: 24px;
+  /* Brighter “toolbar” slab vs page canvas + vs product cards */
+  background: linear-gradient(165deg, #ffffff 0%, #f4f8f6 55%, #eef3f0 100%);
+  border: 1px solid #94a3b8;
+  box-shadow:
+    0 4px 18px rgba(15, 23, 42, 0.07),
+    0 0 0 1px rgba(4, 57, 39, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.marketplace-b2b-filter-card .marketplace-category-strip {
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(100, 116, 139, 0.28);
+  border-radius: 16px;
+  padding: 8px 10px;
+}
+
+@media (max-width: 768px) {
+  .marketplace-b2b-filter-card {
+    margin-bottom: 40px;
+  }
+}
+
+/* Product tiles: clearer frame vs filter bar (both were near-white) */
+.marketplace-product-grid > .product-card,
+.marketplace-container > .product-grid > .product-card {
+  background: #ffffff;
+  border: 1px solid #94a3b8;
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.08),
+    0 0 0 1px rgba(4, 57, 39, 0.04);
+}
+
 /* ── Public Products List ── */
 .products-container {
   max-width: 1280px;
@@ -84,7 +213,7 @@
   color: var(--color-text-secondary);
   text-decoration: none;
   transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  background: white;
+  background: var(--color-surface);
   white-space: nowrap;
 }
 
@@ -92,13 +221,13 @@
   border-color: var(--color-primary-light);
   color: var(--color-primary);
   transform: translateY(-2px);
-  background: #f0fdf4;
+  background: var(--badge-success-bg);
 }
 
 .category-filter-item.active {
   background: var(--color-primary);
   border-color: var(--color-primary);
-  color: white;
+  color: var(--color-surface);
   box-shadow: 0 10px 25px rgba(6, 78, 59, 0.2);
 }
 
@@ -109,7 +238,7 @@
 }
 
 .product-card {
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-2xl);
   transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
@@ -117,6 +246,8 @@
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+  /* Grid/flex: allow column to shrink so inner width:100% CTAs don’t spill */
+  min-width: 0;
 }
 
 .product-card:hover {
@@ -129,10 +260,12 @@
   position: relative;
   aspect-ratio: 16/10;
   overflow: hidden;
-  background: #f8fafc;
+  background: linear-gradient(150deg, #c5d4cc 0%, #e2e8f0 42%, #cbd5e1 100%);
 }
 
 .product-image {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -147,13 +280,14 @@
   position: absolute;
   top: 20px;
   left: 20px;
+  z-index: 2;
   background: rgba(0, 0, 0, 0.6);
   backdrop-filter: blur(12px);
   padding: 6px 14px;
   border-radius: 12px;
   font-size: 10px;
   font-weight: 900;
-  color: white;
+  color: var(--color-surface);
   letter-spacing: 0.05em;
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
@@ -198,7 +332,7 @@
   font-size: 12px;
   font-weight: 700;
   color: var(--color-text-secondary);
-  background: #f1f5f9;
+  background: var(--color-surface-elevated);
   padding: 4px 10px;
   border-radius: 6px;
 }
@@ -217,11 +351,13 @@
 }
 
 .btn-view-detail {
+  box-sizing: border-box;
+  max-width: 100%;
   margin-top: 32px;
   width: 100%;
   padding: 18px;
   background: var(--color-primary);
-  color: white;
+  color: var(--color-surface);
   border-radius: 18px;
   display: flex;
   align-items: center;
@@ -234,7 +370,7 @@
 
 .product-card:hover .btn-view-detail {
   background: var(--color-accent);
-  color: white;
+  color: var(--color-surface);
   border-color: var(--color-accent);
   box-shadow: 0 10px 20px rgba(20, 83, 45, 0.2);
 }
@@ -256,14 +392,30 @@
   aspect-ratio: 1;
   border-radius: 28px;
   overflow: hidden;
-  background: #f1f5f9;
+  background: linear-gradient(145deg, #dce7e2 0%, #e2e8f0 50%, #cbd5e1 100%);
   position: relative;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-border-strong);
+}
+
+.pd-main-img {
+  position: absolute;
+  inset: 0;
+}
+
+.pd-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  z-index: 1;
 }
 .pd-sku-tag {
   position: absolute;
   top: 16px;
   left: 16px;
+  z-index: 2;
   background: rgba(255, 255, 255, 0.9);
   backdrop-filter: blur(8px);
   padding: 4px 10px;
@@ -311,7 +463,7 @@
 .pd-description {
   padding: 24px;
   margin-bottom: 32px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   border-radius: 12px;
   border: 1px solid var(--color-border);
 }
@@ -361,7 +513,7 @@
   padding: 16px;
   border-radius: 99px;
   background: var(--color-accent);
-  color: white;
+  color: var(--color-surface);
   border: none;
   font-weight: 900;
   text-transform: uppercase;
@@ -383,7 +535,7 @@
   flex: 1;
   padding: 16px;
   border-radius: 99px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
   color: var(--color-text-primary);
   font-weight: 700;
@@ -471,8 +623,12 @@
 
 /* ── B2B Wholesale Extensions ── */
 .b2b-badge {
-  background: linear-gradient(135deg, #1e293b, #0f172a);
-  color: #fbbf24;
+  background: linear-gradient(
+    135deg,
+    var(--color-slate-800),
+    var(--color-slate-900)
+  );
+  color: var(--color-gold-wholesale);
   padding: 4px 10px;
   border-radius: 4px;
   font-size: 11px;
@@ -481,7 +637,7 @@
   letter-spacing: 1px;
   display: inline-block;
   margin-bottom: 8px;
-  border: 1px solid #334155;
+  border: 1px solid var(--color-wholesale-frame);
 }
 
 .wholesale-pricing-table {
@@ -493,7 +649,7 @@
 }
 
 .wpt-header {
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   padding: 12px 16px;
   border-bottom: 1px solid var(--color-border);
   font-size: 12px;
@@ -534,7 +690,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 12px;
@@ -553,8 +709,8 @@
   margin-top: 12px;
   padding: 14px;
   border-radius: 99px;
-  background: #1e293b;
-  color: white;
+  background: var(--color-slate-800);
+  color: var(--color-surface);
   border: none;
   font-weight: 800;
   text-transform: uppercase;
@@ -568,14 +724,18 @@
 }
 
 .btn-request-quote:hover {
-  background: #0f172a;
+  background: var(--color-slate-900);
   box-shadow: 0 10px 20px rgba(15, 23, 42, 0.2);
 }
 
 .quality-card {
   padding: 16px;
-  background: linear-gradient(135deg, #f0fdf4, #dcfce7);
-  border: 1px solid #bbf7d0;
+  background: linear-gradient(
+    135deg,
+    var(--badge-success-bg),
+    var(--badge-success-border)
+  );
+  border: 1px solid var(--badge-success-border);
   border-radius: 12px;
   margin-bottom: 24px;
 }
@@ -583,7 +743,7 @@
 .quality-card h5 {
   font-size: 11px;
   text-transform: uppercase;
-  color: #166534;
+  color: var(--badge-success-fg);
   margin-bottom: 8px;
   font-weight: 800;
 }
@@ -597,7 +757,7 @@
 .quality-item {
   font-size: 14px;
   font-weight: 700;
-  color: #14532d;
+  color: var(--color-primary);
 }
 .quality-item label {
   display: block;
@@ -617,13 +777,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 1100;
   -webkit-backdrop-filter: blur(4px);
   backdrop-filter: blur(4px);
 }
 
 .rfq-modal {
-  background: white;
+  background: var(--color-surface);
   width: 100%;
   max-width: 500px;
   border-radius: 20px;
@@ -655,7 +815,7 @@
   border-radius: 10px;
   border: 1px solid var(--color-border);
   font-size: 14px;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
 }
 
 .rfq-modal-actions {
@@ -668,7 +828,7 @@
   flex: 1;
   padding: 12px;
   border-radius: 99px;
-  background: #f1f5f9;
+  background: var(--color-surface-elevated);
   border: none;
   font-weight: 700;
   cursor: pointer;
@@ -679,7 +839,7 @@
   padding: 12px;
   border-radius: 99px;
   background: var(--color-accent);
-  color: white;
+  color: var(--color-surface);
   border: none;
   font-weight: 800;
   cursor: pointer;
@@ -689,8 +849,12 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background: linear-gradient(135deg, #1e293b, #0f172a);
-  color: #fbbf24;
+  background: linear-gradient(
+    135deg,
+    var(--color-slate-800),
+    var(--color-slate-900)
+  );
+  color: var(--color-gold-wholesale);
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 10px;
@@ -703,11 +867,11 @@
 .moq-badge-tag {
   font-size: 11px;
   font-weight: 700;
-  color: #6366f1;
-  background: #eef2ff;
+  color: var(--color-indigo);
+  background: var(--color-indigo-surface);
   padding: 4px 10px;
   border-radius: 6px;
-  border: 1px solid #c7d2fe;
+  border: 1px solid var(--color-indigo-border);
 }
 
 .search-box-wrapper {
@@ -715,8 +879,8 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  background: #f8fafc;
-  border: 1px solid #f1f5f9;
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-surface-elevated);
   border-radius: 16px;
   padding: 0 16px;
   width: 320px;
@@ -748,7 +912,7 @@
 
 .package-icon-box {
   padding: 12px;
-  background: #f0fdf4;
+  background: var(--badge-success-bg);
   color: var(--color-primary);
   border-radius: 14px;
   display: flex;
@@ -760,15 +924,15 @@
   grid-column: 1 / -1;
   padding: 120px 40px;
   text-align: center;
-  background: #f8fafc;
+  background: var(--color-surface-muted);
   border-radius: 40px;
-  border: 2px dashed #f1f5f9;
+  border: 2px dashed var(--color-border-strong);
 }
 
 .empty-icon-box {
   width: 100px;
   height: 100px;
-  background: white;
+  background: var(--color-surface);
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -794,5 +958,27 @@
   .search-box-wrapper {
     width: 100%;
     margin-top: 12px;
+  }
+}
+
+/* Extra air between category/filter strip and product grid (wins over generic .category-filter-bar margins) */
+.marketplace-container > .category-filter-bar {
+  margin-bottom: 56px;
+  padding: 12px 16px;
+  background: linear-gradient(165deg, #ffffff 0%, #f1f5f4 100%);
+  border: 1px solid #94a3b8;
+  border-radius: 20px;
+  box-shadow:
+    0 4px 16px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.marketplace-container > .product-grid {
+  margin-top: 8px;
+}
+
+@media (max-width: 768px) {
+  .marketplace-container > .category-filter-bar {
+    margin-bottom: 40px;
   }
 }

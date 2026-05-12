@@ -1,6 +1,7 @@
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
 import { getFirstImage } from "@/lib/image-utils";
+import { PublicProductImage } from "@/components/public/PublicProductImage";
 import Link from "next/link";
 import { 
   Sparkles, 
@@ -77,70 +78,126 @@ export default async function MarketplacePage({
       </header>
 
       {/* Filter Bar Bento */}
-      <div className="card-premium animate-reveal delay-1 filter-container" style={{ padding: '12px', background: 'white', border: '1px solid #f1f5f9', borderRadius: '24px' }}>
-        <div className="category-filter-bar" style={{ justifyContent: 'flex-start', margin: 0 }}>
-          <Link 
-            href="/marketplace"
-            className={`status-pill ${!categorySlug ? 'premium' : ''}`}
-            style={{ 
-              padding: '12px 24px', 
-              fontSize: '14px', 
-              fontWeight: '800', 
-              border: 'none', 
-              background: !categorySlug ? 'var(--color-primary)' : 'transparent',
-              color: !categorySlug ? 'white' : 'var(--color-text-muted)',
-              borderRadius: '16px'
-            }}
-          >
-            Tất cả sản phẩm
-          </Link>
-          {categories.map((cat: { id: string; name: string; slug: string }) => (
-            <Link 
-              key={cat.id}
-              href={`/marketplace?category=${cat.slug}`}
-              className={`status-pill ${categorySlug === cat.slug ? 'premium' : ''}`}
-              style={{ 
-                padding: '12px 24px', 
-                fontSize: '14px', 
-                fontWeight: '800', 
-                border: 'none', 
-                background: categorySlug === cat.slug ? 'var(--color-primary)' : 'transparent',
-                color: categorySlug === cat.slug ? 'white' : 'var(--color-text-muted)',
-                borderRadius: '16px'
+      <div className="animate-reveal delay-1 marketplace-b2b-filter-card">
+        <div className="marketplace-b2b-filter-row">
+          <div className="marketplace-category-strip">
+            <Link
+              href="/marketplace"
+              className={`status-pill ${!categorySlug ? "premium" : ""}`}
+              style={{
+                padding: "12px 24px",
+                fontSize: "14px",
+                fontWeight: "800",
+                border: "none",
+                background: !categorySlug
+                  ? "var(--color-primary)"
+                  : "transparent",
+                color: !categorySlug ? "white" : "var(--color-text-secondary)",
+                borderRadius: "16px",
+                flexShrink: 0,
               }}
             >
-              {cat.name}
+              Tất cả sản phẩm
             </Link>
-          ))}
-        </div>
-        <div className="flex-row" style={{ gap: '12px', paddingRight: '12px' }}>
-           <div style={{ position: 'relative' }}>
-              <Search size={18} style={{ position: 'absolute', left: '16px', top: '50%', transform: 'translateY(-50%)', color: 'var(--color-text-muted)' }} />
-              <input 
-                placeholder="Tìm sản phẩm sỉ..." 
-                style={{ padding: '12px 16px 12px 48px', borderRadius: '16px', border: '1px solid #f1f5f9', fontSize: '14px', width: '240px', outline: 'none', background: '#f8fafc' }} 
+            {categories.map((cat: { id: string; name: string; slug: string }) => (
+              <Link
+                key={cat.id}
+                href={`/marketplace?category=${cat.slug}`}
+                className={`status-pill ${categorySlug === cat.slug ? "premium" : ""}`}
+                style={{
+                  padding: "12px 24px",
+                  fontSize: "14px",
+                  fontWeight: "800",
+                  border: "none",
+                  background:
+                    categorySlug === cat.slug
+                      ? "var(--color-primary)"
+                      : "transparent",
+                  color:
+                    categorySlug === cat.slug
+                      ? "white"
+                      : "var(--color-text-secondary)",
+                  borderRadius: "16px",
+                  flexShrink: 0,
+                }}
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+          <div className="marketplace-b2b-search">
+            <div style={{ position: "relative" }}>
+              <Search
+                size={18}
+                style={{
+                  position: "absolute",
+                  left: "16px",
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  color: "var(--color-text-muted)",
+                }}
               />
-           </div>
+              <input
+                placeholder="Tìm sản phẩm sỉ..."
+                className="marketplace-b2b-search-input"
+                style={{
+                  padding: "12px 16px 12px 48px",
+                  borderRadius: "16px",
+                  fontSize: "14px",
+                  width: "240px",
+                  outline: "none",
+                }}
+              />
+            </div>
+          </div>
         </div>
       </div>
 
       {/* Products Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '32px' }}>
+      <div className="marketplace-product-grid">
         {products.length > 0 ? (
           products.map((p, idx) => (
-            <div key={p.id} className="product-card animate-reveal group" style={{ padding: '0', overflow: 'hidden', animationDelay: `${0.05 * idx}s`, border: '1px solid #f1f5f9', background: 'white' }}>
-                <div style={{ position: 'relative', aspectRatio: '4/3', overflow: 'hidden' }}>
-                  <img 
-                    src={getFirstImage(p.images, "/about-hero.png")} 
-                    alt={p.name} 
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', transition: 'transform 0.5s ease' }}
-                    className="group-hover:scale-110"
+            <div key={p.id} className="product-card animate-reveal group" style={{ padding: '0', overflow: 'hidden', animationDelay: `${0.05 * idx}s` }}>
+                <div className="marketplace-product-card-visual">
+                  <PublicProductImage
+                    src={getFirstImage(p.images)}
+                    alt=""
+                    className="marketplace-product-cover group-hover:scale-110"
+                    style={{ transition: "transform 0.5s ease" }}
                   />
-                  <div style={{ position: 'absolute', top: '20px', left: '20px', padding: '6px 14px', background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(10px)', color: 'white', borderRadius: '10px', fontSize: '11px', fontWeight: '900', letterSpacing: '0.05em' }}>
+                  <div
+                    style={{
+                      position: "absolute",
+                      top: "20px",
+                      left: "20px",
+                      zIndex: 2,
+                      padding: "6px 14px",
+                      background: "rgba(0,0,0,0.7)",
+                      backdropFilter: "blur(10px)",
+                      color: "white",
+                      borderRadius: "10px",
+                      fontSize: "11px",
+                      fontWeight: "900",
+                      letterSpacing: "0.05em",
+                    }}
+                  >
                     {p.sku}
                   </div>
                   {p.wholesaleTiers.length > 0 && (
-                    <div style={{ position: 'absolute', top: '20px', right: '20px', padding: '6px 14px', background: 'var(--color-primary)', color: 'white', borderRadius: '10px', fontSize: '11px', fontWeight: '900' }}>
+                    <div
+                      style={{
+                        position: "absolute",
+                        top: "20px",
+                        right: "20px",
+                        zIndex: 2,
+                        padding: "6px 14px",
+                        background: "var(--color-primary)",
+                        color: "white",
+                        borderRadius: "10px",
+                        fontSize: "11px",
+                        fontWeight: "900",
+                      }}
+                    >
                       ƯU ĐÃI B2B
                     </div>
                   )}

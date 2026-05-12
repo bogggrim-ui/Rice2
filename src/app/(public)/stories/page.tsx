@@ -1,6 +1,7 @@
 import React from "react";
 import { BookOpen, Star, Quote, ArrowRight, ChevronRight, TrendingUp, Users } from "lucide-react";
 import Link from "next/link";
+import { PUBLIC_PRODUCT_IMAGE_PLACEHOLDER } from "@/lib/image-utils";
 
 export default function StoriesPage() {
   const stories = [
@@ -9,7 +10,7 @@ export default function StoriesPage() {
         author: "Ông Nguyễn Văn A",
         role: "Giám đốc HTX",
         content: "Từ khi áp dụng AgriSystem, chúng tôi đã giảm được 30% thất thoát sau thu hoạch và quản lý được chính xác từng kg lúa của bà con nông dân.",
-        image: "/images/rice-premium.png",
+        image: PUBLIC_PRODUCT_IMAGE_PLACEHOLDER,
         metric: "+30% Năng suất"
       },
       {
@@ -17,7 +18,7 @@ export default function StoriesPage() {
         author: "Bà Trần Thị B",
         role: "Chủ đại lý",
         content: "Việc theo dõi tồn kho và dòng tiền chưa bao giờ dễ dàng đến thế. Hệ thống giúp tôi đưa ra quyết định nhập hàng thông minh hơn.",
-        image: "/images/coffee-premium.png",
+        image: PUBLIC_PRODUCT_IMAGE_PLACEHOLDER,
         metric: "-20% Chi phí vận hành"
       }
   ];

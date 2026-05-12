@@ -1,6 +1,7 @@
 import { prisma } from "@/infrastructure/database/client";
 import { getMetadata } from "@/infrastructure/seo/config";
 import { getFirstImage } from "@/lib/image-utils";
+import { PublicProductImage } from "@/components/public/PublicProductImage";
 import Link from "next/link";
 import "../../products.css";
 import "../../marketplace.css";
@@ -63,7 +64,7 @@ export default async function CatalogPage({
         </p>
       </header>
 
-      <div className="category-filter-bar mb-12">
+      <div className="category-filter-bar">
         <Link 
           href="/products"
           className={`category-filter-item ${!categorySlug ? 'active' : ''}`}
@@ -86,9 +87,9 @@ export default async function CatalogPage({
           products.map(p => (
             <div key={p.id} className="product-card animate-reveal" style={{ padding: 0 }}>
               <div className="product-image-wrapper">
-                <img 
-                  src={getFirstImage(p.images, "/images/rice-premium.png")} 
-                  alt={p.name} 
+                <PublicProductImage
+                  src={getFirstImage(p.images)}
+                  alt=""
                   className="product-image"
                 />
                 <div className="sku-tag">

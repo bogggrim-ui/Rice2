@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Shield, Sprout, TrendingUp, Users, Cpu, Globe } from "lucide-react";
+import { PUBLIC_PRODUCT_IMAGE_PLACEHOLDER } from "@/lib/image-utils";
 import "./about.css";
 
 export default function AboutPage() {
@@ -30,7 +31,7 @@ export default function AboutPage() {
           <div className="hero-visual">
             <div className="image-container glass-card">
               <img 
-                src="/about-hero.png" 
+                src={PUBLIC_PRODUCT_IMAGE_PLACEHOLDER}
                 alt="AgriSystem Vision" 
                 className="hero-img"
               />

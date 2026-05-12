@@ -24,24 +24,24 @@ export default async function PartnerLayout({
   }
 
   return (
-    <div style={{ minHeight: '100vh', backgroundColor: '#020a05', color: 'white', position: 'relative' }}>
+    <div className="partner-theme" style={{ position: "relative" }}>
       {/* Partner Top Navbar */}
       <header style={{ 
         position: 'sticky', 
         top: 0, 
         zIndex: 100, 
-        backgroundColor: 'rgba(2, 10, 5, 0.8)', 
+        backgroundColor: "var(--portal-header-bg)", 
         backdropFilter: 'blur(16px)', 
         borderBottom: '1px solid rgba(255, 255, 255, 0.05)' 
       }}>
         <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '0 40px', height: '80px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '48px' }}>
             <Link href="/partner/dashboard" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none', color: 'white' }}>
-              <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'rgba(251, 191, 36, 0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                <Sparkles size={24} color="#fbbf24" style={{ margin: 'auto' }} />
+              <div style={{ width: '40px', height: '40px', borderRadius: '12px', backgroundColor: 'var(--portal-accent-subtle)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                <Sparkles size={24} color="var(--portal-accent)" style={{ margin: 'auto' }} />
               </div>
               <span style={{ fontFamily: "'Manrope', sans-serif", fontWeight: 900, fontSize: '20px', letterSpacing: '-0.02em' }}>
-                AGRI<span style={{ color: '#fbbf24' }}>PARTNER</span>
+                AGRI<span style={{ color: "var(--portal-accent)" }}>PARTNER</span>
               </span>
             </Link>
 
@@ -70,7 +70,7 @@ export default async function PartnerLayout({
           <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
              <div style={{ textAlign: 'right' }}>
                <p style={{ fontSize: '14px', fontWeight: '800', color: 'white', margin: 0 }}>{session.user.name}</p>
-               <p style={{ fontSize: '10px', color: '#fbbf24', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Silver Partner</p>
+               <p style={{ fontSize: '10px', color: 'var(--portal-accent)', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Silver Partner</p>
              </div>
              <div style={{ width: '40px', height: '40px', borderRadius: '100px', backgroundColor: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                <User size={18} />

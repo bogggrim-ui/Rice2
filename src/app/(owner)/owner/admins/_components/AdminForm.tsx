@@ -42,7 +42,7 @@ export default function AdminForm() {
   };
 
   return (
-    <div className="card-glass p-6" style={{ width: '400px' }}>
+    <div className="card-glass p-6 owner-admins-add-card">
       <h3 className="font-bold mb-4 flex items-center gap-2">
         <UserPlus size={18} className="text-primary" /> Thêm Admin Mới
       </h3>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720" role="img" aria-labelledby="t">
+  <title id="t">Product image placeholder</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d1fae5"/>
+      <stop offset="45%" stop-color="#a7f3d0"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="720" fill="url(#bg)"/>
+  <g transform="translate(480 360)">
+    <circle r="132" fill="#022c22" opacity="0.12"/>
+    <path fill="url(#leaf)" d="M0-96 C52-44 96 28 0 104 C-96 28 -52-44 0-96Z" opacity="0.92"/>
+    <ellipse cx="0" cy="118" rx="160" ry="22" fill="#022c22" opacity="0.14"/>
+  </g>
+</svg>

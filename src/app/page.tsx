@@ -37,7 +37,7 @@ export default async function Home() {
             <span style={{ color: '#fbbf24' }}>Nông nghiệp</span><br />
             Số bền vững.
           </h1>
-          <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '18px', lineHeight: '1.6', maxWidth: '400px' }}>
+          <p className="sidebar-lead">
             Nền tảng quản lý chuỗi cung ứng nông sản hàng đầu Việt Nam, 
             kết nối nông trại, đại lý và người tiêu dùng thông qua dữ liệu thực.
           </p>

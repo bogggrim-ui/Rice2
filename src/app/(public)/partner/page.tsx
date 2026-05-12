@@ -13,6 +13,7 @@ import {
   Target,
   Zap
 } from "lucide-react";
+import { PUBLIC_PRODUCT_IMAGE_PLACEHOLDER } from "@/lib/image-utils";
 
 export default function PartnerLandingPage() {
   return (
@@ -23,13 +24,24 @@ export default function PartnerLandingPage() {
         minHeight: '90vh', 
         display: 'flex', 
         alignItems: 'center', 
-        padding: '120px 80px 80px',
+        padding: '80px 80px 80px',
+        paddingTop: 'calc(var(--public-nav-height, 104px) + 72px)',
         background: 'linear-gradient(135deg, #f8fafc 0%, #ffffff 100%)',
         position: 'relative',
-        overflow: 'hidden'
+        overflow: 'visible'
       }}>
-        {/* Background Decor */}
-        <div style={{ position: 'absolute', top: '-10%', right: '-5%', width: '800px', height: '800px', background: 'radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+        {/* Background Decor — clip glow only, not floating cards */}
+        <div
+          aria-hidden
+          style={{
+            position: 'absolute',
+            inset: 0,
+            overflow: 'hidden',
+            pointerEvents: 'none',
+          }}
+        >
+          <div style={{ position: 'absolute', top: '-10%', right: '-5%', width: '800px', height: '800px', background: 'radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%)', filter: 'blur(80px)' }} />
+        </div>
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '100px', maxWidth: '1400px', margin: '0 auto', position: 'relative', zIndex: 1, alignItems: 'center' }}>
           
@@ -39,7 +51,7 @@ export default function PartnerLandingPage() {
                CHƯƠNG TRÌNH CTV ĐẠI LÝ
             </div>
             <h1 className="font-display-nexus" style={{ fontSize: '84px', fontWeight: '950', color: '#064e3b', lineHeight: '0.95', letterSpacing: '-0.05em' }}>
-              Canh tác <br/> mạng lưới của <span style={{ color: '#10b981' }}>bạn.</span>
+              Canh tác <br/> mạng lưới của <span style={{ color: '#047857' }}>bạn.</span>
             </h1>
             <p style={{ fontSize: '20px', color: '#64748b', lineHeight: '1.6', maxWidth: '520px', fontWeight: '500' }}>
               Trở thành CTV của AgriSystem. Cung cấp các công cụ ERP hiện đại cho nông dân địa phương và xây dựng dòng thu nhập thụ động bền vững.
@@ -50,11 +62,24 @@ export default function PartnerLandingPage() {
                  Tìm hiểu cách tham gia <ChevronRight size={20} />
               </Link>
               <button 
+                type="button"
                 onClick={() => document.getElementById('advantages')?.scrollIntoView({ behavior: 'smooth' })}
                 className="flex-row" 
-                style={{ background: 'white', border: '1px solid #e2e8f0', padding: '22px 40px', borderRadius: '24px', gap: '16px', fontWeight: '800', fontSize: '16px', cursor: 'pointer', transition: 'all 0.3s' }}
+                style={{ 
+                  background: 'white', 
+                  border: '1px solid #94a3b8', 
+                  padding: '22px 40px', 
+                  borderRadius: '24px', 
+                  gap: '16px', 
+                  fontWeight: '800', 
+                  fontSize: '16px', 
+                  color: '#0f172a',
+                  cursor: 'pointer', 
+                  transition: 'all 0.2s',
+                  boxShadow: '0 1px 2px rgba(15, 23, 42, 0.06)',
+                }}
               >
-                 <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#f0fdf4', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#10b981' }}>
+                 <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: '#ecfdf5', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#047857' }}>
                     <Play size={16} fill="currentColor" />
                  </div>
                  Xem giới thiệu
@@ -65,13 +90,13 @@ export default function PartnerLandingPage() {
           <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
              <div style={{ position: 'relative', width: '100%', maxWidth: '540px' }}>
                 <img 
-                  src="/images/rice-premium.png" 
+                  src={PUBLIC_PRODUCT_IMAGE_PLACEHOLDER}
                   alt="Agriculture" 
                   style={{ width: '100%', height: '640px', objectFit: 'cover', borderRadius: '56px', boxShadow: '0 40px 100px rgba(0,0,0,0.15)' }}
                 />
                 
                 {/* Refined Floating Cards */}
-                <div className="card-premium animate-reveal delay-2" style={{ position: 'absolute', top: '-40px', right: '-40px', width: '280px', padding: '32px', background: 'white', zIndex: 10, border: '1px solid #f1f5f9', boxShadow: '0 20px 50px rgba(0,0,0,0.1)' }}>
+                <div className="partner-hero-float-card animate-reveal delay-2" style={{ position: 'absolute', top: '-40px', right: '-40px', width: '280px', padding: '32px', zIndex: 10 }}>
                    <div className="flex-row" style={{ marginBottom: '20px', color: '#10b981' }}>
                       <TrendingUp size={32} />
                    </div>
@@ -80,10 +105,27 @@ export default function PartnerLandingPage() {
                    <div style={{ marginTop: '24px', fontSize: '36px', fontWeight: '950', color: '#064e3b' }}>25%</div>
                 </div>
 
-                <div className="card-premium animate-reveal delay-3" style={{ position: 'absolute', bottom: '-40px', left: '-40px', width: '280px', padding: '32px', background: 'white', zIndex: 10, border: '1px solid #f1f5f9', boxShadow: '0 20px 50px rgba(0,0,0,0.1)' }}>
-                   <div className="flex-row" style={{ gap: '12px', color: '#064e3b', marginBottom: '20px' }}>
-                      <Target size={28} />
-                      <span style={{ fontSize: '13px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '1px' }}>Thời gian thực</span>
+                <div className="partner-hero-float-card animate-reveal delay-3" style={{ position: 'absolute', bottom: '-40px', left: '-40px', width: '280px', padding: '32px', zIndex: 10 }}>
+                   <div
+                     style={{
+                       display: 'inline-flex',
+                       alignItems: 'center',
+                       gap: '10px',
+                       flexWrap: 'nowrap',
+                       maxWidth: '100%',
+                       marginBottom: '20px',
+                       padding: '10px 16px',
+                       borderRadius: '999px',
+                       background: 'linear-gradient(180deg, #ecfdf5 0%, #d1fae5 100%)',
+                       border: '1px solid #34d399',
+                       color: '#065f46',
+                       boxShadow: '0 2px 8px rgba(6, 78, 59, 0.08)',
+                     }}
+                   >
+                      <Target size={22} strokeWidth={2.25} style={{ flexShrink: 0 }} aria-hidden />
+                      <span style={{ fontSize: '11px', fontWeight: '900', textTransform: 'uppercase', letterSpacing: '0.12em', lineHeight: 1.25 }}>
+                        Thời gian thực
+                      </span>
                    </div>
                    <h3 style={{ fontSize: '20px', fontWeight: '800', color: '#0f172a' }}>Số liệu chính xác</h3>
                    <p style={{ fontSize: '14px', color: '#64748b', marginTop: '8px', lineHeight: '1.6' }}>Theo dõi leads và biến động doanh thu tức thì.</p>
@@ -97,7 +139,7 @@ export default function PartnerLandingPage() {
       <section id="advantages" style={{ padding: '140px 0', background: '#ffffff' }}>
          <div style={{ maxWidth: '1300px', margin: '0 auto', textAlign: 'center', padding: '0 24px' }}>
             <h2 className="font-display-nexus" style={{ fontSize: '56px', fontWeight: '950', color: '#064e3b', marginBottom: '20px', letterSpacing: '-0.04em' }}>Lợi thế khi là Đối tác</h2>
-            <p style={{ maxWidth: '640px', margin: '0 auto 80px', color: '#64748b', fontSize: '20px', lineHeight: '1.6', fontWeight: '500' }}>
+            <p style={{ maxWidth: '640px', margin: '0 auto 80px', color: '#475569', fontSize: '20px', lineHeight: '1.6', fontWeight: '500' }}>
                Chúng tôi cung cấp công cụ, kiến thức và công nghệ. Bạn cung cấp sự kết nối với mảnh đất và những người nông dân.
             </p>
 
@@ -154,7 +196,7 @@ function AdvantageCard({ icon, title, desc }: any) {
           {icon}
        </div>
        <h3 className="font-display-nexus" style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a' }}>{title}</h3>
-       <p style={{ color: '#64748b', fontSize: '15px', lineHeight: '1.6' }}>{desc}</p>
+       <p style={{ color: '#475569', fontSize: '15px', lineHeight: '1.65', fontWeight: '500' }}>{desc}</p>
     </div>
   );
 }
