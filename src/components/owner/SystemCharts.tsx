@@ -20,7 +20,7 @@ interface ChartProps {
 
 export const RevenueChart = ({ data }: ChartProps) => {
   return (
-    <div style={{ width: '100%', height: 300 }}>
+    <div className="owner-recharts-wrap" style={{ width: "100%", height: 300 }}>
       <ResponsiveContainer>
         <AreaChart
           data={data}
@@ -70,7 +70,7 @@ export const RevenueChart = ({ data }: ChartProps) => {
 
 export const UserGrowthChart = ({ data }: ChartProps) => {
   return (
-    <div style={{ width: '100%', height: 300 }}>
+    <div className="owner-recharts-wrap" style={{ width: "100%", height: 300 }}>
       <ResponsiveContainer>
         <BarChart
           data={data}

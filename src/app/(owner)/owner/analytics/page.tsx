@@ -214,8 +214,10 @@ export default async function OwnerAnalyticsPage() {
               {analytics.recentOrders.length === 0 ? (
                 <tr className="owner-table-empty">
                   <td colSpan={4}>
-                    Chưa có đơn hàng gần đây. Dữ liệu sẽ hiển thị khi có giao dịch
-                    mới trên hệ thống.
+                    <p className="owner-empty-orders-hint">
+                      Chưa có đơn hàng gần đây. Dữ liệu sẽ hiển thị khi có giao dịch
+                      mới trên hệ thống.
+                    </p>
                   </td>
                 </tr>
               ) : (
@@ -273,11 +275,9 @@ export default async function OwnerAnalyticsPage() {
         </div>
 
         <div
-          className="card-premium animate-reveal delay-5"
+          className="card-premium animate-reveal delay-5 owner-server-status-card"
           style={{
             padding: "32px",
-            background: "var(--color-bg-dark)",
-            color: "white",
           }}
         >
           <div className="flex-row gap-3" style={{ marginBottom: "32px" }}>
