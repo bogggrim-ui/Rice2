@@ -215,8 +215,9 @@ export default async function OwnerAnalyticsPage() {
                 <tr className="owner-table-empty">
                   <td colSpan={4}>
                     <p className="owner-empty-orders-hint">
-                      Chưa có đơn hàng gần đây. Dữ liệu sẽ hiển thị khi có giao dịch
-                      mới trên hệ thống.
+                      Chưa có đơn hàng gần đây.
+                      <br />
+                      Dữ liệu sẽ hiển thị khi có giao dịch mới trên hệ thống.
                     </p>
                   </td>
                 </tr>
@@ -295,7 +296,7 @@ export default async function OwnerAnalyticsPage() {
             </h3>
           </div>
 
-          <div className="flex-col" style={{ gap: "32px" }}>
+          <div className="flex-col owner-server-metrics-stack">
             {[
               { label: "CPU Load", value: 42, color: "var(--color-primary-light)" },
               { label: "RAM Usage", value: 68, color: "#3b82f6" },
@@ -304,7 +305,7 @@ export default async function OwnerAnalyticsPage() {
               <div key={idx}>
                 <div
                   className="flex-row justify-between"
-                  style={{ marginBottom: "12px" }}
+                  style={{ marginBottom: "16px" }}
                 >
                   <span
                     style={{
@@ -343,12 +344,11 @@ export default async function OwnerAnalyticsPage() {
 
             <div
               style={{
-                marginTop: "16px",
+                marginTop: "8px",
                 padding: "20px",
-                background: "rgba(16, 185, 129, 0.05)",
+                background: "rgba(16, 185, 129, 0.08)",
                 borderRadius: "20px",
-                border: "1px solid rgba(16, 185, 129, 0.1)",
-                backdropFilter: "blur(10px)",
+                border: "1px solid rgba(16, 185, 129, 0.2)",
               }}
             >
               <p
@@ -359,6 +359,8 @@ export default async function OwnerAnalyticsPage() {
                   display: "flex",
                   alignItems: "center",
                   gap: "10px",
+                  lineHeight: 1.5,
+                  margin: 0,
                 }}
               >
                 <Activity size={16} />

@@ -194,8 +194,14 @@
 
 .grid-charts {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
   gap: 32px;
+  align-items: start;
+}
+
+.grid-charts > * {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .owner-dashboard-row {
@@ -204,8 +210,20 @@
 
 .grid-charts-split {
   display: grid;
-  grid-template-columns: 1.5fr 1fr;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 24px;
+  align-items: start;
+}
+
+/* Prevent wide tables/charts from overflowing the grid track (was stacking over the next column) */
+.grid-charts-split > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Orders table can exceed column width — scroll inside the card instead of painting over the neighbor */
+.grid-charts-split > .card-premium:first-child {
+  overflow-x: auto;
 }
 
 @media (max-width: 1280px) {
@@ -295,9 +313,10 @@
   text-align: center;
   color: var(--color-text-muted);
   font-weight: 600;
-  padding: 40px 24px;
-  line-height: 1.65;
+  padding: 52px 28px;
+  line-height: 1.75;
   white-space: normal;
+  vertical-align: middle;
 }
 
 .admin-table tr:hover td {
@@ -414,10 +433,16 @@
 
 .owner-empty-orders-hint {
   margin: 0 auto;
-  max-width: 480px;
-  line-height: 1.65;
-  font-weight: 600;
+  max-width: 520px;
+  font-size: 15px;
+  line-height: 1.8;
+  font-weight: 500;
   color: var(--color-text-muted);
+  letter-spacing: 0.01em;
+}
+
+.owner-server-metrics-stack.flex-col {
+  gap: 44px !important;
 }
 
 .owner-recharts-wrap {
