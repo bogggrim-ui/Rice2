@@ -101,7 +101,13 @@ export function DashboardLayoutShell({
            </div>
         </div>
 
-        <div style={{ position: 'relative' }}>
+        <div
+          style={{
+            position: "relative",
+            minWidth: 0,
+            width: "100%",
+          }}
+        >
           {children}
         </div>
       </main>

@@ -183,7 +183,10 @@ export default async function OwnerAnalyticsPage() {
       </section>
 
       <section className="grid-charts-split">
-        <div className="card-premium animate-reveal delay-4" style={{ padding: "32px" }}>
+        <div
+          className="card-premium owner-orders-panel animate-reveal delay-4"
+          style={{ padding: "32px" }}
+        >
           <div
             className="flex-row justify-between"
             style={{ marginBottom: "32px" }}
@@ -201,78 +204,83 @@ export default async function OwnerAnalyticsPage() {
             </button>
           </div>
 
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Khách hàng</th>
-                <th>Ngày đặt</th>
-                <th>Số tiền</th>
-                <th>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              {analytics.recentOrders.length === 0 ? (
-                <tr className="owner-table-empty">
-                  <td colSpan={4}>
-                    <p className="owner-empty-orders-hint">
-                      Chưa có đơn hàng gần đây.
-                      <br />
-                      Dữ liệu sẽ hiển thị khi có giao dịch mới trên hệ thống.
-                    </p>
-                  </td>
+          <div className="owner-orders-table-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Khách hàng</th>
+                  <th>Ngày đặt</th>
+                  <th>Số tiền</th>
+                  <th>Trạng thái</th>
                 </tr>
-              ) : (
-                analytics.recentOrders.map((order: any, idx: number) => {
-                  const customerName =
-                    order.user?.name?.trim() ||
-                    order.user?.email?.trim() ||
-                    "Khách";
-                  const initial =
-                    customerName.trim().charAt(0).toUpperCase() || "?";
+              </thead>
+              <tbody>
+                {analytics.recentOrders.length === 0 ? (
+                  <tr className="owner-table-empty">
+                    <td colSpan={4}>
+                      <div className="owner-empty-orders-hint">
+                        <p className="owner-empty-orders-line">
+                          Chưa có đơn hàng gần đây.
+                        </p>
+                        <p className="owner-empty-orders-line">
+                          Dữ liệu sẽ hiển thị khi có giao dịch mới trên hệ thống.
+                        </p>
+                      </div>
+                    </td>
+                  </tr>
+                ) : (
+                  analytics.recentOrders.map((order: any, idx: number) => {
+                    const customerName =
+                      order.user?.name?.trim() ||
+                      order.user?.email?.trim() ||
+                      "Khách";
+                    const initial =
+                      customerName.trim().charAt(0).toUpperCase() || "?";
 
-                  return (
-                    <tr
-                      key={order.id}
-                      className="animate-reveal"
-                      style={{ animationDelay: `${0.1 * idx}s` }}
-                    >
-                      <td>
-                        <div className="flex-row gap-3">
-                          <div className="avatar-square">{initial}</div>
-                          <span style={{ fontWeight: "700" }}>{customerName}</span>
-                        </div>
-                      </td>
-                      <td
-                        style={{
-                          color: "var(--color-text-secondary)",
-                          fontWeight: "600",
-                        }}
+                    return (
+                      <tr
+                        key={order.id}
+                        className="animate-reveal"
+                        style={{ animationDelay: `${0.1 * idx}s` }}
                       >
-                        {new Date(order.createdAt).toLocaleDateString()}
-                      </td>
-                      <td
-                        style={{
-                          fontWeight: "800",
-                          color: "var(--color-text-primary)",
-                        }}
-                      >
-                        {Number(order.finalAmount).toLocaleString()} đ
-                      </td>
-                      <td>
-                        <span
-                          className={`status-pill ${order.status === "COMPLETED" ? "success" : "warning"}`}
+                        <td>
+                          <div className="flex-row gap-3">
+                            <div className="avatar-square">{initial}</div>
+                            <span style={{ fontWeight: "700" }}>{customerName}</span>
+                          </div>
+                        </td>
+                        <td
+                          style={{
+                            color: "var(--color-text-secondary)",
+                            fontWeight: "600",
+                          }}
                         >
-                          {order.status === "COMPLETED"
-                            ? "Hoàn thành"
-                            : "Chờ xử lý"}
-                        </span>
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                          {new Date(order.createdAt).toLocaleDateString()}
+                        </td>
+                        <td
+                          style={{
+                            fontWeight: "800",
+                            color: "var(--color-text-primary)",
+                          }}
+                        >
+                          {Number(order.finalAmount).toLocaleString()} đ
+                        </td>
+                        <td>
+                          <span
+                            className={`status-pill ${order.status === "COMPLETED" ? "success" : "warning"}`}
+                          >
+                            {order.status === "COMPLETED"
+                              ? "Hoàn thành"
+                              : "Chờ xử lý"}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
 
         <div
