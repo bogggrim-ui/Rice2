@@ -38,15 +38,24 @@ export class AnalyticsService {
       }
     });
 
+    if (!user) {
+      return {
+        balance: 0,
+        pendingBalance: 0,
+        networkSize: 0,
+        totalEarned: 0,
+      };
+    }
+
     const totalEarned = await prisma.commission.aggregate({
       _sum: { amount: true },
       where: { userId, status: "COMPLETED" }
     });
 
     return {
-      balance: Number(user?.balance || 0),
-      pendingBalance: Number(user?.pendingBalance || 0),
-      networkSize: user?._count.downlines || 0,
+      balance: Number(user.balance || 0),
+      pendingBalance: Number(user.pendingBalance || 0),
+      networkSize: user._count.downlines || 0,
       totalEarned: Number(totalEarned._sum.amount || 0)
     };
   }
@@ -65,11 +74,14 @@ export class AnalyticsService {
   }
 
   async getRecentCommissions(userId: string) {
-    return prisma.commission.findMany({
+    const rows = await prisma.commission.findMany({
       where: { userId },
-      include: { order: true },
+      include: {
+        order: { select: { id: true, orderNumber: true } },
+      },
       orderBy: { createdAt: "desc" },
-      take: 5
+      take: 8,
     });
+    return rows.filter((c) => c.order != null).slice(0, 5);
   }
 }

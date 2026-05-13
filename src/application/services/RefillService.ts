@@ -34,14 +34,18 @@ export class RefillService {
     if (totalDays < 1) return { isEstimated: true, prediction: "Đơn hàng quá gần nhau." };
 
     let totalKg = 0;
-    orders.forEach(o => {
-      o.items.forEach(item => {
-        totalKg += (Number(item.product.weightKg) || 10) * item.quantity;
+    orders.forEach((o) => {
+      o.items.forEach((item) => {
+        const kg = Number(item.product?.weightKg) || 10;
+        totalKg += kg * item.quantity;
       });
     });
 
     const dailyUsage = totalKg / totalDays;
-    const lastOrderKg = orders[orders.length - 1].items.reduce((s, i) => s + (Number(i.product.weightKg) || 10) * i.quantity, 0);
+    const lastOrderKg = orders[orders.length - 1].items.reduce(
+      (s, i) => s + (Number(i.product?.weightKg) || 10) * i.quantity,
+      0
+    );
     const daysSinceLast = (Date.now() - lastOrderDate.getTime()) / (1000 * 3600 * 24);
     
     const daysRemaining = (lastOrderKg / dailyUsage) - daysSinceLast;

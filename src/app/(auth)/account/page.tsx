@@ -30,18 +30,45 @@ import "./account.css";
 const analyticsService = registry.analyticsService;
 const refillService = registry.refillService;
 
+const defaultStats = {
+  balance: 0,
+  pendingBalance: 0,
+  networkSize: 0,
+  totalEarned: 0,
+};
+
+const defaultRefill = {
+  isEstimated: true as const,
+  prediction: "Không tải được dự báo. Vui lòng thử lại sau.",
+};
+
 export default async function AccountPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
-  const stats = await analyticsService.getMemberStats(session.user.id!);
-  const downlines = await analyticsService.getDownlines(session.user.id!);
-  const recentCommissions = await analyticsService.getRecentCommissions(session.user.id!);
-  const refillData = await refillService.getPredictedRefillDate(session.user.id!);
-
-  // Re-fetch user to get referral code and bank info
   const { prisma } = await import("@/infrastructure/database/client");
   const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  if (!user) redirect("/login");
+
+  const settled = await Promise.allSettled([
+    analyticsService.getMemberStats(session.user.id!),
+    analyticsService.getDownlines(session.user.id!),
+    analyticsService.getRecentCommissions(session.user.id!),
+    refillService.getPredictedRefillDate(session.user.id!),
+  ]);
+
+  if (settled.some((r) => r.status === "rejected")) {
+    for (const r of settled) {
+      if (r.status === "rejected") console.error("[AccountPage] data load:", r.reason);
+    }
+  }
+
+  const stats = settled[0].status === "fulfilled" ? settled[0].value : defaultStats;
+  const downlines = settled[1].status === "fulfilled" ? settled[1].value : [];
+  const recentCommissions = settled[2].status === "fulfilled" ? settled[2].value : [];
+  const refillData = settled[3].status === "fulfilled" ? settled[3].value : defaultRefill;
+
+  const supportHref = session.user.role === "ADMIN" ? "/admin/support" : "/help";
 
   return (
     <div className="account-container">
@@ -176,7 +203,7 @@ export default async function AccountPage() {
                             recentCommissions.map(c => (
                               <div key={c.id} className="member-list-item">
                                  <div className="flex-col" style={{ gap: '2px' }}>
-                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>Đơn hàng #{c.order.orderNumber}</span>
+                                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#0f172a' }}>Đơn hàng #{c.order?.orderNumber ?? "—"}</span>
                                     <span style={{ fontSize: '10px', color: '#14532d', fontWeight: '800' }}>Cấp độ F{c.level}</span>
                                  </div>
                                  <span className="font-display-nexus" style={{ fontSize: '14px', fontWeight: '900', color: '#14532d' }}>+{Number(c.amount).toLocaleString()}₫</span>
@@ -247,7 +274,7 @@ export default async function AccountPage() {
                      <Home size={14} />
                      <span>Trang chủ</span>
                   </Link>
-                  <Link href="/admin/support" className="footer-utility-btn">
+                  <Link href={supportHref} className="footer-utility-btn">
                      <HelpCircle size={14} />
                      <span>Hỗ trợ</span>
                   </Link>
