@@ -1,6 +1,9 @@
 import { auth } from "@/infrastructure/auth/auth";
 import { redirect } from "next/navigation";
 import "../owner.css";
+
+/** Session + owner actions use `headers()`; avoid static prerender errors at build time. */
+export const dynamic = "force-dynamic";
 import "../analytics.css";
 import { DashboardLayoutShell } from "@/components/layout/DashboardLayoutShell";
 import { OwnerSidebar } from "@/components/owner/OwnerSidebar";
