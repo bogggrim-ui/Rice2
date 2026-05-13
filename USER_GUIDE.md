@@ -213,10 +213,20 @@ Dưới đây là các tình huống thường gặp khi khởi chạy hệ th�
 - **Lỗi: Giao diện bị vỡ (Trắng trang hoặc không có CSS)**
     - *Khắc phục*: Chạy lệnh `npm install` để đảm bảo tất cả thư viện đã được cài đặt, sau đó xóa thư mục `.next` và chạy lại.
 
-### 8.4 Trang `/account` hoặc nút «Tài khoản»
+### 8.4 Trang `/account` — «Không tải được tài khoản» / lỗi kết nối DB
+
+- **Ý nghĩa:** Ứng dụng **không kết nối được PostgreSQL** (`DATABASE_URL` / pool `pg`). Phiên đăng nhập (JWT cookie) có thể vẫn còn nên bạn không được đẩy về `/login` ngay.
+- **Người dùng:** bấm **Đăng xuất** trên màn hình lỗi (hoặc mở `/logout`), đợi vài giây, rồi thử `/login` lại. Nếu DB vẫn lỗi, **đăng nhập cũng sẽ lỗi** — cần admin/host sửa cấu hình.
+- **Admin / DevOps:**
+  - Trên Vercel (hoặc host tương đương): kiểm tra **Environment Variables** — `DATABASE_URL` trỏ đúng instance Postgres đang chạy; với Neon dùng chuỗi **pooled** cho runtime; `DIRECT_URL` (non-pooled) cho migrate nếu có.
+  - Bật **SSL** đúng cách (`sslmode=require` trong URL nếu nhà cung cấp yêu cầu).
+  - Kiểm tra firewall / allowlist IP (một số DB chỉ cho IP cố định).
+  - Xem log runtime (Vercel Functions logs) tìm `P1001`, `ETIMEDOUT`, `ECONNREFUSED`.
+
+### 8.5 Trang `/account` hoặc nút «Tài khoản» (khác)
 
 - **Đã đăng xuất mà trang chủ vẫn hiện «Tài khoản»:** tải lại trang (Ctrl+F5), hoặc kiểm tra cửa sổ ẩn danh; xem mục **§1.1** phía trên.
-- **`/account` báo «Hệ thống gặp sự cố»:** ghi lại **mã lỗi (digest)** và log server; thường cần kiểm tra kết nối DB, biến môi trường, và schema Prisma khớp production.
+- **`/account` báo «Hệ thống gặp sự cố» (error.tsx):** ghi lại **mã lỗi (digest)** và log server.
 
 ---
 *Chúc bạn có trải nghiệm tốt cùng Rice ERP / AgriSystem!*

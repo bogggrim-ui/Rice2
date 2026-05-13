@@ -60,12 +60,25 @@ export default async function AccountPage() {
         <h1 className="font-display-nexus" style={{ fontSize: "24px", fontWeight: 800, marginBottom: 12 }}>
           Không tải được tài khoản
         </h1>
-        <p style={{ color: "#64748b", marginBottom: 24 }}>
-          Kết nối cơ sở dữ liệu gặp sự cố. Vui lòng thử lại sau hoặc liên hệ quản trị viên.
+        <p style={{ color: "#64748b", marginBottom: 16, lineHeight: 1.6 }}>
+          Máy chủ không kết nối được cơ sở dữ liệu (PostgreSQL). Đây là lỗi cấu hình / hạ tầng, không phải do mật khẩu.
+          Bạn vẫn có thể đang đăng nhập theo cookie — hãy <strong>đăng xuất</strong> rồi thử lại sau khi admin xử lý xong DB.
         </p>
-        <Link href="/" className="btn-primary" style={{ display: "inline-flex" }}>
-          Về trang chủ
-        </Link>
+        <p style={{ color: "#94a3b8", fontSize: "13px", marginBottom: 24, lineHeight: 1.5 }}>
+          Admin: kiểm tra biến môi trường <code style={{ fontSize: "12px" }}>DATABASE_URL</code> / <code style={{ fontSize: "12px" }}>DIRECT_URL</code> trên host triển khai, firewall, và SSL (Neon/Supabase thường cần{" "}
+          <code style={{ fontSize: "12px" }}>?sslmode=require</code>).
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 12, justifyContent: "center", alignItems: "center" }}>
+          <Link href="/logout" className="btn-primary" style={{ display: "inline-flex" }}>
+            Đăng xuất
+          </Link>
+          <Link href="/login" style={{ color: "#14532d", fontWeight: 700, textDecoration: "underline" }}>
+            Tới trang đăng nhập
+          </Link>
+          <Link href="/" style={{ color: "#64748b", fontWeight: 600 }}>
+            Về trang chủ
+          </Link>
+        </div>
       </div>
     );
   }
