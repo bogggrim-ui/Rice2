@@ -14,15 +14,31 @@ Hệ thống giải quyết triệt để 5 bài toán quản trị cốt lõi:
 ## 2. Kiến Trúc Công Nghệ Hiện Tại (Live Stack)
 
 > [!IMPORTANT]
-> Hệ thống vận hành trên nền tảng công nghệ tiên tiến nhất:
-> - **Framework:** **Next.js 16** (App Router) & **React 19**.
-> - **Cơ sở dữ liệu:** **PostgreSQL** (Prisma 6 ORM) + **Upstash Redis** (Stateful context & Notifications).
-> - **Trí tuệ nhân tạo:** **Google Gemini API** (@google/generative-ai) cho AI Assistant & Risk Analytics.
-> - **Xác thực:** **Auth.js v5** (Social Login: Google, Zalo, Apple ID).
-> - **Thanh toán:** Tích hợp **ZaloPay** & **VietQR** tự động qua Webhook.
-> - **Hạ tầng:** Deploy trên **Vercel** với Edge Middleware và Cron Jobs.
+> Stack **đang khóa trong repo** (tham chiếu `package.json`):
+> - **Framework:** **Next.js 15** (App Router) & **React 19**.
+> - **Cơ sở dữ liệu:** **PostgreSQL** với **Prisma 6** (client generate trong build). Có sẵn adapter Neon/pg cho triển khai serverless; **Redis/Upstash** chỉ xuất hiện ở mức *placeholder* trong middleware (rate limit), chưa phải dependency bắt buộc của toàn app.
+> - **Trí tuệ nhân tạo:** **Google Gemini API** (`@google/generative-ai`) cho AI Assistant / phân tích (khi cấu hình API key).
+> - **Xác thực:** **Auth.js v5** (`next-auth` beta): **JWT session** + **Credentials** (email/SĐT + mật khẩu). Cấu hình OAuth bổ sung có thể thêm qua `auth.config` / providers — không ghi nhận cố định Google/Zalo/Apple trong code nền nếu chưa bật.
+> - **Thanh toán:** Luồng **VietQR** / webhook (ví dụ `src/app/api/webhooks/vietqr`, `src/app/api/payments/webhook`) — tích hợp cụ thể phụ thuộc biến môi trường và nhà cung cấp.
+> - **Hạ tầng:** Thường **Node** (Vercel hoặc host tương đương); **middleware** Edge cho vài nhóm route (admin/owner/agency/partner).
+
+### 2.1. Tài liệu đồng bộ trong repo
+
+| Tài liệu | Nội dung |
+| :--- | :--- |
+| [`DESIGN.md`](DESIGN.md) | Token CSS, theme portal, badge, biến `globals.css` / `owner.css`. |
+| [`USER_GUIDE.md`](USER_GUIDE.md) | Thao tác theo vai trò, cài đặt, xử lý sự cố thường gặp. |
+| [`CONTEXT-MAP.md`](CONTEXT-MAP.md) | Chỉ dẫn `CONTEXT.md`, ADR, Prisma context. |
+| [`AGENTS.md`](AGENTS.md) | Issue tracker GitHub, nhãn triage. |
+
+**Tên sản phẩm UI:** codebase dùng nhãn **AgriSystem** / Rice ERP tùy ngữ cảnh; domain vận hành có thể triển khai trên hostname riêng (ví dụ staging/production).
 
 ## 3. Các Phân Hệ Cốt Lõi (Implemented Modules)
+
+### Phân hệ 0: Owner (chủ nền tảng)
+
+- **Khu vực route:** `/owner/*` (layout riêng, sidebar Owner), xác thực role **`OWNER`**.
+- **Ví dụ chức năng:** quản trị admin hệ thống (`/owner/admins`), analytics tổng quan, luồng xác minh thành viên (`/owner/verifications`) — chi tiết theo từng PR triển khai.
 
 ### Phân hệ 1: Admin Command Center
 - **Dashboard Tổng Lực:** Biểu đồ tài chính (Recharts), bản đồ nhiệt (Heatmap) doanh số khu vực.
@@ -102,8 +118,8 @@ Hệ thống hỗ trợ phân cấp đa tầng với thuật toán tối ưu:
 
 ## 7. Giao diện & Trải nghiệm (UI/UX Blueprint)
 
-- **Design Language:** Glassmorphism (Kính mờ) & Premium Dark Mode.
-- **Typography:** Inter & Be Vietnam Pro (Tối ưu tiếng Việt).
+- **Design Language:** Glassmorphism trên nền sáng (marketplace, account) và shell tối cho Agency/Partner; chi tiết token trong [`DESIGN.md`](DESIGN.md).
+- **Typography (runtime):** **Inter** & **Manrope** (import trong `globals.css`); các tài liệu thiết kế “Luminous Agronomy” có thể dùng **Be Vietnam Pro** làm hướng editorial — khi đồng bộ font, ưu tiên quyết định trong `DESIGN.md` + `globals.css`.
 - **Gamification:** Thanh tiến trình thăng hạng CTV, hiệu ứng Confetti khi chốt đơn thành công.
 - **Responsive:** Hoạt động hoàn hảo dưới dạng PWA (Installable) trên mọi thiết bị.
 
@@ -132,26 +148,22 @@ erDiagram
 
 Để đảm bảo hệ thống Rice ERP có thể mở rộng tính năng và duy trì bền vững trong tương lai, source code ứng dụng bắt buộc phải tuân thủ chuẩn **Clean Architecture** (Kiến trúc Sạch). Việc tách biệt rõ ràng giữa Business Logic (nghiệp vụ cốt lõi) và Infrastructure (Database, UI Framework như Next.js) giúp mã nguồn dễ dàng unit test và bảo trì.
 
-### Cấu trúc Thư Mục Đề Xuất (Folder Structure)
-Hệ thống sử dụng Next.js App Router kết hợp chia theo lớp kiến trúc:
+### Cấu trúc Thư Mục (thực tế trong repo)
 
 ```text
 src/
-├── app/                  # (Interface Adapters - UI/Delivery) Routes, Pages, Server Actions
-├── core/                 # (Domain & Use Cases - Lõi Nghiệp Vụ)
-│   ├── domain/           # Entities, Types, Enums thuần túy (VD: Order Entity, Commission Logic)
-│   ├── use-cases/        # Các nghiệp vụ cụ thể (VD: CheckoutOrderUseCase, EvaluateCommissionUseCase)
-│   └── ports/            # Interfaces kết nối (VD: IUserRepository, IInventoryRepository)
-├── infrastructure/       # (Bên ngoài - Data Access Layer)
-│   ├── database/         # Prisma implementation cho các Ports (VD: PostgresUserRepository)
-│   ├── payment/          # Tích hợp ZaloPay SDK
-│   └── ai/               # Tích hợp Gemini API
-└── lib/                  # Utils, Helpers (VD: formatCurrency, dateTimeUtils)
+├── app/                    # Next.js App Router: pages, layouts, route groups (auth), (admin), (agency), (partner), (owner), …
+├── application/            # Use cases & services đăng ký qua registry (Order, Commission, Owner, Analytics, …)
+├── domain/                 # Entities, validation, domain types
+├── infrastructure/         # Auth, database client, repositories, tích hợp ngoài (AI, email, VietQR, …)
+├── components/             # UI tái sử dụng
+└── app/actions/            # Server Actions gọi vào application layer
 ```
 
-### Nguyên tắc Tuân thủ:
-- Tầng UI (`app/`) **không bao giờ** được gọi thẳng `prisma.xyz` mà phải mượn tầng Use Cases.
-- Tầng Use Cases (`core/use-cases/`) **không phụ thuộc** vào `NextRequest`, `NextResponse` hay thư viện ngoài, chỉ nhận tham số đầu vào DTO (Data Transfer Objects).
+### Nguyên tắc Tuân thủ (hướng tới):
+
+- Ưu tiên gọi **services / use cases** từ Server Actions thay vì nhồi logic nặng trực tiếp trong page — tuy nhiên một số page vẫn có thể dùng Prisma trực tiếp cho thao tác đơn giản; khi refactor nên gom về lớp application/repository.
+- Giữ **Auth.js** và **cookie session token** đồng bộ giữa `auth.config` (middleware Edge) và `auth.ts` (full providers).
 
 ---
 
@@ -423,7 +435,15 @@ CTV là người đi tiếp thị bằng "miệng" và "mạng xã hội", tuy�
   - Bảng Ledger (Sổ cái bút toán kép). Cột Ghi Nợ (Debit) và Khoản Có (Credit) tách biệt xanh đỏ rõ ràng. Hỗ trợ Export Excel vạn dòng tức thì bằng cơ chế Background Job.
 
 ---
-*Tài liệu này được cập nhật theo cấu hình thực tế của hệ thống Rice ERP tính đến tháng 04/2026. Định hướng Clean Architecture sẽ là kim chỉ nam cho Developer trong mọi PR tương lai.*
+### 16. Trang chủ, `/account` và phiên đăng nhập
+
+- **Trang chủ `/`:** CTA **«Tài khoản»** chỉ hiển thị khi server đọc được **session đã đăng nhập** (`auth()`). Khách chưa đăng nhập thấy **«Đăng nhập ngay»** / **«Tạo tài khoản»** — không phải lỗi logic nếu hai trạng thái khác nhau giữa các tab/cookie.
+- **`/account`:** Nếu không có session → chuyển **`/login`**. Nếu có session nhưng lỗi dữ liệu/DB → có thể thấy thông báo lỗi thân thiện hoặc `error.tsx` tùy tình huống; log server (và `error.digest` trên UI) dùng để truy vết.
+- **`/logout`:** Gọi `signOut` phía client; nên đợi trang hoàn tất trước khi đóng tab để cookie session được xóa nhất quán.
+
+---
+
+*Tài liệu này đồng bộ với repo **Rice2 / AgriSystem** tính đến **05/2026**. Một số mục mô tả năng lực **mục tiêu / roadmap**; chi tiết triển khai từng màn hình lấy từ mã nguồn và `USER_GUIDE.md`.*
 
 
 

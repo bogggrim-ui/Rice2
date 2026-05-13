@@ -1,7 +1,8 @@
-# Hướng Dẫn Sử Dụng Hệ Thống Rice ERP v1.2
+# Hướng Dẫn Sử Dụng Hệ Thống Rice ERP / AgriSystem v1.3
 
 Chào mừng bạn đến với hệ thống quản trị và phân phối gạo thông minh. Tài liệu này cung cấp hướng dẫn chi tiết cho từng vai trò trong hệ sinh thái.
 
+**Tham chiếu thêm:** [`rice.md`](rice.md) (kiến trúc & nghiệp vụ), [`DESIGN.md`](DESIGN.md) (token giao diện), [`CONTEXT-MAP.md`](CONTEXT-MAP.md) (domain), [GitHub Issues](https://github.com/bogggrim-ui/Rice2) (theo [`AGENTS.md`](AGENTS.md)).
 ---
 
 ## 0. Hướng Dẫn Cài Đặt & Khởi Chạy (Dành cho Dev/Triển Khai)
@@ -57,12 +58,21 @@ Trước khi đẩy code lên môi trường production thật, bạn nên chạ
 
 ## 1. Tổng Quan Hệ Thống
 
-Rice ERP là nền tảng quản lý chuỗi cung ứng gạo kết hợp mô hình tiếp thị liên kết (Affiliate MLM) 3 cấp.
-- **Admin**: Quản trị toàn hệ thống.
-- **Agency (Đại lý)**: Quản lý kho địa phương và vận chuyển.
-- **Partner (Đối tác)**: Phát triển mạng lưới bán hàng.
-- **Customer (Khách hàng)**: Người mua sắm trực tiếp.
+Rice ERP / **AgriSystem** là nền tảng quản lý chuỗi cung ứng gạo kết hợp mô hình tiếp thị liên kết (Affiliate MLM) đa cấp.
+- **Owner**: Chủ nền tảng — quản trị admin hệ thống, phân tích tổng quan, duyệt xác minh thành viên (`/owner/*`).
+- **Admin**: Quản trị vận hành toàn hệ thống (`/admin/*`).
+- **Agency (Đại lý)**: Quản lý kho địa phương và vận chuyển (`/agency/*`).
+- **Partner (Đối tác / CTV)**: Phát triển mạng lưới bán hàng (`/partner/*`).
+- **Customer (Khách hàng)**: Người mua sắm trực tiếp (marketplace, tài khoản công khai `/account` khi đã đăng nhập).
 
+### 1.1 Trang chủ, đăng nhập và nút «Tài khoản»
+
+- Trên **`/`**, nút **«Tài khoản»** chỉ xuất hiện khi server xác nhận **đã có phiên đăng nhập**. Nếu bạn đã **đăng xuất** mà vẫn thấy nút này: thử **tải lại trang** (hoặc tải cứng), hoặc mở trang chủ ở **cửa sổ ẩn danh** để kiểm tra — tránh tab cũ chưa kịp xóa cookie.
+- **`/logout`**: đợi vài giây để trang «Đang đăng xuất…» chạy xong; đóng tab quá sớm có thể để lại cookie session.
+- **`/account`**: cần đăng nhập; nếu không có session sẽ chuyển về **`/login`**. Lỗi màn hình «Hệ thống gặp sự cố» (Next.js `error.tsx`) là **lỗi kỹ thuật khi tải trang**, không phải màn hình «chưa đăng nhập» — báo admin kèm **mã lỗi (digest)** hiển thị trên UI.
+- **Hỗ trợ:** Admin dùng `/admin/support`; các vai trò khác thường dùng **`/help`** (liên kết trên trang tài khoản phụ thuộc role).
+
+> **Đường dẫn trong tài liệu:** dùng dạng `/đường/dẫn` trên cùng domain ứng dụng (ví dụ `https://your-host/...`), không dùng `file:///`.
 
 ---
 
@@ -71,25 +81,22 @@ Rice ERP là nền tảng quản lý chuỗi cung ứng gạo kết hợp mô h�
 ### 2.1 Quản lý Sản phẩm & POS
 
 - **Thêm sản phẩm**: Truy cập `Inventory` -> `Products`. Hình ảnh gạo có thể được tạo bằng AI để đảm bảo tính thẩm mỹ cao.
-- **POS (Bán lẻ)**: Sử dụng trang [Bán hàng tại quầy](file:///src/app/(admin)/pos/page.tsx) để tạo đơn nhanh cho khách vãng lai.
+- **POS (Bán lẻ)**: Sử dụng trang [POS](/admin/pos) để tạo đơn nhanh cho khách vãng lai.
 
 ### 2.2 Quản trị Tài chính & Thuế
 
 - **Duyệt Payout**: Tại mục `Finance` -> `Payouts`, Admin duyệt yêu cầu rút tiền của Partner. Tiền sẽ được trừ vào số dư (`balance`) của họ.
-- **Quản lý Thuế (PIT)**: Hệ thống tự động khấu trừ 10% thuế TNCN cho các khoản chi trả trên 2,000,000đ. Admin theo dõi quỹ thuế tại trang [Thuế](file:///src/app/(admin)/finance/tax/page.tsx).
+- **Quản lý Thuế (PIT)**: Hệ thống tự động khấu trừ 10% thuế TNCN cho các khoản chi trả trên 2,000,000đ. Admin theo dõi quỹ thuế tại trang [Thuế](/admin/finance/tax).
 
 ### 2.3 Quản lý Thành viên & Mạng lưới (CTV & Đại lý)
-- **Duyệt Định danh (KYC)**: Admin quản lý danh sách người dùng mới đăng ký tại trang [Duyệt KYC](file:///src/app/(admin)/admin/kyc/page.tsx). Tại đây, Admin có thể:
-  - Kiểm tra tính xác thực của CCCD/Mã số thuế.
-  - Phê duyệt và chỉ định vai trò cụ thể: **Partner (CTV)** hoặc **Agency (Đại lý)**.
-- **Quản lý Đại lý & Công nợ**: Tại trang [Agencies](file:///src/app/(admin)/admin/agencies/page.tsx), Admin kiểm soát:
-  - Hạn mức tín dụng mua hàng nợ.
-  - Theo dõi tổng nợ hiện tại của từng đại lý để ra quyết định cấp hàng.
-- **Giám sát Mạng lưới**: Admin có quyền xem sơ đồ cây toàn hệ thống để phát hiện các nhánh kinh doanh bất thường.
+
+- **Duyệt Định danh (KYC)**: Admin quản lý danh sách người dùng tại [KYC](/admin/kyc). Kiểm tra thông tin định danh (CCCD/MST) và phê duyệt vai trò **Partner** hoặc **Agency** theo quy trình nội bộ.
+- **Quản lý Đại lý & Công nợ**: Tại [Agencies](/admin/agencies), kiểm soát hạn mức tín dụng và tổng nợ từng đại lý.
+- **Giám sát Mạng lưới**: Xem sơ đồ cây / báo cáo mạng để phát hiện nhánh bất thường (theo module đã bật trên môi trường của bạn).
 
 ### 2.4 Cấu hình Hệ thống
 
-- Truy cập [Cài đặt](file:///src/app/(admin)/settings/page.tsx) để điều chỉnh:
+- Truy cập [Cài đặt](/admin/settings) để điều chỉnh:
   - % Hoa hồng F1, F2, F3.
   - Hạn mức rút tiền tối thiểu.
   - Bật/Tắt chế độ bảo trì.
@@ -97,50 +104,63 @@ Rice ERP là nền tảng quản lý chuỗi cung ứng gạo kết hợp mô h�
 
 ---
 
-## 3. Hướng Dẫn Cho Đối Tác (PARTNER)
+## 3. Hướng Dẫn Cho Owner (OWNER)
 
-### 3.1 Phát triển Mạng lưới & Hồ sơ Tài chính
+Owner là vai trò **chủ nền tảng** (tách biệt Admin vận hành hàng ngày). Đăng nhập bằng luồng riêng nếu triển khai có bật (ví dụ **`/owner-login`**).
 
-- **Mã giới thiệu**: Lấy mã cá nhân tại trang [Tài khoản](file:///src/app/(auth)/account/page.tsx). Chia sẻ link này để tuyển dụng F1.
-- **Cài đặt Ngân hàng**: Partners và Đại lý bắt buộc phải cập nhật **Số tài khoản ngân hàng** và **Căn cước công dân (KYC)** tại mục cài đặt tài khoản để có thể nhận hoa hồng/payout.
-- **Sơ đồ cây (Network Tree)**: Xem cấu trúc đội nhóm 3 cấp tại [Mạng lưới](file:///src/app/(partner)/network/page.tsx) để theo dõi hiệu quả kinh doanh của từng nhánh.
+- **Bảng điều khiển:** `/owner` — tổng quan và liên kết nhanh.
+- **Quản lý Admin hệ thống:** `/owner/admins` — tạo / khóa tài khoản admin (theo `OwnerService`).
+- **Xác minh thành viên:** `/owner/verifications` — duyệt yêu cầu xác minh thành viên (Membership verification).
+- **Phân tích:** `/owner/analytics` — báo cáo tổng hợp (nếu được cấu hình trên môi trường).
 
-### 3.2 Thu nhập & Marketing
-
-- **Hoa hồng**: Tự động ghi nhận khi đơn hàng của downline được thanh toán. Sau khi đơn hàng hoàn thành, hoa hồng chuyển từ `Pending` sang `Available`.
-- **Creative Hub**: Sử dụng các tài nguyên hình ảnh và nội dung có sẵn tại trang [Creative Hub](file:///src/app/(partner)/creative/page.tsx) để đăng bài mạng xã hội.
+> Route `/owner/*` yêu cầu role **OWNER** trong session; middleware chuyển hướng nếu không đủ quyền.
 
 ---
 
-## 4. Hướng Dẫn Cho Đại Lý (AGENCY)
+## 4. Hướng Dẫn Cho Đối Tác (PARTNER)
 
-### 4.1 Quản lý Kho (Inventory)
+### 4.1 Phát triển Mạng lưới & Hồ sơ Tài chính
+
+- **Mã giới thiệu**: Lấy mã cá nhân tại [Tài khoản](/account). Chia sẻ link giới thiệu để tuyển F1.
+- **Cài đặt Ngân hàng**: Partners và Đại lý bắt buộc phải cập nhật **Số tài khoản ngân hàng** và **Căn cước công dân (KYC)** tại mục cài đặt tài khoản để có thể nhận hoa hồng/payout.
+- **Sơ đồ cây (Network Tree)**: Xem cấu trúc đội nhóm tại [Mạng lưới](/network) để theo dõi hiệu quả kinh doanh của từng nhánh.
+
+### 4.2 Thu nhập & Marketing
+
+- **Hoa hồng**: Tự động ghi nhận khi đơn hàng của downline được thanh toán. Sau khi đơn hàng hoàn thành, hoa hồng chuyển từ `Pending` sang `Available`.
+- **Creative Hub**: Sử dụng tài nguyên marketing tại [Creative Hub](/creative) để đăng bài mạng xã hội.
+
+---
+
+## 5. Hướng Dẫn Cho Đại Lý (AGENCY)
+
+### 5.1 Quản lý Kho (Inventory)
 
 - **Nhập hàng (Batching)**: Mỗi lô hàng nhập về phải có `Batch Code` và `Expiry Date`. Hệ thống sử dụng quy tắc **FEFO** (Hàng hết hạn trước xuất trước).
 - **Hạn mức Tín dụng (Credit)**: Đại lý có thể mua nợ từ kho tổng. Admin sẽ thiết lập `Credit Limit`. Nếu vượt hạn mức, đại lý không thể nhập thêm hàng.
 
-### 4.2 Xử lý Đơn hàng & Logistics
+### 5.2 Xử lý Đơn hàng & Logistics
 
 - Khi có đơn hàng trong khu vực, đại lý vào mục `Shipments`.
 - Quy trình: `PROCESSING` (Chuẩn bị hàng) -> `SHIPPING` (Đang giao) -> `COMPLETED` (Giao thành công).
 
-### 4.3 Quản lý Cộng tác viên (CTV) của Đại lý
+### 5.3 Quản lý Cộng tác viên (CTV) của Đại lý
 
 - **Tuyển dụng**: Đại lý sử dụng Mã giới thiệu (tại trang Tài khoản) để mời CTV tham gia mạng lưới của mình.
 - **Quản lý Đội nhóm**: Các CTV đăng ký qua link của đại lý sẽ tự động nằm trong nhánh F1 của đại lý đó.
-- **Theo dõi Hiệu quả**: Đại lý xem danh sách và năng suất bán hàng của các CTV cấp dưới tại trang [Mạng lưới](file:///src/app/(partner)/network/page.tsx) (Giao diện này dùng chung cho cả Đại lý và Partner có downline).
+- **Theo dõi Hiệu quả**: Xem danh sách và năng suất tại [Mạng lưới](/network) (dùng chung cho Partner/Agency khi có quyền xem downline).
 
 
 ---
 
-## 5. Hướng Dẫn Cho Khách Hàng (CUSTOMER)
+## 6. Hướng Dẫn Cho Khách Hàng (CUSTOMER)
 
-### 5.1 Mua hàng & Thanh toán
+### 6.1 Mua hàng & Thanh toán
 
 - **Thanh toán VietQR**: Tại trang Checkout, chọn thanh toán qua Ngân hàng. Quét mã QR code tự động sinh ra. Hệ thống sẽ **tự động xác nhận sau 2-5 giây** nhờ Webhook.
 - **Hủy đơn**: Khách hàng có thể hủy đơn tại lịch sử mua hàng nếu đơn chưa được thanh toán hoặc đại lý chưa xử lý.
 
-### 5.2 Trợ lý Gemini & Dự báo Refill AI
+### 6.2 Trợ lý Gemini & Dự báo Refill AI
 
 - Sử dụng widget chat ở góc màn hình để:
   - Hỏi về tính chất các loại gạo.
@@ -150,19 +170,20 @@ Rice ERP là nền tảng quản lý chuỗi cung ứng gạo kết hợp mô h�
 
 ---
 
-## 6. Lưu Ý Kỹ Thuật cho Kỹ Thuật Viên
+## 7. Lưu Ý Kỹ Thuật cho Kỹ Thuật Viên
 
-- **Webhook**: Đảm bảo endpoint `/api/webhooks/vietqr` luôn hoạt động để nhận thông báo thanh toán.
-- **Cron Jobs**: Cần thiết lập cron chạy hàng ngày để cập nhật trạng thái `EXPIRED` cho các lô hàng gạo quá hạn.
+- **Webhook thanh toán:** `/api/webhooks/vietqr` và (nếu dùng) `/api/payments/webhook` — cấu hình URL công khai và secret trên nhà cung cấp thanh toán.
+- **Cron Jobs**: Cần thiết lập cron chạy hàng ngày để cập nhật trạng thái `EXPIRED` cho các lô hàng gạo quá hạn (theo job đã triển khai trong repo).
 - **Audit Logs**: Mọi tác động thay đổi giá, duyệt tiền đều được lưu tại bảng `AuditLog` để truy vết.
+- **Build production (CLI):** `npm run build` (tương đương quy trình CI); script `test-local.bat` / `test-local.sh` nếu có trong repo.
 
 ---
 
-## 7. Xử Lý Sự Cố (Troubleshooting)
+## 8. Xử Lý Sự Cố (Troubleshooting)
 
 Dưới đây là các tình huống thường gặp khi khởi chạy hệ thống và cách xử lý nhanh:
 
-### 7.1 Lỗi trên macOS / Linux
+### 8.1 Lỗi trên macOS / Linux
 
 - **Lỗi: "Permission Denied" khi chạy `./run-agri.sh`**
   - *Nguyên nhân*: File chưa có quyền thực thi.
@@ -171,14 +192,14 @@ Dưới đây là các tình huống thường gặp khi khởi chạy hệ th�
   - *Nguyên nhân*: Máy chưa cài Homebrew.
   - *Khắc phục*: Cài tại [brew.sh](https://brew.sh) hoặc cài Docker thủ công từ trang chủ.
 
-### 7.2 Lỗi trên Windows
+### 8.2 Lỗi trên Windows
 
 - **Lỗi: "Execution of scripts is disabled" trong PowerShell**
     - *Khắc phục*: Mở PowerShell với quyền Admin và chạy: `Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser`.
 - **Lỗi: Docker cài xong nhưng script vẫn báo không thấy**
     - *Khắc phục*: Hãy khởi động ứng dụng **Docker Desktop** từ Start Menu và đợi icon cá voi ở góc màn hình báo "Running".
 
-### 7.3 Lỗi Chung (Cả Windows & Mac)
+### 8.3 Lỗi Chung (Cả Windows & Mac)
 - **Lỗi: "Port 3000 (hoặc 5432) is already in use"**
     - *Nguyên nhân*: Có một ứng dụng khác đang chiếm cổng này.
     - *Khắc phục*: 
@@ -192,5 +213,10 @@ Dưới đây là các tình huống thường gặp khi khởi chạy hệ th�
 - **Lỗi: Giao diện bị vỡ (Trắng trang hoặc không có CSS)**
     - *Khắc phục*: Chạy lệnh `npm install` để đảm bảo tất cả thư viện đã được cài đặt, sau đó xóa thư mục `.next` và chạy lại.
 
+### 8.4 Trang `/account` hoặc nút «Tài khoản»
+
+- **Đã đăng xuất mà trang chủ vẫn hiện «Tài khoản»:** tải lại trang (Ctrl+F5), hoặc kiểm tra cửa sổ ẩn danh; xem mục **§1.1** phía trên.
+- **`/account` báo «Hệ thống gặp sự cố»:** ghi lại **mã lỗi (digest)** và log server; thường cần kiểm tra kết nối DB, biến môi trường, và schema Prisma khớp production.
+
 ---
-*Chúc bạn có trải nghiệm tuyệt vời cùng Rice ERP!*
+*Chúc bạn có trải nghiệm tốt cùng Rice ERP / AgriSystem!*

@@ -65,3 +65,20 @@ Runtime styling is driven by variables in [`src/app/globals.css`](src/app/global
 
 Charts and focus rings should prefer `--chart-series-primary`, `--chart-series-secondary`, and semantic status colors rather than one-off greens.
 
+## 7. Multi-surface layout (where tokens apply)
+
+| Surface | Typical routes | Theme / CSS entry |
+| :--- | :--- | :--- |
+| **Marketing / landing** | `/`, `/about`, `/products`, … | Light split layout — [`src/app/landing.css`](src/app/landing.css); body tokens from `:root` in [`src/app/globals.css`](src/app/globals.css). |
+| **Public app shell** | Most pages under root layout | [`PublicNavbar`](src/components/layout/PublicNavbar.tsx) ẩn trên `/`, `/account`, `/login`, `/register`, các portal `/admin`, `/agency`, `/partner`, `/owner`, … |
+| **Account & auth** | `/account`, `/login`, `/logout` | Light “premium card” (`account.css`); session qua **Auth.js**; CTA trên `/` phụ thuộc `auth()` (xem [`rice.md`](rice.md) §16). |
+| **Admin** | `/admin/*` | Corporate / analytics dense UI; middleware bảo vệ role `ADMIN`. |
+| **Agency / Partner** | `/agency/*`, `/partner/*` | **`.agency-theme`**, **`.partner-theme`** — dark portal shell; gold accent token `--portal-accent`. |
+| **Owner** | `/owner/*` | **`.owner-theme`** — slate + amber; layout `export const dynamic = "force-dynamic"` vì dùng `headers()` / session. |
+
+**Typography thực tế:** landing và dashboard sáng dùng **Inter** + **Manrope** (Google Fonts trong `globals.css`). Bảng màu “Luminous Agronomy” ở §2 là **north star** cho portal tối và hero; luôn map về biến CSS khi viết UI mới.
+
+## 8. Related docs
+
+- **Vận hành & vai trò:** [`USER_GUIDE.md`](USER_GUIDE.md)  
+- **Kiến trúc & domain:** [`rice.md`](rice.md), [`CONTEXT-MAP.md`](CONTEXT-MAP.md)
