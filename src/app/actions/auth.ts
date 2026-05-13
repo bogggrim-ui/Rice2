@@ -8,6 +8,34 @@ import { Role } from "@prisma/client";
 import { AuthError } from "next-auth";
 import { changePasswordSchema, forceChangePasswordSchema, passwordSchema } from "@/domain/validation/password";
 
+/** Gợi ý ngắn khi Prisma/pg không kết nối được (không lộ secret). */
+function dbConnectionHint(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err);
+  const parts: string[] = [];
+
+  if (/password authentication failed|28P01|SASL/i.test(msg)) {
+    parts.push(
+      "Sai mật khẩu trong chuỗi DATABASE_URL — nhập lại mật khẩu DB trong Supabase; nếu mật khẩu có @,#,%… phải URL-encode trong URI.",
+    );
+  }
+  if (/timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|certificate|SSL|self-signed/i.test(msg)) {
+    parts.push(
+      "Host/port/firewall hoặc SSL: với Supabase thử thêm ?sslmode=require vào cuối DATABASE_URL; dùng pooler port 6543 cho app.",
+    );
+  }
+  if (/P1001|P1017/i.test(msg)) {
+    parts.push("Prisma không đến được server DB — kiểm tra project Supabase không bị pause và DATABASE_URL đúng môi trường (Production trên Vercel).");
+  }
+
+  if (parts.length === 0) {
+    parts.push(
+      "Đảm bảo Vercel đã Redeploy sau khi đổi env; biến áp dụng cho đúng môi trường (Production); không có khoảng trắng thừa khi dán URL.",
+    );
+  }
+
+  return parts.join(" ");
+}
+
 /**
  * Đăng nhập cổng Owner — kiểm tra DB + role OWNER trước khi gọi signIn
  * để trả lời rõ (sai mật khẩu / không phải Owner / DB lỗi) thay vì chỉ «Thông tin đăng nhập không hợp lệ».
@@ -29,9 +57,9 @@ export async function loginOwnerWithCredentials(formData: FormData) {
     });
   } catch (e) {
     console.error("[loginOwnerWithCredentials] DB:", e);
+    const hint = dbConnectionHint(e);
     return {
-      error:
-        "Không kết nối được cơ sở dữ liệu. Admin kiểm tra DATABASE_URL và firewall trên server.",
+      error: `Không kết nối được cơ sở dữ liệu. ${hint}`,
     };
   }
 
