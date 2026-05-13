@@ -1,5 +1,4 @@
 import { auth } from "@/infrastructure/auth/auth";
-import { redirect } from "next/navigation";
 import Link from "next/link";
 import { 
   ArrowRight, 
@@ -13,16 +12,26 @@ import {
 } from "lucide-react";
 import "./landing.css";
 
+/** Không redirect khỏi `/`: luôn là trang công khai; người đã đăng nhập dùng CTA “Vào hệ thống”. */
+function portalPath(role: string | undefined): string {
+  switch (role) {
+    case "ADMIN":
+      return "/admin/dashboard";
+    case "AGENCY":
+      return "/agency/dashboard";
+    case "PARTNER":
+      return "/partner/dashboard";
+    case "OWNER":
+      return "/owner/analytics";
+    default:
+      return "/account";
+  }
+}
+
 export default async function Home() {
   const session = await auth();
-
-  if (session) {
-    const role = session.user?.role;
-    if (role === "ADMIN") redirect("/admin/dashboard");
-    if (role === "AGENCY") redirect("/agency/dashboard");
-    if (role === "PARTNER") redirect("/partner/dashboard");
-    if (role === "OWNER") redirect("/owner/analytics");
-  }
+  const role = session?.user?.role as string | undefined;
+  const portalHref = session ? portalPath(role) : null;
 
   return (
     <div className="landing-split-container">
@@ -84,6 +93,11 @@ export default async function Home() {
           <Link href="/stories" className="nav-link">Câu chuyện</Link>
           <Link href="/about" className="nav-link">Về chúng tôi</Link>
           <Link href="/register" className="nav-link" style={{ color: '#059669' }}>Trở thành đối tác</Link>
+          {portalHref && (
+            <Link href={portalHref} className="nav-link" style={{ color: '#0f766e', fontWeight: 800 }}>
+              Vào hệ thống
+            </Link>
+          )}
         </nav>
 
         <div className="main-content">
@@ -103,13 +117,27 @@ export default async function Home() {
             </p>
 
             <div className="action-btns">
-              <Link href="/login" className="btn-primary">
-                Đăng nhập ngay
-                <ArrowRight size={20} />
-              </Link>
-              <Link href="/register" className="btn-secondary">
-                Tạo tài khoản
-              </Link>
+              {portalHref ? (
+                <>
+                  <Link href={portalHref} className="btn-primary">
+                    Vào bảng điều khiển
+                    <ArrowRight size={20} />
+                  </Link>
+                  <Link href="/account" className="btn-secondary">
+                    Tài khoản
+                  </Link>
+                </>
+              ) : (
+                <>
+                  <Link href="/login" className="btn-primary">
+                    Đăng nhập ngay
+                    <ArrowRight size={20} />
+                  </Link>
+                  <Link href="/register" className="btn-secondary">
+                    Tạo tài khoản
+                  </Link>
+                </>
+              )}
             </div>
           </div>
 

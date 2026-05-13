@@ -34,7 +34,7 @@ export function AdminSidebar() {
   ];
 
   return (
-    <aside className="admin-sidebar">
+    <aside className="admin-sidebar-panel">
       <div style={{ marginBottom: '48px' }}>
         <div className="flex-row">
           <div style={{ 

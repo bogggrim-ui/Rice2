@@ -20,7 +20,7 @@ export function OwnerSidebar() {
   ];
 
   return (
-    <aside className="admin-sidebar owner-sidebar">
+    <aside className="admin-sidebar-panel owner-sidebar">
       {/* Brand Logo Section */}
       <div className="brand-logo-shell">
         <Link href="/" className="brand-link" style={{ display: 'flex', alignItems: 'center', gap: '12px', textDecoration: 'none' }}>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, X, Search, User, Bell, Settings, HelpCircle } from "lucide-react";
+import { Menu, X, Search, User, LogOut } from "lucide-react";
 import Link from "next/link";
 
 interface DashboardLayoutShellProps {
@@ -40,14 +40,41 @@ export function DashboardLayoutShell({
           ) : brandName}
         </div>
 
-        <Link href={profileHref}>
-          <div style={{ 
-            width: '32px', height: '32px', borderRadius: '50%', background: '#1e293b', 
-            display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white'
-          }}>
-            <User size={16} />
-          </div>
-        </Link>
+        <div className="flex-row" style={{ gap: "12px", alignItems: "center" }}>
+          <Link
+            href="/logout"
+            title="Đăng xuất"
+            aria-label="Đăng xuất"
+            style={{
+              width: "36px",
+              height: "36px",
+              borderRadius: "50%",
+              border: "1px solid var(--color-border, #e2e8f0)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              color: "#64748b",
+            }}
+          >
+            <LogOut size={16} />
+          </Link>
+          <Link href={profileHref}>
+            <div
+              style={{
+                width: "32px",
+                height: "32px",
+                borderRadius: "50%",
+                background: "#1e293b",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "white",
+              }}
+            >
+              <User size={16} />
+            </div>
+          </Link>
+        </div>
       </header>
 
       {/* Sidebar with Mobile State */}
@@ -85,11 +112,29 @@ export function DashboardLayoutShell({
               <input type="text" placeholder={searchPlaceholder} className="search-input" />
            </div>
            
-           <div className="flex-row" style={{ gap: '16px' }}>
+           <div className="flex-row" style={{ gap: '16px', alignItems: 'center' }}>
               <div style={{ padding: '8px 16px', background: '#f8fafc', borderRadius: '20px', fontSize: '13px', fontWeight: '600', color: '#64748b', border: '1px solid #e2e8f0' }}>
                 Hệ Thống: Hoạt Động
               </div>
-              <Link href={profileHref} style={{ marginLeft: '8px' }}>
+              <Link
+                href="/logout"
+                className="flex-row"
+                style={{
+                  alignItems: "center",
+                  gap: "8px",
+                  padding: "8px 14px",
+                  borderRadius: "12px",
+                  border: "1px solid #e2e8f0",
+                  fontSize: "13px",
+                  fontWeight: "700",
+                  color: "#64748b",
+                  textDecoration: "none",
+                }}
+              >
+                <LogOut size={18} />
+                Đăng xuất
+              </Link>
+              <Link href={profileHref} style={{ marginLeft: '4px' }}>
                 <div style={{ 
                   width: '40px', height: '40px', borderRadius: '50%', background: '#1e293b', 
                   display: 'flex', alignItems: 'center', justifyContent: 'center', 

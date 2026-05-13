@@ -323,6 +323,22 @@ body::-webkit-scrollbar {
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
+/* Nội dung sidebar (tránh lồng hai .admin-sidebar position:fixed che mất footer đăng xuất) */
+.admin-sidebar-panel {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.admin-sidebar-panel > nav {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
 .admin-main {
   flex: 1;
   margin-left: 280px;

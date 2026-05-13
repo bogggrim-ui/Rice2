@@ -80,6 +80,26 @@ export default function AgencyLayout({
                <p style={{ fontSize: '14px', fontWeight: '800', color: 'white', margin: 0 }}>{session.user.name}</p>
                <p style={{ fontSize: '10px', color: 'var(--portal-accent)', textTransform: 'uppercase', letterSpacing: '0.15em', fontWeight: '900', margin: 0 }}>Agency Partner</p>
              </div>
+             <Link
+               href="/logout"
+               className="desktop-logout-link"
+               style={{
+                 display: 'flex',
+                 alignItems: 'center',
+                 gap: '8px',
+                 padding: '10px 16px',
+                 borderRadius: '12px',
+                 fontSize: '13px',
+                 fontWeight: '800',
+                 color: 'rgba(255,255,255,0.85)',
+                 textDecoration: 'none',
+                 border: '1px solid rgba(255,255,255,0.12)',
+                 background: 'rgba(255,255,255,0.04)',
+               }}
+             >
+               <LogOut size={18} />
+               Đăng xuất
+             </Link>
              
              <button 
                className="mobile-menu-btn"
@@ -127,7 +147,7 @@ export default function AgencyLayout({
            
            <div style={{ height: '1px', backgroundColor: 'rgba(255,255,255,0.1)', margin: '20px 0' }} />
            
-           <Link href="/api/auth/signout" style={{ ...mobileNavItemStyle, color: 'var(--portal-danger)' }}>
+           <Link href="/logout" style={{ ...mobileNavItemStyle, color: 'var(--portal-danger)' }}>
              <LogOut size={20} /> <span>Đăng xuất</span>
            </Link>
         </div>
@@ -140,7 +160,7 @@ export default function AgencyLayout({
 
       <style jsx>{`
         @media (max-width: 1024px) {
-          .desktop-nav, .desktop-user-info, .desktop-user-avatar { display: none !important; }
+          .desktop-nav, .desktop-user-info, .desktop-user-avatar, .desktop-logout-link { display: none !important; }
           .mobile-menu-btn { display: block !important; }
         }
       `}</style>
