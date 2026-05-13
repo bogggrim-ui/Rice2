@@ -46,15 +46,36 @@ export default async function AccountPage() {
   const session = await auth();
   if (!session?.user) redirect("/login");
 
+  const userId = session.user.id;
+  if (!userId) redirect("/login");
+
   const { prisma } = await import("@/infrastructure/database/client");
-  const user = await prisma.user.findUnique({ where: { id: session.user.id } });
+  let user: Awaited<ReturnType<typeof prisma.user.findUnique>>;
+  try {
+    user = await prisma.user.findUnique({ where: { id: userId } });
+  } catch (err) {
+    console.error("[AccountPage] prisma.user.findUnique:", err);
+    return (
+      <div className="account-container" style={{ padding: "48px 24px", maxWidth: 520, margin: "0 auto", textAlign: "center" }}>
+        <h1 className="font-display-nexus" style={{ fontSize: "24px", fontWeight: 800, marginBottom: 12 }}>
+          Không tải được tài khoản
+        </h1>
+        <p style={{ color: "#64748b", marginBottom: 24 }}>
+          Kết nối cơ sở dữ liệu gặp sự cố. Vui lòng thử lại sau hoặc liên hệ quản trị viên.
+        </p>
+        <Link href="/" className="btn-primary" style={{ display: "inline-flex" }}>
+          Về trang chủ
+        </Link>
+      </div>
+    );
+  }
   if (!user) redirect("/login");
 
   const settled = await Promise.allSettled([
-    analyticsService.getMemberStats(session.user.id!),
-    analyticsService.getDownlines(session.user.id!),
-    analyticsService.getRecentCommissions(session.user.id!),
-    refillService.getPredictedRefillDate(session.user.id!),
+    analyticsService.getMemberStats(userId),
+    analyticsService.getDownlines(userId),
+    analyticsService.getRecentCommissions(userId),
+    refillService.getPredictedRefillDate(userId),
   ]);
 
   if (settled.some((r) => r.status === "rejected")) {
