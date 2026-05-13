@@ -13,9 +13,13 @@ function dbConnectionHint(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err);
   const parts: string[] = [];
 
-  if (/password authentication failed|28P01|SASL/i.test(msg)) {
+  if (
+    /password authentication failed|28P01|SASL|Authentication failed against database|credentials.*not valid/i.test(
+      msg,
+    )
+  ) {
     parts.push(
-      "Sai mật khẩu trong chuỗi DATABASE_URL — nhập lại mật khẩu DB trong Supabase; nếu mật khẩu có @,#,%… phải URL-encode trong URI.",
+      "Sai mật khẩu hoặc user trong DATABASE_URL trên Vercel — mở Supabase → Settings → Database, reset/copy mật khẩu DB; pooler thường dùng user dạng postgres.<project_ref>. Ký tự đặc biệt trong mật khẩu phải URL-encode trong URI.",
     );
   }
   if (/timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|certificate|SSL|self-signed/i.test(msg)) {
