@@ -4,6 +4,8 @@ import { DashboardLayoutShell } from "@/components/layout/DashboardLayoutShell";
 import { AdminSidebar } from "@/components/admin/AdminSidebar";
 import "../admin.css";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminLayout({
   children,
 }: {

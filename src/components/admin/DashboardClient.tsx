@@ -20,9 +20,11 @@ import Link from "next/link";
 interface DashboardClientProps {
   initialPendingUsers: any[];
   stats: any;
+  /** True khi Prisma / DB lỗi — hiển thị cảnh báo thay vì chỉ số 0 im lặng */
+  dataLoadFailed?: boolean;
 }
 
-export function DashboardClient({ initialPendingUsers, stats }: DashboardClientProps) {
+export function DashboardClient({ initialPendingUsers, stats, dataLoadFailed }: DashboardClientProps) {
   const [pendingUsers, setPendingUsers] = useState(initialPendingUsers);
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
@@ -42,6 +44,24 @@ export function DashboardClient({ initialPendingUsers, stats }: DashboardClientP
 
   return (
     <div className="flex-col" style={{ gap: '32px' }}>
+      {dataLoadFailed && (
+        <div
+          role="alert"
+          style={{
+            padding: "14px 18px",
+            borderRadius: "12px",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            color: "#991b1b",
+            fontSize: "14px",
+            fontWeight: 600,
+            lineHeight: 1.5,
+          }}
+        >
+          Không tải được dữ liệu dashboard (thường do DATABASE_URL / mật khẩu DB trên Vercel không khớp Supabase).
+          Kiểm tra log server và sửa biến môi trường Production, rồi redeploy.
+        </div>
+      )}
       {/* Title Header */}
       <div className="justify-between">
         <div>
