@@ -8,6 +8,98 @@ import { Role } from "@prisma/client";
 import { AuthError } from "next-auth";
 import { changePasswordSchema, forceChangePasswordSchema, passwordSchema } from "@/domain/validation/password";
 
+/**
+ * Đăng nhập cổng Owner — kiểm tra DB + role OWNER trước khi gọi signIn
+ * để trả lời rõ (sai mật khẩu / không phải Owner / DB lỗi) thay vì chỉ «Thông tin đăng nhập không hợp lệ».
+ */
+export async function loginOwnerWithCredentials(formData: FormData) {
+  const identifier = (formData.get("identifier") as string)?.trim();
+  const password = formData.get("password") as string;
+
+  if (!identifier || !password) {
+    return { error: "Vui lòng nhập đủ email/SĐT và mật khẩu." };
+  }
+
+  let user;
+  try {
+    user = await prisma.user.findFirst({
+      where: {
+        OR: [{ email: identifier }, { phone: identifier }],
+      },
+    });
+  } catch (e) {
+    console.error("[loginOwnerWithCredentials] DB:", e);
+    return {
+      error:
+        "Không kết nối được cơ sở dữ liệu. Admin kiểm tra DATABASE_URL và firewall trên server.",
+    };
+  }
+
+  if (!user || !user.password) {
+    return {
+      error:
+        "Không tìm thấy tài khoản với email/SĐT này. Trên production cần chạy seed với BOOTSTRAP_OWNER=1 (xem .env.example).",
+    };
+  }
+
+  if (user.role !== "OWNER") {
+    return {
+      error:
+        "Tài khoản này không có quyền Owner. Admin/Đại lý/CTV vui lòng đăng nhập tại /login.",
+    };
+  }
+
+  const passwordOk = await bcrypt.compare(password, user.password);
+  if (!passwordOk) {
+    return { error: "Mật khẩu không đúng." };
+  }
+
+  if (user.status === "PENDING") {
+    return { error: "Tài khoản đang chờ duyệt." };
+  }
+  if (user.status === "SUSPENDED" || user.status === "REJECTED") {
+    return { error: "Tài khoản đã bị khóa hoặc từ chối." };
+  }
+
+  try {
+    const result = await signIn("credentials", {
+      identifier,
+      password,
+      redirect: false,
+    });
+
+    if (result?.error) {
+      switch (result.error) {
+        case "CredentialsSignin":
+          return {
+            error:
+              "Phiên đăng nhập không tạo được (Credentials). Kiểm tra AUTH_URL và AUTH_SECRET trên server.",
+          };
+        case "CallbackRouteError":
+          return {
+            error:
+              "Lỗi cấu hình xác thực (Callback). Admin cần đặt AUTH_URL đúng domain công khai (vd: https://agrisystem.2cmarketing.vn), AUTH_SECRET, và DATABASE_URL.",
+          };
+        default:
+          return { error: `Đăng nhập thất bại: ${result.error}` };
+      }
+    }
+
+    return { success: true };
+  } catch (error: unknown) {
+    if (error instanceof AuthError) {
+      if (error.type === "CallbackRouteError") {
+        return {
+          error:
+            "Lỗi cấu hình xác thực (Callback). Kiểm tra AUTH_URL, AUTH_SECRET trên host production.",
+        };
+      }
+      return { error: error.message || "Đăng nhập thất bại." };
+    }
+    throw error;
+  }
+}
+
 export async function loginWithCredentials(formData: FormData) {
   const identifier = formData.get("identifier") as string;
   const password = formData.get("password") as string;

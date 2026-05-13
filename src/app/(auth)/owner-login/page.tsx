@@ -1,12 +1,13 @@
 "use client";
 
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { ShieldAlert, Loader2, Lock, Mail, TerminalSquare } from "lucide-react";
-import { loginWithCredentials } from "@/app/actions/auth";
+import { loginOwnerWithCredentials } from "@/app/actions/auth";
 import "./owner-login.css";
 
 export default function OwnerLoginPage() {
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string | null>(null);
 
   return (
     <div className="owner-login-container">
@@ -29,17 +30,40 @@ export default function OwnerLoginPage() {
         </div>
 
         {/* Login Form */}
-        <form action={async (formData) => {
-          // Add a client side check just to be sure it's the owner email or they will be blocked anyway by middleware
-          startTransition(async () => {
-            const result = await loginWithCredentials(formData);
-            if (result?.success) {
-              window.location.href = "/owner/analytics";
-            } else if (result?.error) {
-              alert(result.error);
-            }
-          });
-        }} style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+        {error && (
+          <div
+            role="alert"
+            style={{
+              background: "rgba(239, 68, 68, 0.12)",
+              border: "1px solid rgba(239, 68, 68, 0.35)",
+              color: "#fecaca",
+              padding: "12px 14px",
+              borderRadius: "8px",
+              fontSize: "13px",
+              fontWeight: 600,
+              lineHeight: 1.45,
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            setError(null);
+            const formData = new FormData(e.currentTarget);
+            startTransition(async () => {
+              const result = await loginOwnerWithCredentials(formData);
+              if (result?.success) {
+                window.location.href = "/owner/analytics";
+              } else if (result?.error) {
+                setError(result.error);
+              }
+            });
+          }}
+          style={{ display: "flex", flexDirection: "column", gap: "24px" }}
+        >
           
           <div className="owner-input-group">
             <label>Master Identifier</label>
@@ -50,7 +74,7 @@ export default function OwnerLoginPage() {
                 type="text" 
                 placeholder="owner@domain.com" 
                 className="owner-input" 
-                defaultValue="owner@2cmarketing.vn"
+                autoComplete="username"
                 required
               />
             </div>
@@ -65,6 +89,7 @@ export default function OwnerLoginPage() {
                 type="password" 
                 placeholder="••••••••" 
                 className="owner-input" 
+                autoComplete="current-password"
                 required
               />
             </div>
