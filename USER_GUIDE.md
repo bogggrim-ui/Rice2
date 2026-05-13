@@ -223,7 +223,13 @@ Dưới đây là các tình huống thường gặp khi khởi chạy hệ th�
   - Kiểm tra firewall / allowlist IP (một số DB chỉ cho IP cố định).
   - Xem log runtime (Vercel Functions logs) tìm `P1001`, `ETIMEDOUT`, `ECONNREFUSED`.
 
-### 8.5 Trang `/account` hoặc nút «Tài khoản» (khác)
+### 8.5 Đăng nhập Owner — «Lỗi cấu hình xác thực (Callback)»
+
+- **Nguyên nhân thường gặp:** Auth.js không gọi được callback nội bộ vì thiếu / sai **`AUTH_URL`** so với URL trên trình duyệt (vd production phải là `https://agrisystem.2cmarketing.vn`), hoặc thiếu **`AUTH_SECRET`**, hoặc lỗi trong chuỗi JWT/DB khiến callback vỡ.
+- **Khắc phục:** Trên Vercel/host, đặt `AUTH_URL` **đúng origin công khai** (có `https://`), `AUTH_SECRET` khớp build, `DATABASE_URL` kết nối được; redeploy. Bật `AUTH_DEBUG=1` tạm thời để xem log chi tiết.
+- **Lưu ý:** Sau khi sửa code, thông báo lỗi trên UI có thể nhắc trực tiếp các biến này.
+
+### 8.6 Trang `/account` hoặc nút «Tài khoản» (khác)
 
 - **Đã đăng xuất mà trang chủ vẫn hiện «Tài khoản»:** tải lại trang (Ctrl+F5), hoặc kiểm tra cửa sổ ẩn danh; xem mục **§1.1** phía trên.
 - **`/account` báo «Hệ thống gặp sự cố» (error.tsx):** ghi lại **mã lỗi (digest)** và log server.

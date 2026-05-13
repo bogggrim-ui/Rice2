@@ -32,11 +32,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           })) as any;
         } catch (dbError) {
           console.error("Database error during authorize:", dbError);
-          throw new Error("Lỗi kết nối cơ sở dữ liệu");
+          return null;
         }
 
         if (!user || !user.password) {
-          throw new Error("Không tìm thấy người dùng hoặc tài khoản chưa thiết lập mật khẩu");
+          return null;
         }
 
         const isPasswordValid = await bcrypt.compare(
@@ -45,15 +45,15 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         );
 
         if (!isPasswordValid) {
-          throw new Error("Mật khẩu không chính xác");
+          return null;
         }
 
         if (user.status === "PENDING") {
-          throw new Error("Tài khoản đang chờ duyệt. Vui lòng liên hệ Admin.");
+          return null;
         }
 
         if (user.status === "SUSPENDED" || user.status === "REJECTED") {
-          throw new Error("Tài khoản đã bị khóa hoặc từ chối.");
+          return null;
         }
 
         return {
@@ -81,12 +81,16 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       // If the token says password change is required, re-verify with DB 
       // to avoid redirect loops after a successful update
       if (token.requiresPasswordChange && token.id) {
-        const dbUser = await prisma.user.findUnique({
-          where: { id: token.id as string },
-          select: { requiresPasswordChange: true }
-        });
-        if (dbUser) {
-          token.requiresPasswordChange = dbUser.requiresPasswordChange;
+        try {
+          const dbUser = await prisma.user.findUnique({
+            where: { id: token.id as string },
+            select: { requiresPasswordChange: true }
+          });
+          if (dbUser) {
+            token.requiresPasswordChange = dbUser.requiresPasswordChange;
+          }
+        } catch (e) {
+          console.error("[auth jwt] requiresPasswordChange refresh failed (DB):", e);
         }
       }
 

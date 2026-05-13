@@ -24,7 +24,10 @@ export async function loginWithCredentials(formData: FormData) {
          case "CredentialsSignin":
            return { error: "Thông tin đăng nhập không hợp lệ" };
          case "CallbackRouteError":
-           return { error: "Lỗi cấu hình xác thực (Callback). Vui lòng thử lại hoặc liên hệ kỹ thuật." };
+           return {
+             error:
+               "Lỗi cấu hình xác thực (Callback). Admin cần đặt AUTH_URL đúng domain công khai (vd: https://agrisystem.2cmarketing.vn), AUTH_SECRET, và đảm bảo DATABASE_URL kết nối được.",
+           };
          default:
            return { error: `Đã xảy ra lỗi: ${result.error}` };
        }
@@ -37,7 +40,10 @@ export async function loginWithCredentials(formData: FormData) {
         case "CredentialsSignin":
           return { error: "Thông tin đăng nhập không hợp lệ" };
         case "CallbackRouteError":
-          return { error: "Lỗi cấu hình xác thực (Callback). Vui lòng thử lại hoặc liên hệ kỹ thuật." };
+          return {
+            error:
+              "Lỗi cấu hình xác thực (Callback). Admin cần đặt AUTH_URL đúng domain công khai (vd: https://agrisystem.2cmarketing.vn), AUTH_SECRET, và đảm bảo DATABASE_URL kết nối được.",
+          };
         default:
           return { error: "Đã xảy ra lỗi không xác định khi đăng nhập" };
       }
