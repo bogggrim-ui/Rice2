@@ -312,9 +312,15 @@ export default async function OrderDetailsPage({
                <div style={{ padding: '32px' }}>
                  {order.status === "DRAFT" || order.status === "PENDING_PAYMENT" ? (
                    <div className="flex-col" style={{ gap: '32px', alignItems: 'center' }}>
+                      {qrUrl ? (
                       <div style={{ padding: '16px', background: 'white', borderRadius: '24px', border: '1px solid #e2e8f0', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
                          <img src={qrUrl} alt="VietQR" style={{ width: '200px', height: '200px', objectFit: 'contain' }} />
                       </div>
+                      ) : (
+                      <p style={{ textAlign: 'center', fontSize: '14px', color: '#64748b', lineHeight: 1.6, maxWidth: '280px' }}>
+                        Chưa cấu hình tài khoản nhận (đặt <code style={{ fontSize: '12px' }}>BANK_ACCOUNT_NO</code> và <code style={{ fontSize: '12px' }}>BANK_ACCOUNT_NAME</code> trong env) nên không tạo được VietQR.
+                      </p>
+                      )}
                       
                       <div className="flex-col" style={{ width: '100%', gap: '16px' }}>
                          <div style={{ background: '#f8fafc', padding: '20px', borderRadius: '16px', border: '1px solid #f1f5f9', display: 'flex', flexDirection: 'column', gap: '12px' }}>

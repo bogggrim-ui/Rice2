@@ -1,21 +1,21 @@
-# Domain Context: Rice ERP
+# Domain Context: Agri omnichannel commerce
 
-## Core Concepts
+## Core concepts
 
-- **Order**: The central record of a customer's intent to purchase rice. Goes through states: `PENDING_PAYMENT`, `PAID`, `SHIPPING`, `COMPLETED`, `CANCELLED`, `REFUNDED`.
-- **Batch**: A specific lot of rice in a warehouse. Tracked by `expiryDate` (FEFO) and `status` (`AVAILABLE`, `RESERVED`, `SOLD`, `DAMAGED`).
-- **Warehouse**: A physical location holding inventory. Has GPS coordinates (`latitude`, `longitude`) for Smart Routing.
-- **Inventory Reservation**: A temporary hold on a specific amount of rice from a **Batch** for an **Order**. Prevents over-selling.
-- **Commission**: Financial reward for **Partners** (CTV) based on sales from their downline. Uses a Gap Commission model.
-- **Ledger**: The source of truth for all financial movements. Every balance change must have a corresponding Ledger Entry.
-- **Credit Limit**: The maximum debt an **Agency** is allowed to carry for stock imports.
-- **Smart Routing**: The process of selecting the nearest qualified **Warehouse** to fulfill an **Order**.
-- **Allocation Plan**: A pre-calculated strategy mapping specific **Order Items** to available **Batches** in designated **Warehouses**.
+- **Order**: Customer or B2B intent to purchase; states include `DRAFT`, `PENDING_PAYMENT`, `PAID`, … `COMPLETED`, `CANCELLED`. Each order has a **SalesChannel** (`RETAIL`, `WHOLESALE`, `MARKETPLACE_B2B`) for routing and reservation TTL.
+- **Product / commodity**: Catalog SKU with optional **taxonomy** (`commodityType`, `grade`, `origin`, `harvestSeason`, `packagingSpec`) so the same engine serves rice, coffee, cashew, etc.
+- **ChannelListing**: Per-channel visibility, MOQ, list price, SLA for the same SKU (retail vs wholesale vs marketplace).
+- **Batch**: Physical lot in a warehouse; **FEFO** via `expiryDate`; optional `qualityProfile` JSON for commodity-specific QA.
+- **Warehouse**: Inventory location with optional GPS for smart routing.
+- **InventoryReservation**: Hold on batch quantity for an order (anti oversell).
+- **TradeContract / TradeOrder**: Marketplace B2B negotiation spine, optionally linked from `QuotationRequest` to a fulfilled `Order`.
+- **EscrowHold / DisputeCase / IdempotencyRecord / RiskSignalEvent**: Financial integrity, settlement holds, disputes, webhook idempotency, and risk telemetry.
+- **Commission / Ledger / Credit**: Financial movements; ledger remains source of truth for balances.
+- **MemberVerificationProfile**: Owner-only path to verify users and **grant platform ADMIN** (`PENDING_VERIFICATION` → `VERIFIED` → `ADMIN_GRANTED`), audited via `AdminGrantEvent`.
 
-## Business Rules
+## Business rules
 
-- **FEFO (First Expired, First Out)**: Rice with the earliest expiry date must be reserved/sold first.
-- **FIFO (First In, First Out)**: In the absence of critical expiry data, items added to the inventory earliest are sold first.
-- **Fulfillment Locality**: Orders should be fulfilled by the warehouse closest to the recipient to minimize cost.
-- **Financial Integrity**: All commission and credit updates must be atomic and recorded in the audit log.
-- **Hold Expiration**: Reservations expire after 15 minutes if payment is not received.
+- **FEFO / FIFO**: Expiry-first allocation; otherwise oldest intake first.
+- **Fulfillment locality**: Prefer nearest qualified warehouse to recipient.
+- **Financial integrity**: Ledger + audit for money movement; payment webhooks must be **idempotent**.
+- **Owner governance**: Only `OWNER` may verify membership and grant/revoke **granted** admins; day-to-day ops remain with `ADMIN`.

@@ -11,9 +11,12 @@ import { OutboxService } from "../services/OutboxService";
 import { IOrderStateMachine } from "@/application/interfaces/order-lifecycle";
 import { IPricingEngine } from "@/application/interfaces/pricing";
 
-import { OrderStatus } from "@prisma/client";
+import { OrderStatus, SalesChannel } from "@prisma/client";
+import { OmnichannelRoutingService } from "./OmnichannelRoutingService";
 
 export class OrderService {
+  private readonly omnichannelRouting = new OmnichannelRoutingService();
+
   constructor(
     private orderRepo: IOrderRepository,
     private financialRepo: IFinancialRepository,
@@ -34,19 +37,22 @@ export class OrderService {
   async createOrder(
     userId: string, 
     items: { productId: string; quantity: number }[],
-    shippingInfo?: { name: string; phone: string; address: string; lat?: number; lon?: number }
+    shippingInfo?: { name: string; phone: string; address: string; lat?: number; lon?: number },
+    channel: SalesChannel = SalesChannel.RETAIL
   ) {
     return this.unitOfWork.runInTransaction(async (tx) => {
       // 1. DEEP PRICING
       const pricing = await this.pricingEngine.calculateOrder(userId, items, tx);
 
       const orderNumber = `ORD-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-      const reservationExpiresAt = new Date(Date.now() + 15 * 60 * 1000);
+      const ttlMs = this.omnichannelRouting.defaultReservationTtlMs(channel);
+      const reservationExpiresAt = new Date(Date.now() + ttlMs);
 
       const order = await this.orderRepo.createOrder({
         orderNumber,
         userId,
         status: OrderStatus.DRAFT,
+        channel,
         totalAmount: pricing.totalAmount,
         finalAmount: pricing.finalAmount,
         discount: pricing.totalDiscount,

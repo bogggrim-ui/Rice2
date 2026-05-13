@@ -24,6 +24,7 @@ import { RefillPredictor } from "@/components/analytics/RefillPredictor";
 import { KycSubmission } from "@/components/marketplace/KycSubmission";
 import { PayoutWidget } from "@/components/marketplace/PayoutWidget";
 import { ReferralWidget } from "@/components/marketplace/ReferralWidget";
+import { submitMemberVerificationRequestAction } from "@/app/actions/account";
 import "./account.css";
 
 const analyticsService = registry.analyticsService;
@@ -76,6 +77,21 @@ export default async function AccountPage() {
 
         <ReferralWidget code={user?.referralCode || "CHƯA TẠO"} />
       </div>
+
+      {user && user.role !== "OWNER" && user.role !== "ADMIN" && (
+        <div className="glass-card" style={{ marginBottom: 24, padding: 20 }}>
+          <h3 style={{ fontWeight: 800, marginBottom: 8 }}>Xác minh thành viên (Owner duyệt)</h3>
+          <p style={{ fontSize: 14, color: "#64748b", marginBottom: 12 }}>
+            Trạng thái hiện tại: <strong>{user.memberVerificationStatus ?? "NONE"}</strong>. Gửi hồ sơ để Owner xem xét trước khi cấp quyền quản trị.
+          </p>
+          <form action={submitMemberVerificationRequestAction} style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <input name="notes" placeholder="Ghi chú (tuỳ chọn)" className="account-input" style={{ flex: 1, minWidth: 200 }} />
+            <button type="submit" className="btn-primary">
+              Gửi yêu cầu xác minh
+            </button>
+          </form>
+        </div>
+      )}
 
       <div className="dashboard-grid">
         {/* Main Workspace */}

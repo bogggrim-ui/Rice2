@@ -1,5 +1,27 @@
 import { prisma } from "@/infrastructure/database/client";
-import { Role } from "@prisma/client";
+import {
+  AdminGrantEventType,
+  MemberVerificationStatus,
+  Role,
+} from "@prisma/client";
+import { endOfWeek, format, startOfWeek, subWeeks } from "date-fns";
+import { vi } from "date-fns/locale";
+
+function monthBuckets(count: number) {
+  const now = new Date();
+  const buckets: { label: string; start: Date; end: Date }[] = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const start = new Date(d.getFullYear(), d.getMonth(), 1);
+    const end = new Date(d.getFullYear(), d.getMonth() + 1, 0, 23, 59, 59, 999);
+    buckets.push({
+      label: format(start, "MMM yyyy", { locale: vi }),
+      start,
+      end,
+    });
+  }
+  return buckets;
+}
 
 export class OwnerService {
   async getSystemAnalytics() {
@@ -10,28 +32,37 @@ export class OwnerService {
       _sum: { finalAmount: true },
     });
 
-    const revenueByMonth = await prisma.order.groupBy({
-      by: ['createdAt'],
-      where: { status: "COMPLETED" },
-      _sum: { finalAmount: true },
+    const monthKeys = monthBuckets(6);
+    const rangeStart = monthKeys[0].start;
+
+    const completedInRange = await prisma.order.findMany({
+      where: {
+        status: "COMPLETED",
+        createdAt: { gte: rangeStart },
+      },
+      select: { createdAt: true, finalAmount: true },
     });
 
-    // Add trend data for charts (mocked for demo purposes if not enough data)
-    const revenueTrend = [
-      { name: 'Tháng 1', revenue: 45000000 },
-      { name: 'Tháng 2', revenue: 52000000 },
-      { name: 'Tháng 3', revenue: 48000000 },
-      { name: 'Tháng 4', revenue: 61000000 },
-      { name: 'Tháng 5', revenue: 55000000 },
-      { name: 'Tháng 6', revenue: 67000000 },
-    ];
+    const revenueTrend = monthKeys.map(({ label, start, end }) => {
+      const revenue = completedInRange
+        .filter((o) => o.createdAt >= start && o.createdAt <= end)
+        .reduce((s, o) => s + Number(o.finalAmount), 0);
+      return { name: label, revenue };
+    });
 
-    const userTrend = [
-      { name: 'Tuần 1', users: 120 },
-      { name: 'Tuần 2', users: 150 },
-      { name: 'Tuần 3', users: 180 },
-      { name: 'Tuần 4', users: 210 },
-    ];
+    const userTrend: { name: string; users: number }[] = [];
+    for (let w = 3; w >= 0; w--) {
+      const ref = subWeeks(new Date(), w);
+      const start = startOfWeek(ref, { weekStartsOn: 1 });
+      const end = endOfWeek(ref, { weekStartsOn: 1 });
+      const users = await prisma.user.count({
+        where: { createdAt: { gte: start, lte: end } },
+      });
+      userTrend.push({
+        name: format(start, "dd/MM", { locale: vi }),
+        users,
+      });
+    }
 
     return {
       totalUsers,
@@ -39,38 +70,55 @@ export class OwnerService {
       totalRevenue: Number(totalRevenue._sum.finalAmount || 0),
       recentOrders: await prisma.order.findMany({
         take: 5,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: "desc" },
         include: { user: true },
       }),
       revenueTrend,
-      userTrend
+      userTrend,
     };
   }
 
   async getAdmins() {
     return prisma.user.findMany({
       where: { role: "ADMIN" },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { createdAt: "desc" },
     });
   }
 
-  async createAdmin(data: { name: string; email: string; password?: string }) {
-    // Create admin
-    const admin = await prisma.user.create({
-      data: {
-        name: data.name,
-        email: data.email,
-        password: data.password, // Should be hashed
-        role: "ADMIN" as Role,
-        status: "APPROVED",
-        requiresPasswordChange: true,
-      },
+  async createAdmin(
+    data: { name: string; email: string; password?: string },
+    grantedByOwnerId: string
+  ) {
+    const admin = await prisma.$transaction(async (tx) => {
+      const created = await tx.user.create({
+        data: {
+          name: data.name,
+          email: data.email,
+          password: data.password,
+          role: Role.ADMIN,
+          status: "APPROVED",
+          requiresPasswordChange: true,
+          memberVerificationStatus: MemberVerificationStatus.ADMIN_GRANTED,
+          isAdminGranted: true,
+          adminGrantedAt: new Date(),
+          adminGrantedById: grantedByOwnerId,
+          roleBeforeAdmin: Role.CUSTOMER,
+        },
+      });
+
+      await tx.adminGrantEvent.create({
+        data: {
+          userId: created.id,
+          grantedByOwnerId,
+          eventType: AdminGrantEventType.GRANT,
+          reason: "owner_create_admin",
+        },
+      });
+
+      return created;
     });
 
-    // MOCK: Send notification email
     console.log(`[Notification] Gửi email chào mừng tới Admin: ${data.email}`);
-    // Logic: resend.emails.send({ ... })
-    
     return admin;
   }
 
@@ -81,4 +129,3 @@ export class OwnerService {
     });
   }
 }
-

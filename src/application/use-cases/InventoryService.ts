@@ -47,8 +47,8 @@ export class InventoryService {
     
     if (!core) {
       return this.repo.createWarehouse({
-        name: "Kho Tổng AgriSystem",
-        address: "789 Đường Gạo, TP. HCM",
+        name: "Tổng kho AgriSystem",
+        address: "Kho trung tâm nông sản",
         isCore: true,
         agencyId: null
       });

@@ -1,217 +1,38 @@
-"use client";
+import { auth } from "@/infrastructure/auth/auth";
+import { prisma } from "@/infrastructure/database/client";
+import { redirect } from "next/navigation";
+import { getFirstImage } from "@/lib/image-utils";
+import AgencyPOSClient, { type AgencyPosProduct } from "./AgencyPOSClient";
 
-import { useState, useEffect, useRef } from "react";
-import { Search, ShoppingBag, Plus, Minus, Trash2, CreditCard, ScanLine, X, QrCode } from "lucide-react";
-import "../pos.css";
+export default async function AgencyPOSPage() {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/login");
+  if (session.user.role !== "AGENCY" && session.user.role !== "ADMIN") redirect("/");
 
-// Dummy data for AgriSystem products
-const MOCK_PRODUCTS = [
-  { id: "P001", name: "Gạo ST25 Ông Cua Lúa Tôm", price: 180000, img: "https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&q=80&w=300", stock: 150, barcode: "ST25-01" },
-  { id: "P002", name: "Gạo Lứt Đỏ Điện Biên", price: 45000, img: "https://images.unsplash.com/photo-1536304929831-ee1ca9d44906?auto=format&fit=crop&q=80&w=300", stock: 80, barcode: "LD-02" },
-  { id: "P003", name: "Gạo Tám Xoan Hải Hậu", price: 120000, img: "https://images.unsplash.com/photo-1621242371917-73d1000bbbe7?auto=format&fit=crop&q=80&w=300", stock: 200, barcode: "TX-03" },
-  { id: "P004", name: "Gạo Nếp Nương Tú Lệ", price: 65000, img: "https://images.unsplash.com/photo-1563636619-e9143da7973b?auto=format&fit=crop&q=80&w=300", stock: 45, barcode: "NN-04" },
-  { id: "P005", name: "Gạo Séng Cù Mường Khương", price: 55000, img: "https://images.unsplash.com/photo-1596040033229-a9821ebd058d?auto=format&fit=crop&q=80&w=300", stock: 60, barcode: "SC-05" },
-];
+  const products = await prisma.product.findMany({
+    where: { isActive: true },
+    include: {
+      batches: {
+        where: { status: "AVAILABLE", quantity: { gt: 0 } },
+        select: { quantity: true },
+      },
+    },
+    orderBy: { name: "asc" },
+    take: 200,
+  });
 
-export default function AgencyPOS() {
-  const [cart, setCart] = useState<{product: any, qty: number}[]>([]);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [showQR, setShowQR] = useState(false);
-  const barcodeInputRef = useRef<HTMLInputElement>(null);
-
-  // Keep barcode scanner focused when clicking outside
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "F12") {
-        e.preventDefault();
-        if (cart.length > 0) setShowQR(true);
-      }
+  const rows: AgencyPosProduct[] = products.map((p) => {
+    const batchStock = p.batches.reduce((s, b) => s + b.quantity, 0);
+    const stock = batchStock > 0 ? batchStock : Math.round(p.virtualQuantity);
+    return {
+      id: p.id,
+      name: p.name,
+      price: Number(p.basePrice),
+      img: getFirstImage(p.images),
+      stock,
+      barcode: p.sku,
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [cart]);
+  });
 
-  const addToCart = (product: any) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.product.id === product.id);
-      if (existing) {
-        return prev.map(item => item.product.id === product.id ? { ...item, qty: item.qty + 1 } : item);
-      }
-      return [...prev, { product, qty: 1 }];
-    });
-  };
-
-  const updateQty = (id: string, delta: number) => {
-    setCart(prev => prev.map(item => {
-      if (item.product.id === id) {
-        const newQty = item.qty + delta;
-        return newQty > 0 ? { ...item, qty: newQty } : item;
-      }
-      return item;
-    }).filter(item => item.qty > 0));
-  };
-
-  const removeItem = (id: string) => {
-    setCart(prev => prev.filter(item => item.product.id !== id));
-  };
-
-  const handleBarcodeSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const product = MOCK_PRODUCTS.find(p => p.barcode === searchTerm || p.id === searchTerm);
-    if (product) {
-      addToCart(product);
-      setSearchTerm("");
-    }
-  };
-
-  const total = cart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
-
-  return (
-    <div className="pos-layout">
-      {/* Left: Product Grid */}
-      <div className="pos-grid-area">
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
-           <h1 className="font-display-nexus" style={{ fontSize: '28px', color: '#0f172a', fontWeight: '800', letterSpacing: '-0.5px' }}>Điểm Bán Lẻ (POS)</h1>
-           <div className="status-pill success">
-              <ScanLine size={14} style={{ marginRight: '6px', display: 'inline' }} />
-              Scanner Active
-           </div>
-        </div>
-
-        <form onSubmit={handleBarcodeSubmit} className="pos-search-bar">
-          <Search size={20} color="#94a3b8" />
-          <input 
-            ref={barcodeInputRef}
-            autoFocus
-            type="text" 
-            placeholder="Quét mã vạch, mã sản phẩm hoặc tìm tên..." 
-            className="pos-search-input"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-          />
-        </form>
-
-        <div className="pos-products-grid">
-          {MOCK_PRODUCTS.filter(p => p.name.toLowerCase().includes(searchTerm.toLowerCase())).map(product => (
-            <div key={product.id} className="pos-product-card" onClick={() => addToCart(product)}>
-              <img src={product.img} alt={product.name} className="pos-product-img" />
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                 <span style={{ fontSize: '10px', fontWeight: '800', color: '#64748b', letterSpacing: '0.5px' }}>{product.barcode}</span>
-                 <h3 style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', lineHeight: '1.4' }}>{product.name}</h3>
-                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '4px' }}>
-                    <span style={{ fontSize: '15px', fontWeight: '800', color: '#14532d' }}>{product.price.toLocaleString()}đ</span>
-                    <span style={{ fontSize: '11px', color: '#64748b' }}>Tồn: {product.stock}</span>
-                 </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Right: Cart/Bill */}
-      <div className="pos-cart-area">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px', paddingBottom: '16px', borderBottom: '2px dashed #f1f5f9' }}>
-           <div style={{ padding: '10px', background: '#f0fdf4', borderRadius: '12px', color: '#166534' }}>
-              <ShoppingBag size={24} />
-           </div>
-           <div>
-              <h2 className="font-display-nexus" style={{ fontSize: '20px', fontWeight: '800' }}>Giỏ hàng</h2>
-              <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '500' }}>{cart.length} sản phẩm</span>
-           </div>
-        </div>
-
-        <div className="pos-cart-items">
-          {cart.length === 0 ? (
-             <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100%', color: '#94a3b8', gap: '12px' }}>
-                <ScanLine size={48} style={{ opacity: 0.2 }} />
-                <span style={{ fontSize: '14px', fontWeight: '500' }}>Chưa có sản phẩm nào</span>
-             </div>
-          ) : (
-            cart.map(item => (
-              <div key={item.product.id} className="pos-cart-item">
-                 <div style={{ flex: 1 }}>
-                    <h4 style={{ fontSize: '14px', fontWeight: '700', color: '#0f172a', marginBottom: '4px' }}>{item.product.name}</h4>
-                    <span style={{ fontSize: '13px', fontWeight: '800', color: '#14532d' }}>{item.product.price.toLocaleString()}đ</span>
-                 </div>
-                 <div className="pos-qty-controls">
-                    <button className="pos-qty-btn" onClick={() => updateQty(item.product.id, -1)}><Minus size={14} /></button>
-                    <span style={{ fontSize: '13px', fontWeight: '700', width: '20px', textAlign: 'center' }}>{item.qty}</span>
-                    <button className="pos-qty-btn" onClick={() => updateQty(item.product.id, 1)}><Plus size={14} /></button>
-                 </div>
-                 <button onClick={() => removeItem(item.product.id)} style={{ background: 'transparent', border: 'none', color: '#ef4444', marginLeft: '12px', cursor: 'pointer', padding: '4px' }}>
-                    <Trash2 size={16} />
-                 </button>
-              </div>
-            ))
-          )}
-        </div>
-
-        <div className="pos-checkout-box">
-           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#64748b' }}>
-              <span>Tạm tính</span>
-              <span style={{ fontWeight: '600', color: '#0f172a' }}>{total.toLocaleString()}đ</span>
-           </div>
-           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '14px', color: '#64748b' }}>
-              <span>Giảm giá (Loyalty)</span>
-              <span style={{ fontWeight: '600', color: '#22c55e' }}>0đ</span>
-           </div>
-           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '18px', marginTop: '8px', paddingTop: '12px', borderTop: '1px solid #e2e8f0' }}>
-              <span style={{ fontWeight: '800', color: '#0f172a' }}>Tổng cộng</span>
-              <span className="font-display-nexus" style={{ fontWeight: '900', color: '#14532d', fontSize: '24px' }}>{total.toLocaleString()}đ</span>
-           </div>
-           
-           <button 
-             className="pos-btn-pay" 
-             disabled={cart.length === 0}
-             style={{ opacity: cart.length === 0 ? 0.5 : 1 }}
-             onClick={() => setShowQR(true)}
-           >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                 <CreditCard size={20} /> Thanh toán
-              </div>
-              <span style={{ fontSize: '12px', background: 'rgba(255,255,255,0.2)', padding: '4px 8px', borderRadius: '4px' }}>F12</span>
-           </button>
-        </div>
-      </div>
-
-      {/* QR Code Modal (Static QR as requested) */}
-      {showQR && (
-        <div className="pos-modal-overlay" onClick={() => setShowQR(false)}>
-           <div className="pos-modal-content animate-fade-in" onClick={e => e.stopPropagation()}>
-              <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                 <h2 className="font-display-nexus" style={{ fontSize: '24px', fontWeight: '800', color: '#0f172a' }}>Thanh toán đơn hàng</h2>
-                 <button onClick={() => setShowQR(false)} style={{ background: '#f1f5f9', border: 'none', padding: '8px', borderRadius: '50%', cursor: 'pointer' }}>
-                    <X size={20} color="#64748b" />
-                 </button>
-              </div>
-              
-              <div style={{ background: '#f8fafc', padding: '24px', borderRadius: '16px', border: '1px solid #e2e8f0', width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
-                 <div style={{ width: '200px', height: '200px', background: 'white', padding: '16px', borderRadius: '16px', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}>
-                    <QrCode size={168} color="#0f172a" />
-                 </div>
-                 <div style={{ textAlign: 'center' }}>
-                    <span style={{ fontSize: '13px', color: '#64748b', fontWeight: '600' }}>Quét mã QR qua ứng dụng ZaloPay/Ngân hàng</span>
-                    <h3 className="font-display-nexus" style={{ fontSize: '28px', fontWeight: '900', color: '#14532d', marginTop: '8px' }}>{total.toLocaleString()}đ</h3>
-                 </div>
-              </div>
-
-              <button 
-                className="btn-primary" 
-                style={{ width: '100%', padding: '16px', fontSize: '16px' }}
-                onClick={() => {
-                   setCart([]);
-                   setShowQR(false);
-                   // In real app, trigger confirmPaymentAction here
-                }}
-              >
-                Xác nhận đã thu tiền
-              </button>
-           </div>
-        </div>
-      )}
-    </div>
-  );
+  return <AgencyPOSClient products={rows} />;
 }
-
-
-

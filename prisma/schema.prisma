@@ -94,6 +94,24 @@ model User {
    manager        User?      @relation("AdminManager", fields: [managedById], references: [id])
    managedUsers   User[]     @relation("AdminManager")
 
+  // Owner-gated verification → grant platform ADMIN
+  memberVerificationStatus MemberVerificationStatus @default(NONE)
+  verificationRiskLevel    VerificationRiskLevel   @default(LOW)
+  verificationRiskScore    Float                     @default(0)
+  isAdminGranted             Boolean                   @default(false)
+  adminGrantedAt             DateTime?
+  adminGrantedById           String?
+  adminGrantedBy             User?    @relation("OwnerGrantedAdmin", fields: [adminGrantedById], references: [id])
+  adminRevokedAt             DateTime?
+  adminRevokedById           String?
+  adminRevokedBy             User?    @relation("OwnerRevokedAdmin", fields: [adminRevokedById], references: [id])
+  roleBeforeAdmin            Role?
+
+  // Security / step-up (Anti-fraud v1)
+  mfaEnabled    Boolean   @default(false)
+  mfaSecretEnc  String?
+  lastStepUpAt  DateTime?
+
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -107,10 +125,27 @@ model User {
   supportTickets SupportTicket[]
   quotations     QuotationRequest[]
 
+  usersGrantedAdminByMe User[] @relation("OwnerGrantedAdmin")
+  usersRevokedAdminByMe User[] @relation("OwnerRevokedAdmin")
+
+  memberVerificationProfile MemberVerificationProfile? @relation("MemberVerificationSubject")
+  verificationReviewsAuthored MemberVerificationReview[] @relation("MemberVerificationReviewer")
+  adminGrantEventsTarget      AdminGrantEvent[] @relation("AdminGrantTarget")
+  adminGrantEventsAsGranter   AdminGrantEvent[] @relation("AdminGrantGranter")
+  adminGrantEventsAsRevoker   AdminGrantEvent[] @relation("AdminGrantRevoker")
+  tradeContractsAsBuyer       TradeContract[] @relation("TradeBuyer")
+  tradeContractsAsSeller      TradeContract[] @relation("TradeSeller")
+  disputesOpened              DisputeCase[] @relation("DisputeOpenedBy")
+  riskSignals                   RiskSignalEvent[] @relation("RiskSignalUser")
+  verificationProfilesVerified MemberVerificationProfile[] @relation("MemberVerifier")
+  verificationProfilesRejected MemberVerificationProfile[] @relation("MemberRejecter")
+
   @@index([uplineId])
   @@index([role])
   @@index([region])
   @@index([managedById])
+  @@index([memberVerificationStatus])
+  @@index([isAdminGranted])
 }
 
 enum UserStatus {
@@ -153,6 +188,72 @@ enum Role {
   AGENCY
   PARTNER
   CUSTOMER
+  SELLER
+  WHOLESALE_BUYER
+}
+
+/// Owner-gated path to grant platform admin; orthogonal to `UserStatus` (account lock).
+enum MemberVerificationStatus {
+  NONE
+  PENDING_VERIFICATION
+  VERIFIED
+  REJECTED
+  SUSPENDED
+  ADMIN_GRANTED
+}
+
+enum VerificationRiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum MemberVerificationReviewDecision {
+  VERIFY
+  REJECT
+  REQUEST_RECHECK
+  SUSPEND
+}
+
+enum AdminGrantEventType {
+  GRANT
+  REVOKE
+}
+
+enum SalesChannel {
+  RETAIL
+  WHOLESALE
+  MARKETPLACE_B2B
+}
+
+enum TradeContractStatus {
+  NEGOTIATING
+  AGREED
+  ORDERED
+  SETTLED
+  DISPUTED
+  CANCELLED
+}
+
+enum EscrowStatus {
+  HELD
+  RELEASED
+  REFUNDED
+  FORFEITED
+}
+
+enum DisputeStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  CLOSED
+}
+
+enum RiskSignalSeverity {
+  INFO
+  WARN
+  BLOCK
 }
 
 enum KycStatus {
@@ -190,7 +291,17 @@ model Product {
   orderItems  OrderItem[]
 
   // Advanced Inventory
-  virtualQuantity Float @default(0) 
+  virtualQuantity Float @default(0)
+
+  // Agri catalog taxonomy (general commodities; rice stays a category)
+  commodityType   String?  // e.g. RICE, COFFEE, PEPPER
+  grade           String?
+  origin          String?
+  harvestSeason   String?
+  packagingSpec   Json?
+
+  channelListings ChannelListing[]
+  tradeContracts  TradeContract[]
 }
 
 model WholesaleTier {
@@ -220,6 +331,7 @@ model QuotationRequest {
 
   user            User            @relation(fields: [userId], references: [id])
   product         Product         @relation(fields: [productId], references: [id])
+  tradeContract   TradeContract?
 
   @@index([userId])
   @@index([productId])
@@ -292,7 +404,8 @@ model Batch {
   // Quality metrics for B2B
   moisture      Float?        
   impurity      Float?        
-  notes         String?         
+  notes         String?
+  qualityProfile Json?
 
   product       Product         @relation(fields: [productId], references: [id])
   warehouse     Warehouse       @relation(fields: [warehouseId], references: [id])
@@ -348,6 +461,9 @@ model Order {
   
   reservationExpiresAt DateTime?
 
+  channel       SalesChannel @default(RETAIL)
+  riskScore     Float        @default(0)
+
   createdAt     DateTime    @default(now())
   updatedAt     DateTime    @updatedAt
 
@@ -356,11 +472,16 @@ model Order {
   payments      Payment[]
   commissions   Commission[]
   reservations  InventoryReservation[]
+  tradeOrder    TradeOrder?
+  escrowHolds   EscrowHold[]
+  disputes      DisputeCase[]
+  riskSignals   RiskSignalEvent[] @relation("OrderRiskSignals")
 
   @@index([userId])
   @@index([status])
   @@index([createdAt])
   @@index([orderNumber])
+  @@index([channel])
 }
 
 model OrderItem {
@@ -396,12 +517,14 @@ model Payment {
   method        PaymentMethod
   status        PaymentStatus @default(PENDING)
   referenceCode String?       @unique
+  idempotencyKey String?      @unique
   paidAt        DateTime?
   createdAt     DateTime      @default(now())
 
   order         Order         @relation(fields: [orderId], references: [id])
 
   @@index([orderId])
+  @@index([idempotencyKey])
 }
 
 enum PaymentMethod {
@@ -606,5 +729,223 @@ enum TransferStatus {
   SHIPPED
   RECEIVED
   CANCELLED
+}
+
+// ── Membership verification (owner → grant admin) ─────────────────
+model MemberVerificationProfile {
+  id            String                   @id @default(cuid())
+  userId        String                   @unique
+  status        MemberVerificationStatus @default(PENDING_VERIFICATION)
+  riskLevel     VerificationRiskLevel   @default(LOW)
+  riskScore     Float                    @default(0)
+  submittedAt   DateTime?
+  verifiedAt    DateTime?
+  verifiedById  String?
+  verifiedBy    User?                    @relation("MemberVerifier", fields: [verifiedById], references: [id])
+  rejectedAt    DateTime?
+  rejectedById  String?
+  rejectedBy    User?                    @relation("MemberRejecter", fields: [rejectedById], references: [id])
+  rejectionReason String?
+  notes         String?
+  createdAt     DateTime                 @default(now())
+  updatedAt     DateTime                 @updatedAt
+
+  user       User                         @relation("MemberVerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
+  documents  MemberVerificationDocument[]
+  reviews    MemberVerificationReview[]
+
+  @@index([status])
+  @@index([riskLevel])
+  @@index([submittedAt])
+}
+
+model MemberVerificationDocument {
+  id               String   @id @default(cuid())
+  profileId        String
+  documentType     String
+  documentNumberHash String?
+  frontImageUrl    String?
+  backImageUrl     String?
+  selfieImageUrl   String?
+  issuingCountry    String?
+  issuedAt         DateTime?
+  expiresAt        DateTime?
+  isValidated      Boolean  @default(false)
+  validationNotes  String?
+  createdAt        DateTime @default(now())
+
+  profile MemberVerificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@index([documentType])
+  @@index([expiresAt])
+}
+
+model MemberVerificationReview {
+  id           String                         @id @default(cuid())
+  profileId    String
+  reviewedById String
+  decision     MemberVerificationReviewDecision
+  reasonCode   String?
+  reasonText   String?
+  snapshotJson Json?
+  createdAt    DateTime                       @default(now())
+
+  profile    MemberVerificationProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  reviewedBy User                        @relation("MemberVerificationReviewer", fields: [reviewedById], references: [id])
+
+  @@index([profileId, createdAt])
+  @@index([reviewedById, createdAt])
+}
+
+model AdminGrantEvent {
+  id               String             @id @default(cuid())
+  userId           String
+  grantedByOwnerId String?
+  revokedByOwnerId String?
+  eventType        AdminGrantEventType
+  reason           String?
+  effectiveAt      DateTime           @default(now())
+  createdAt        DateTime           @default(now())
+
+  user           User @relation("AdminGrantTarget", fields: [userId], references: [id], onDelete: Cascade)
+  grantedByOwner User? @relation("AdminGrantGranter", fields: [grantedByOwnerId], references: [id])
+  revokedByOwner User? @relation("AdminGrantRevoker", fields: [revokedByOwnerId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([eventType, createdAt])
+}
+
+// ── Omnichannel listings ───────────────────────────────────────────
+model ChannelListing {
+  id         String       @id @default(cuid())
+  productId  String
+  channel    SalesChannel
+  isActive   Boolean      @default(true)
+  moq        Int?
+  listPrice  Float?
+  visibility String       @default("PUBLIC")
+  slaDays    Int?
+  metadata   Json?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, channel])
+  @@index([channel])
+  @@index([isActive])
+}
+
+// ── Marketplace B2B trade core ────────────────────────────────────
+model TradeContract {
+  id                   String              @id @default(cuid())
+  quotationRequestId   String?             @unique
+  buyerUserId          String
+  sellerUserId         String
+  productId            String
+  quantity             Int
+  status               TradeContractStatus @default(NEGOTIATING)
+  agreedUnitPrice      Float?
+  agreedTotal          Float?
+  currency             String              @default("VND")
+  metadata             Json?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  quotationRequest QuotationRequest? @relation(fields: [quotationRequestId], references: [id])
+  buyer              User              @relation("TradeBuyer", fields: [buyerUserId], references: [id])
+  seller             User              @relation("TradeSeller", fields: [sellerUserId], references: [id])
+  product            Product           @relation(fields: [productId], references: [id])
+  tradeOrder         TradeOrder?
+  escrowHolds        EscrowHold[]
+  disputes           DisputeCase[]
+
+  @@index([buyerUserId])
+  @@index([sellerUserId])
+  @@index([status])
+}
+
+model TradeOrder {
+  id           String   @id @default(cuid())
+  tradeNumber  String   @unique
+  contractId   String   @unique
+  orderId      String?  @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  contract TradeContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  order    Order?        @relation(fields: [orderId], references: [id])
+}
+
+// ── Finance: escrow, disputes, idempotency, risk ──────────────────
+model EscrowHold {
+  id               String       @id @default(cuid())
+  tradeContractId  String?
+  orderId          String?
+  amount           Float
+  status           EscrowStatus @default(HELD)
+  idempotencyKey   String?      @unique
+  releasedAt       DateTime?
+  metadata         Json?
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+
+  tradeContract TradeContract? @relation(fields: [tradeContractId], references: [id], onDelete: Cascade)
+  order         Order?         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([tradeContractId])
+  @@index([orderId])
+  @@index([status])
+}
+
+model DisputeCase {
+  id              String        @id @default(cuid())
+  tradeContractId String?
+  orderId         String?
+  openedById      String
+  status          DisputeStatus @default(OPEN)
+  reason          String
+  resolution      String?
+  metadata        Json?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  tradeContract TradeContract? @relation(fields: [tradeContractId], references: [id])
+  order         Order?         @relation(fields: [orderId], references: [id])
+  openedBy      User           @relation("DisputeOpenedBy", fields: [openedById], references: [id])
+
+  @@index([tradeContractId])
+  @@index([orderId])
+  @@index([status])
+}
+
+model IdempotencyRecord {
+  id           String   @id @default(cuid())
+  scope        String
+  key          String
+  responseJson Json?
+  createdAt    DateTime @default(now())
+
+  @@unique([scope, key])
+  @@index([createdAt])
+}
+
+model RiskSignalEvent {
+  id         String              @id @default(cuid())
+  userId     String?
+  orderId    String?
+  signalType String
+  severity   RiskSignalSeverity  @default(INFO)
+  score      Float               @default(0)
+  metadata   Json?
+  createdAt  DateTime            @default(now())
+
+  user  User?  @relation("RiskSignalUser", fields: [userId], references: [id])
+  order Order? @relation("OrderRiskSignals", fields: [orderId], references: [id])
+
+  @@index([userId, createdAt])
+  @@index([orderId])
+  @@index([signalType])
 }
 

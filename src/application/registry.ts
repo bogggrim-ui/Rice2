@@ -25,6 +25,10 @@ import { VietQRService } from "./services/VietQRService";
 import { AnalyticsService } from "./use-cases/AnalyticsService";
 import { OnboardingService } from "./use-cases/OnboardingService";
 import { OwnerService } from "./use-cases/OwnerService";
+import { MembershipVerificationService } from "./use-cases/MembershipVerificationService";
+import { TradeMarketplaceService } from "./use-cases/TradeMarketplaceService";
+import { OmnichannelRoutingService } from "./use-cases/OmnichannelRoutingService";
+import { FinancialRiskService } from "./use-cases/FinancialRiskService";
 import { RefillService } from "./services/RefillService";
 
 import { OrderStateMachine } from "./use-cases/OrderStateMachine";
@@ -55,6 +59,10 @@ class ServiceRegistry {
   private _analyticsService: AnalyticsService;
   private _onboardingService: OnboardingService;
   private _ownerService: OwnerService;
+  private _membershipVerificationService: MembershipVerificationService;
+  private _tradeMarketplaceService: TradeMarketplaceService;
+  private _omnichannelRoutingService: OmnichannelRoutingService;
+  private _financialRiskService: FinancialRiskService;
   private _refillService: RefillService;
   private _supportService: SupportService;
   private _advancedAnalyticsService: AdvancedAnalyticsService;
@@ -102,6 +110,10 @@ class ServiceRegistry {
     this._analyticsService = new AnalyticsService();
     this._onboardingService = new OnboardingService();
     this._ownerService = new OwnerService();
+    this._membershipVerificationService = new MembershipVerificationService();
+    this._tradeMarketplaceService = new TradeMarketplaceService();
+    this._omnichannelRoutingService = new OmnichannelRoutingService();
+    this._financialRiskService = new FinancialRiskService();
     this._refillService = new RefillService();
     this._supportService = new SupportService();
     this._advancedAnalyticsService = new AdvancedAnalyticsService();
@@ -165,6 +177,10 @@ class ServiceRegistry {
   get analyticsService() { return this._analyticsService; }
   get onboardingService() { return this._onboardingService; }
   get ownerService() { return this._ownerService; }
+  get membershipVerificationService() { return this._membershipVerificationService; }
+  get tradeMarketplaceService() { return this._tradeMarketplaceService; }
+  get omnichannelRoutingService() { return this._omnichannelRoutingService; }
+  get financialRiskService() { return this._financialRiskService; }
   get refillService() { return this._refillService; }
   get supportService() { return this._supportService; }
   get advancedAnalyticsService() { return this._advancedAnalyticsService; }

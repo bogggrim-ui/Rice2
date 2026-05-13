@@ -9,7 +9,7 @@ When working in an area, pick the closest matching context below and read its `C
 ### Core domain (business language)
 
 - **Path**: `CONTEXT.md`
-- **Use when**: reasoning about Orders, Batches, Warehouses, Reservations, Commission, Ledger, Smart Routing, Allocation Plans.
+- **Use when**: reasoning about Orders, Batches, Warehouses, Reservations, Commission, Ledger, Smart Routing, Allocation Plans, **SalesChannel / ChannelListing**, **TradeContract / TradeOrder**, **Membership verification & AdminGrant**, Escrow/Dispute/Idempotency.
 
 ### Web app (Next.js / UI / API routes)
 
@@ -20,4 +20,5 @@ When working in an area, pick the closest matching context below and read its `C
 
 - **Path**: `prisma/CONTEXT.md`
 - **Use when**: editing `prisma/schema.prisma`, DB constraints, migrations, or data integrity rules.
+- **Production deploy**: `docs/deploy-production.md`
 

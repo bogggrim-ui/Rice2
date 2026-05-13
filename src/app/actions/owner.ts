@@ -3,15 +3,17 @@
 import { registry } from "@/application/registry";
 
 const ownerService = registry.ownerService;
+const membershipVerificationService = registry.membershipVerificationService;
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/infrastructure/database/client";
 import bcrypt from "bcryptjs";
 import { passwordSchema } from "@/domain/validation/password";
+import { MemberVerificationReviewDecision } from "@prisma/client";
 
 async function ensureOwner() {
   const session = await auth();
-  if ((session?.user?.role as string) !== "OWNER") {
+  if (!session?.user?.id || (session.user.role as string) !== "OWNER") {
     throw new Error("Không có quyền thực hiện hành động này");
   }
   return session;
@@ -34,7 +36,7 @@ export async function getAdminsAction() {
 }
 
 export async function createAdminAction(formData: FormData) {
-  await ensureOwner();
+  const session = await ensureOwner();
   
   const name = formData.get("name") as string;
   const email = formData.get("email") as string;
@@ -56,11 +58,14 @@ export async function createAdminAction(formData: FormData) {
 
   const hashedPassword = await bcrypt.hash(password, 10);
 
-  await ownerService.createAdmin({
-    name,
-    email,
-    password: hashedPassword,
-  });
+  await ownerService.createAdmin(
+    {
+      name,
+      email,
+      password: hashedPassword,
+    },
+    session.user.id
+  );
 
   revalidatePath("/owner/admins");
 }
@@ -162,4 +167,58 @@ export async function deleteAdminAction(
 
   revalidatePath("/owner/admins");
   return { success: true };
+}
+
+export async function listPendingVerificationsAction() {
+  await ensureOwner();
+  return membershipVerificationService.listPendingProfiles();
+}
+
+export async function listVerifiedUsersForAdminGrantAction() {
+  await ensureOwner();
+  return prisma.user.findMany({
+    where: {
+      memberVerificationStatus: "VERIFIED",
+      role: { notIn: ["ADMIN", "OWNER"] },
+    },
+    orderBy: { updatedAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      phone: true,
+      role: true,
+      memberVerificationStatus: true,
+    },
+  });
+}
+
+export async function ownerReviewVerificationAction(formData: FormData) {
+  const session = await ensureOwner();
+  const profileId = formData.get("profileId") as string;
+  const decision = formData.get("decision") as MemberVerificationReviewDecision;
+  const reasonText = (formData.get("reasonText") as string) || undefined;
+
+  if (!profileId || !decision) {
+    throw new Error("Thiếu thông tin duyệt");
+  }
+
+  await membershipVerificationService.ownerReviewProfile(session.user.id, profileId, decision, {
+    reasonText,
+  });
+  revalidatePath("/owner/verifications");
+}
+
+export async function ownerGrantAdminToVerifiedUserAction(targetUserId: string) {
+  const session = await ensureOwner();
+  await membershipVerificationService.ownerGrantAdmin(session.user.id, targetUserId);
+  revalidatePath("/owner/verifications");
+  revalidatePath("/owner/admins");
+}
+
+export async function ownerRevokeAdminGrantAction(targetUserId: string, reason?: string) {
+  const session = await ensureOwner();
+  await membershipVerificationService.ownerRevokeAdmin(session.user.id, targetUserId, reason);
+  revalidatePath("/owner/verifications");
+  revalidatePath("/owner/admins");
 }

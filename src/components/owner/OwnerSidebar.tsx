@@ -15,6 +15,7 @@ export function OwnerSidebar() {
   
   const navItems = [
     { label: "Tổng Quan Hệ Thống", href: "/owner/analytics", icon: <BarChart3 size={18} /> },
+    { label: "Xác minh thành viên", href: "/owner/verifications", icon: <Users size={18} /> },
     { label: "Quản Lý Quản Trị Viên", href: "/owner/admins", icon: <ShieldCheck size={18} /> },
   ];
 

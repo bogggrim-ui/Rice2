@@ -99,3 +99,14 @@ export async function changePasswordAction(formData: FormData) {
     return { error: error.message || "Đã xảy ra lỗi" };
   }
 }
+
+export async function submitMemberVerificationRequestAction(formData: FormData): Promise<void> {
+  const session = await auth();
+  if (!session?.user?.id) throw new Error("Unauthorized");
+  const notes = (formData.get("notes") as string) || undefined;
+  await registry.membershipVerificationService.submitVerificationRequest(
+    session.user.id,
+    notes
+  );
+  revalidatePath("/account");
+}

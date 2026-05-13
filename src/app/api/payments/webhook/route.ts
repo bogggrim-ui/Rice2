@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 
 import { registry } from "@/application/registry";
+import { prisma } from "@/infrastructure/database/client";
 
 const orderService = registry.orderService;
 const auditService = registry.auditService;
@@ -26,7 +27,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing orderId" }, { status: 400 });
     }
 
+    const idemKey = `${orderId}:${transactionId ?? "na"}`;
+    const existing = await prisma.idempotencyRecord.findUnique({
+      where: { scope_key: { scope: "payment_webhook", key: idemKey } },
+    });
+    if (existing) {
+      return NextResponse.json({ success: true, duplicate: true });
+    }
+
     await orderService.finalizeOrderPayment(orderId, transactionId);
+
+    await prisma.idempotencyRecord.create({
+      data: {
+        scope: "payment_webhook",
+        key: idemKey,
+        responseJson: { ok: true, orderId, transactionId, amount } as object,
+      },
+    });
 
     await auditService.logAction(
       "SYSTEM",

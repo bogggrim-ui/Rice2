@@ -8,10 +8,12 @@
 ## Entry points
 
 - Schema: `prisma/schema.prisma`
-- Prisma config: `prisma.config.ts`
+- Migrations: `prisma/migrations/` — apply with `npm run db:migrate:deploy`
+- Production checklist: `docs/deploy-production.md`
 
 ## Conventions
 
 - Prefer enforcing invariants at the database level where practical (constraints/uniques) and mirroring them in application code.
 - When changing schema, consider data migration safety and backwards compatibility with deployed code.
+- See [`docs/agri-platform-migration.md`](../docs/agri-platform-migration.md) for rollout phases (additive → backfill → enforce).
 

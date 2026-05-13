@@ -17,4 +17,5 @@
 
 - Prefer colocating route-specific components under the route folder.
 - Keep cross-cutting UI primitives in `src/components/ui/**`.
+- Owner governance UI: `src/app/(owner)/owner/verifications/**`; marketplace admin actions: `src/app/actions/marketplace.ts`.
 
