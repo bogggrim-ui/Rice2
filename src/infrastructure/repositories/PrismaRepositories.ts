@@ -121,7 +121,14 @@ export class PrismaInventoryRepository implements IInventoryRepository {
   async createProduct(data: any) { return await prisma.product.create({ data }); }
   async updateProduct(id: string, data: any) { return await prisma.product.update({ where: { id }, data }); }
   async getProductById(id: string) { return await prisma.product.findUnique({ where: { id } }); }
-  async getAllProducts() { return await prisma.product.findMany({ include: { category: true } }); }
+  async getAllProducts() {
+    return await prisma.product.findMany({
+      include: {
+        category: true,
+        wholesaleTiers: { orderBy: { minQty: "asc" } },
+      },
+    });
+  }
 
   async getAllCategories() { return await prisma.category.findMany({ orderBy: { sortOrder: 'asc' } }); }
   async createCategory(data: any) { return await prisma.category.create({ data }); }

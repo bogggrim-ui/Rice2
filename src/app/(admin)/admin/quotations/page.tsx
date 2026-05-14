@@ -3,6 +3,7 @@ import { QuotationStatus } from "@prisma/client";
 import { updateQuotationStatus } from "@/app/actions/b2b";
 import Link from "next/link";
 import { getFirstImage } from "@/lib/image-utils";
+import QuotationOfferForm from "./_components/QuotationOfferForm";
 
 
 export default async function AdminQuotationsPage() {
@@ -55,6 +56,15 @@ export default async function AdminQuotationsPage() {
                     <h3 className="text-lg font-bold text-slate-200">{q.product.name}</h3>
                     <p className="text-slate-400 text-sm">Số lượng: <span className="text-slate-200 font-bold">{q.quantity} {q.product.unit}</span></p>
                     <p className="text-slate-400 text-sm">Giá mong muốn: <span className="text-emerald-400 font-bold">{q.targetPrice ? `${Number(q.targetPrice).toLocaleString()}đ` : "Thỏa thuận"}</span></p>
+                    {(q.status === "OFFERED" || q.status === "ACCEPTED") && q.responsePrice != null && (
+                      <p className="text-slate-400 text-sm mt-1">
+                        Giá admin báo:{" "}
+                        <span className="text-indigo-300 font-bold">{Number(q.responsePrice).toLocaleString()}đ</span>
+                      </p>
+                    )}
+                    {q.adminNotes && (
+                      <p className="text-slate-500 text-xs mt-1">Ghi chú: {q.adminNotes}</p>
+                    )}
                   </div>
                 </div>
 
@@ -85,22 +95,20 @@ export default async function AdminQuotationsPage() {
                 
                 {q.status === 'REVIEWING' && (
                   <>
-                    <button className="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-all">
-                      Gửi báo giá mới
-                    </button>
+                    <QuotationOfferForm quotationId={q.id} />
                     <form action={async () => {
                       "use server";
                       await updateQuotationStatus(q.id, 'REJECTED', undefined, "Không đủ hàng trong kho");
                     }}>
-                      <button className="w-full py-3 rounded-xl bg-slate-800 hover:bg-rose-900/40 hover:text-rose-400 text-slate-400 font-bold transition-all">
+                      <button type="submit" className="w-full py-3 rounded-xl bg-slate-800 hover:bg-rose-900/40 hover:text-rose-400 text-slate-400 font-bold transition-all">
                         Từ chối
                       </button>
                     </form>
                   </>
                 )}
 
-                <Link href={`/admin/quotations/${q.id}`} className="text-center text-sm text-slate-500 hover:text-slate-300 font-bold transition-all">
-                  Xem chi tiết lịch sử →
+                <Link href={`/marketplace/${q.product.slug}`} className="text-center text-sm text-slate-500 hover:text-slate-300 font-bold transition-all">
+                  Xem sản phẩm trên marketplace →
                 </Link>
               </div>
             </div>

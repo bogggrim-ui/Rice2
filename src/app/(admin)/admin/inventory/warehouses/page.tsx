@@ -13,6 +13,7 @@ import {
   ShieldCheck,
   Activity
 } from "lucide-react";
+import Link from "next/link";
 
 export default async function AdminWarehousesPage() {
   const session = await auth();
@@ -45,10 +46,14 @@ export default async function AdminWarehousesPage() {
           </p>
         </div>
 
-        <button className="btn-primary" style={{ padding: '14px 28px', display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <Link
+          href="/admin/inventory/warehouses/new"
+          className="btn-primary"
+          style={{ padding: "14px 28px", display: "flex", alignItems: "center", gap: "10px", textDecoration: "none" }}
+        >
            <Plus size={20} />
            Thiết Lập Kho Mới
-        </button>
+        </Link>
       </div>
 
       {/* Stats Summary */}

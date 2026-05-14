@@ -58,8 +58,8 @@ export function DashboardClient({ initialPendingUsers, stats, dataLoadFailed }: 
             lineHeight: 1.5,
           }}
         >
-          Không tải được dữ liệu dashboard (thường do DATABASE_URL / mật khẩu DB trên Vercel không khớp Supabase).
-          Kiểm tra log server và sửa biến môi trường Production, rồi redeploy.
+          Không tải được dữ liệu dashboard (thường do <code>DATABASE_URL</code> / mật khẩu Postgres trên host deploy không đúng, DB bị pause, hoặc SSL).
+          Host có thể là Supabase, Neon, RDS, v.v. — kiểm tra log server và biến môi trường Production, rồi redeploy.
         </div>
       )}
       {/* Title Header */}

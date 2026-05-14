@@ -21,10 +21,21 @@ export async function upsertProductAction(formData: FormData) {
   const imageUrl = formData.get("imageUrl") as string;
   const sku = formData.get("sku") as string;
   const categoryId = formData.get("categoryId") as string;
+  const moqRaw = formData.get("moq");
+  const moq = Math.max(1, Math.floor(Number(moqRaw ?? 1)) || 1);
 
   const slug = slugify(name, { lower: true, locale: "vi", strict: true });
 
   try {
+    let previousSlug: string | null = null;
+    if (id) {
+      const prev = await prisma.product.findUnique({
+        where: { id },
+        select: { slug: true },
+      });
+      previousSlug = prev?.slug ?? null;
+    }
+
     const data = {
       name,
       slug,
@@ -34,7 +45,8 @@ export async function upsertProductAction(formData: FormData) {
       weightKg,
       images: imageUrl?.trim() ? [imageUrl.trim()] : [],
       isActive: true,
-      categoryId
+      categoryId,
+      moq,
     };
 
     if (id) {
@@ -48,8 +60,12 @@ export async function upsertProductAction(formData: FormData) {
       });
     }
 
-    revalidatePath("/(public)/products");
-    revalidatePath("/(admin)/admin/products");
+    revalidatePath("/admin/products");
+    revalidatePath("/marketplace");
+    revalidatePath(`/marketplace/${slug}`);
+    if (previousSlug && previousSlug !== slug) {
+      revalidatePath(`/marketplace/${previousSlug}`);
+    }
     return { success: true };
   } catch (error: any) {
     return { error: error.message };
@@ -61,8 +77,16 @@ export async function deleteProductAction(id: string) {
   if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized");
 
   try {
+    const existing = await prisma.product.findUnique({
+      where: { id },
+      select: { slug: true },
+    });
     await prisma.product.delete({ where: { id } });
-    revalidatePath("/(admin)/admin/products");
+    revalidatePath("/admin/products");
+    revalidatePath("/marketplace");
+    if (existing?.slug) {
+      revalidatePath(`/marketplace/${existing.slug}`);
+    }
     return { success: true };
   } catch (error: any) {
     return { error: error.message };

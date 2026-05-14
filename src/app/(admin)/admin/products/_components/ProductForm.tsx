@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Package, Zap } from "lucide-react";
 import { upsertProductAction } from "@/app/actions/products";
 import { getFirstImage } from "@/lib/image-utils";
@@ -21,6 +22,7 @@ interface ProductFormProps {
 }
 
 export default function ProductForm({ categories, initialData, onCancel }: ProductFormProps) {
+  const router = useRouter();
   const [id, setId] = useState(initialData?.id || "");
   const [name, setName] = useState(initialData?.name || "");
   const [sku, setSku] = useState(initialData?.sku || "");
@@ -28,6 +30,7 @@ export default function ProductForm({ categories, initialData, onCancel }: Produ
   const [categoryId, setCategoryId] = useState(initialData?.categoryId || "");
   const [weightKg, setWeightKg] = useState(initialData?.weightKg || "");
   const [price, setPrice] = useState(initialData?.basePrice || "");
+  const [moq, setMoq] = useState(initialData?.moq != null ? String(initialData.moq) : "1");
   const [imageUrl, setImageUrl] = useState(firstStoredImage(initialData?.images));
 
   useEffect(() => {
@@ -38,6 +41,7 @@ export default function ProductForm({ categories, initialData, onCancel }: Produ
       setCategoryId(initialData.categoryId || "");
       setWeightKg(initialData.weightKg);
       setPrice(initialData.basePrice);
+      setMoq(initialData.moq != null ? String(initialData.moq) : "1");
       setImageUrl(firstStoredImage(initialData.images));
       setIsAutoSku(false);
     }
@@ -66,7 +70,7 @@ export default function ProductForm({ categories, initialData, onCancel }: Produ
     const result = await upsertProductAction(formData);
     if (result.success) {
       alert("Khởi tạo sản phẩm thành công!");
-      // Optional: reset form or redirect
+      router.refresh();
     } else if (result.error) {
       alert("Lỗi: " + result.error);
     }
@@ -174,6 +178,21 @@ export default function ProductForm({ categories, initialData, onCancel }: Produ
               required 
             />
           </div>
+        </div>
+
+        <div className="flex-col" style={{ gap: '8px', maxWidth: '220px' }}>
+          <label style={{ fontSize: '11px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase', marginLeft: '4px' }}>MOQ (tối thiểu / đơn vị)</label>
+          <input
+            name="moq"
+            type="number"
+            min={1}
+            step={1}
+            value={moq}
+            onChange={(e) => setMoq(e.target.value)}
+            placeholder="1"
+            style={{ width: '100%', padding: '14px', border: '1px solid #e2e8f0', borderRadius: '12px', fontSize: '14px', outline: 'none' }}
+            required
+          />
         </div>
         
         <div className="flex-col" style={{ gap: '8px' }}>

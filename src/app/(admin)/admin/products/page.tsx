@@ -15,8 +15,20 @@ import ProductManager from "./_components/ProductManager";
 const inventoryService = registry.inventoryService;
 
 export default async function AdminProductsPage() {
-  const products = await inventoryService.getInventoryOverview();
-  const categories = await inventoryService.getAllCategories();
+  const settled = await Promise.allSettled([
+    inventoryService.getInventoryOverview(),
+    inventoryService.getAllCategories(),
+  ]);
+
+  if (settled.some((r) => r.status === "rejected")) {
+    for (const r of settled) {
+      if (r.status === "rejected") console.error("[AdminProductsPage]", r.reason);
+    }
+  }
+
+  const products = settled[0].status === "fulfilled" ? settled[0].value : [];
+  const categories = settled[1].status === "fulfilled" ? settled[1].value : [];
+  const dataLoadFailed = settled.some((r) => r.status === "rejected");
 
   return (
     <div className="flex-col" style={{ gap: '48px' }}>
@@ -42,7 +54,11 @@ export default async function AdminProductsPage() {
         </div>
       </div>
 
-      <ProductManager products={products} categories={categories} />
+      <ProductManager
+        products={products}
+        categories={categories}
+        dataLoadFailed={dataLoadFailed}
+      />
     </div>
   );
 }

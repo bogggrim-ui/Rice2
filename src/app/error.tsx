@@ -1,7 +1,23 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import Link from 'next/link';
+
+function looksLikeDatabaseFailure(message: string | undefined): boolean {
+  if (!message) return false;
+  const m = message.toLowerCase();
+  return (
+    m.includes('prisma') ||
+    m.includes('p1001') ||
+    m.includes("can't reach database") ||
+    m.includes('database server') ||
+    m.includes('econnrefused') ||
+    m.includes('etimedout') ||
+    m.includes('password authentication failed') ||
+    m.includes('self signed certificate') ||
+    m.includes('ssl')
+  );
+}
 
 export default function Error({
   error,
@@ -10,6 +26,11 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const dbHint = useMemo(
+    () => looksLikeDatabaseFailure(error?.message) || looksLikeDatabaseFailure(String(error?.cause)),
+    [error]
+  );
+
   useEffect(() => {
     console.error('Unhandled Error:', error);
   }, [error]);
@@ -27,6 +48,19 @@ export default function Error({
           Vui lòng thử lại hoặc liên hệ quản trị viên nếu sự cố tiếp diễn.
           {error.digest && <div className="mt-4 text-xs opacity-30 font-mono">Mã lỗi: {error.digest}</div>}
         </p>
+
+        {dbHint && (
+          <div
+            className="mb-8 text-left text-sm rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-100 px-4 py-3 leading-relaxed"
+            role="note"
+          >
+            <strong className="text-amber-200">Gợi ý (kết nối database):</strong> kiểm tra trên Vercel (hoặc host deploy) các biến{" "}
+            <code className="text-xs bg-black/30 px-1 rounded">DATABASE_URL</code> và{" "}
+            <code className="text-xs bg-black/30 px-1 rounded">DIRECT_URL</code> có trùng mật khẩu Postgres trên dashboard
+            nhà cung cấp DB không; thêm <code className="text-xs bg-black/30 px-1 rounded">?sslmode=require</code> nếu cần;
+            đảm bảo project DB không bị pause; redeploy sau khi sửa.
+          </div>
+        )}
 
         <div className="flex flex-col gap-4">
           <button

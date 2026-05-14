@@ -2,7 +2,7 @@
 
 import { prisma } from "@/infrastructure/database/client";
 import { revalidatePath } from "next/cache";
-import { QuotationStatus, Role } from "@prisma/client";
+import { QuotationStatus } from "@prisma/client";
 import { auth } from "@/infrastructure/auth/auth";
 
 /**
@@ -30,9 +30,17 @@ export async function submitQuotationRequest(formData: {
     },
   });
 
+  const product = await prisma.product.findUnique({
+    where: { id: quotation.productId },
+    select: { slug: true },
+  });
+
   revalidatePath("/admin/quotations");
-  revalidatePath(`/products/${quotation.productId}`);
-  
+  revalidatePath("/marketplace");
+  if (product?.slug) {
+    revalidatePath(`/marketplace/${product.slug}`);
+  }
+
   return { success: true, data: quotation };
 }
 
@@ -59,9 +67,44 @@ export async function respondToQuotation(
       adminNotes: data.adminNotes,
       status: data.status,
     },
+    include: { product: { select: { slug: true } } },
   });
 
+  revalidatePath("/admin/quotations");
+  revalidatePath("/marketplace");
+  if (quotation.product?.slug) {
+    revalidatePath(`/marketplace/${quotation.product.slug}`);
+  }
+
   return { success: true, data: quotation };
+}
+
+/**
+ * Admin submits offered unit price for an RFQ in REVIEWING (form action).
+ */
+export async function adminOfferQuotationAction(formData: FormData) {
+  const session = await auth();
+  if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
+    throw new Error("Unauthorized");
+  }
+
+  const quotationId = formData.get("quotationId") as string;
+  const responsePrice = Number(formData.get("responsePrice"));
+  const adminNotesRaw = formData.get("adminNotes") as string | null;
+  const adminNotes = adminNotesRaw?.trim() ? adminNotesRaw.trim() : undefined;
+
+  if (!quotationId) {
+    throw new Error("Thiếu mã yêu cầu báo giá");
+  }
+  if (!Number.isFinite(responsePrice) || responsePrice <= 0) {
+    throw new Error("Giá báo phải là số dương");
+  }
+
+  await respondToQuotation(quotationId, {
+    responsePrice,
+    adminNotes,
+    status: "OFFERED",
+  });
 }
 
 export async function updateQuotationStatus(
@@ -84,7 +127,16 @@ export async function updateQuotationStatus(
     },
   });
 
+  const q = await prisma.quotationRequest.findUnique({
+    where: { id: quotationId },
+    include: { product: { select: { slug: true } } },
+  });
+
   revalidatePath("/admin/quotations");
+  revalidatePath("/marketplace");
+  if (q?.product?.slug) {
+    revalidatePath(`/marketplace/${q.product.slug}`);
+  }
   return { success: true };
 }
 
@@ -100,20 +152,44 @@ export async function updateProductWholesaleTiers(
     throw new Error("Unauthorized");
   }
 
-  // Delete existing and create new (simple approach)
-  await prisma.$transaction([
-    prisma.wholesaleTier.deleteMany({ where: { productId } }),
-    prisma.wholesaleTier.createMany({
-      data: tiers.map(t => ({
-        productId,
-        minQty: t.minQty,
-        price: t.price,
-      }))
-    })
-  ]);
+  const normalized = tiers
+    .map((t) => ({
+      minQty: Math.floor(Number(t.minQty)),
+      price: Number(t.price),
+    }))
+    .filter((t) => t.minQty >= 1 && Number.isFinite(t.price) && t.price > 0)
+    .sort((a, b) => a.minQty - b.minQty);
 
-  revalidatePath(`/admin/products/${productId}`);
-  revalidatePath(`/products/${productId}`);
+  const seen = new Set<number>();
+  const unique = normalized.filter((t) => {
+    if (seen.has(t.minQty)) return false;
+    seen.add(t.minQty);
+    return true;
+  });
+
+  await prisma.$transaction(async (tx) => {
+    await tx.wholesaleTier.deleteMany({ where: { productId } });
+    if (unique.length > 0) {
+      await tx.wholesaleTier.createMany({
+        data: unique.map((t) => ({
+          productId,
+          minQty: t.minQty,
+          price: t.price,
+        })),
+      });
+    }
+  });
+
+  const product = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { slug: true },
+  });
+
+  revalidatePath("/admin/products");
+  revalidatePath("/marketplace");
+  if (product?.slug) {
+    revalidatePath(`/marketplace/${product.slug}`);
+  }
 
   return { success: true };
 }

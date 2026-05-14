@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { 
   Plus, 
   Trash2, 
@@ -17,17 +17,32 @@ import {
   LayoutGrid
 } from "lucide-react";
 import ProductForm from "./ProductForm";
+import WholesaleTiersSection from "./WholesaleTiersSection";
 import { deleteProductAction } from "@/app/actions/products";
 import { getFirstImage } from "@/lib/image-utils";
 
+const EMPTY_TIERS: { minQty: number; price: number }[] = [];
 
 interface ProductManagerProps {
   products: any[];
   categories: any[];
+  /** Khi Prisma/DB lỗi — tránh crash toàn trang, hiển thị cảnh báo */
+  dataLoadFailed?: boolean;
 }
 
-export default function ProductManager({ products, categories }: ProductManagerProps) {
+export default function ProductManager({ products, categories, dataLoadFailed }: ProductManagerProps) {
   const [editingProduct, setEditingProduct] = useState<any>(null);
+
+  useEffect(() => {
+    if (!editingProduct?.id) return;
+    const fresh = products.find((p: any) => p.id === editingProduct.id);
+    if (fresh) {
+      setEditingProduct((prev: any) => {
+        if (!prev || prev.id !== fresh.id) return prev;
+        return fresh;
+      });
+    }
+  }, [products, editingProduct?.id]);
 
   const handleDelete = async (id: string, name: string) => {
     if (confirm(`Bạn có chắc chắn muốn xóa sản phẩm "${name}"?`)) {
@@ -51,6 +66,26 @@ export default function ProductManager({ products, categories }: ProductManagerP
 
   return (
     <div className="flex-col" style={{ gap: '40px' }}>
+      {dataLoadFailed && (
+        <div
+          role="alert"
+          style={{
+            padding: "14px 18px",
+            borderRadius: "12px",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            color: "#991b1b",
+            fontSize: "14px",
+            fontWeight: 600,
+            lineHeight: 1.5,
+          }}
+        >
+          Không tải được danh sách sản phẩm / danh mục (thường do <code>DATABASE_URL</code> hoặc{" "}
+          <code>DIRECT_URL</code> trên Vercel không đúng, DB pause, firewall, hoặc thiếu{" "}
+          <code>?sslmode=require</code> với Postgres cloud). Sửa biến môi trường Production rồi redeploy; xem log
+          function trên Vercel để biết chi tiết lỗi Prisma.
+        </div>
+      )}
       {/* Dynamic Product Form & Info Card Bento */}
       <div className="dashboard-grid">
         <div className="animate-reveal">
@@ -59,6 +94,14 @@ export default function ProductManager({ products, categories }: ProductManagerP
             initialData={editingProduct} 
             onCancel={() => setEditingProduct(null)}
           />
+          {editingProduct?.id ? (
+            <div style={{ marginTop: "24px" }}>
+              <WholesaleTiersSection
+                productId={editingProduct.id}
+                initialTiers={editingProduct.wholesaleTiers ?? EMPTY_TIERS}
+              />
+            </div>
+          ) : null}
         </div>
 
         <div className="card-premium animate-reveal delay-1" style={{ height: '100%', background: 'var(--color-bg-dark)', color: 'white', display: 'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center', textAlign: 'center', padding: '40px' }}>
