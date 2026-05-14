@@ -22,6 +22,11 @@ function dbConnectionHint(err: unknown): string {
       "Sai mật khẩu hoặc user trong DATABASE_URL trên Vercel — mở Supabase → Settings → Database, reset/copy mật khẩu DB; pooler thường dùng user dạng postgres.<project_ref>. Ký tự đặc biệt trong mật khẩu phải URL-encode trong URI.",
     );
   }
+  if (/P2022|does not exist in the current database|column.*does not exist/i.test(msg)) {
+    parts.push(
+      "Schema production lệch so với code: chạy `npx prisma migrate deploy` trên đúng database (xem docs/deploy-production.md hoặc GitHub Action migrate). Build Vercel chỉ `prisma generate` — không tự áp migration.",
+    );
+  }
   if (/timeout|ETIMEDOUT|ECONNREFUSED|ENOTFOUND|certificate|SSL|self-signed/i.test(msg)) {
     parts.push(
       "Host/port/firewall hoặc SSL: với Supabase thử thêm ?sslmode=require vào cuối DATABASE_URL; dùng pooler port 6543 cho app.",
@@ -62,8 +67,13 @@ export async function loginOwnerWithCredentials(formData: FormData) {
   } catch (e) {
     console.error("[loginOwnerWithCredentials] DB:", e);
     const hint = dbConnectionHint(e);
+    const msg = e instanceof Error ? e.message : String(e);
+    const schemaDrift = /P2022|does not exist in the current database|column.*does not exist/i.test(msg);
+    const prefix = schemaDrift
+      ? "Lỗi schema database (thiếu cột hoặc bảng so với bản deploy)."
+      : "Không kết nối được cơ sở dữ liệu.";
     return {
-      error: `Không kết nối được cơ sở dữ liệu. ${hint}`,
+      error: `${prefix} ${hint}`,
     };
   }
 
