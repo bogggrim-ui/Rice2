@@ -67,7 +67,7 @@ export function CreateAgencyModal({ isOpen, onClose }: CreateAgencyModalProps) {
       if (res.success) {
         setResult({ success: true });
       } else {
-        setResult({ success: false, error: res.error });
+        setResult({ success: false, error: res.error ?? "Có lỗi xảy ra" });
       }
     } catch (err: any) {
       setResult({ success: false, error: err.message });

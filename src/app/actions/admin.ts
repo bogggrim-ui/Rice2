@@ -4,6 +4,7 @@ import { prisma } from "@/infrastructure/database/client";
 import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 
 export async function approveUser(userId: string) {
   const session = await auth();
@@ -78,42 +79,83 @@ export async function createAgencyPartnerAccount(data: {
   role: "AGENCY" | "PARTNER";
   creditLimit: number;
   password?: string;
-}) {
+}): Promise<{ success: true } | { success: false; error: string }> {
   const session = await auth();
   const callerRole = session?.user?.role;
-  
+
   if (callerRole !== "ADMIN" && callerRole !== "OWNER" && callerRole !== "AGENCY") {
-    throw new Error("Không có quyền thực hiện hành động này");
+    return { success: false, error: "Không có quyền thực hiện hành động này" };
   }
 
-  // Agencies can ONLY create PARTNERs
   if (callerRole === "AGENCY" && data.role !== "PARTNER") {
-    throw new Error("Đại lý chỉ có quyền tạo tài khoản Cộng tác viên");
+    return { success: false, error: "Đại lý chỉ có quyền tạo tài khoản Cộng tác viên" };
   }
 
-  const existingUser = await prisma.user.findUnique({ where: { email: data.email } });
-  if (existingUser) return { error: "Email đã được sử dụng" };
+  if (!session?.user?.id) {
+    return { success: false, error: "Phiên làm việc không hợp lệ" };
+  }
 
-  if (!data.password) return { error: "Vui lòng cung cấp mật khẩu" };
+  const email = data.email.trim().toLowerCase();
+  const phone = data.phone.trim();
+  if (!email) return { success: false, error: "Email không hợp lệ" };
+  if (!phone) return { success: false, error: "Số điện thoại không hợp lệ" };
 
-  const hashedPassword = await bcrypt.hash(data.password, 10);
+  const credit = Number(data.creditLimit);
+  if (data.role !== "PARTNER" && (!Number.isFinite(credit) || credit < 0)) {
+    return { success: false, error: "Hạn mức tín dụng không hợp lệ" };
+  }
 
-  if (!session?.user?.id) throw new Error("Phiên làm việc không hợp lệ");
+  if (!data.password) return { success: false, error: "Vui lòng cung cấp mật khẩu" };
 
-  await prisma.user.create({
-    data: {
-      name: data.name,
-      email: data.email,
-      phone: data.phone,
-      password: hashedPassword,
-      role: data.role,
-      creditLimit: data.role === "PARTNER" ? 0 : data.creditLimit,
-      status: "APPROVED",
-      requiresPasswordChange: true,
-      managedById: (callerRole === "ADMIN" || callerRole === "OWNER") ? session.user.id : undefined,
-      uplineId: callerRole === "AGENCY" ? session.user.id : undefined,
-    } as any
+  const emailTaken = await prisma.user.findFirst({
+    where: { email: { equals: email, mode: "insensitive" } },
+    select: { id: true },
   });
+  if (emailTaken) {
+    return { success: false, error: "Email đã được sử dụng" };
+  }
+
+  const phoneTaken = await prisma.user.findFirst({
+    where: { phone },
+    select: { id: true },
+  });
+  if (phoneTaken) {
+    return { success: false, error: "Số điện thoại đã được sử dụng" };
+  }
+
+  try {
+    const hashedPassword = await bcrypt.hash(data.password, 10);
+
+    await prisma.user.create({
+      data: {
+        name: data.name.trim(),
+        email,
+        phone,
+        password: hashedPassword,
+        role: data.role,
+        creditLimit: data.role === "PARTNER" ? 0 : credit,
+        status: "APPROVED",
+        requiresPasswordChange: true,
+        managedById: callerRole === "ADMIN" || callerRole === "OWNER" ? session.user.id : undefined,
+        uplineId: callerRole === "AGENCY" ? session.user.id : undefined,
+      } as any,
+    });
+  } catch (e: unknown) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError) {
+      if (e.code === "P2002") {
+        const fields = e.meta?.target;
+        const t = Array.isArray(fields) ? fields.join(", ") : String(fields ?? "");
+        if (t.includes("phone")) return { success: false, error: "Số điện thoại đã được sử dụng" };
+        if (t.includes("email")) return { success: false, error: "Email đã được sử dụng" };
+        return { success: false, error: "Thông tin trùng với tài khoản khác (email hoặc số điện thoại)." };
+      }
+    }
+    console.error("createAgencyPartnerAccount", e);
+    return {
+      success: false,
+      error: "Không thể tạo tài khoản. Vui lòng thử lại hoặc liên hệ hỗ trợ.",
+    };
+  }
 
   revalidatePath("/admin/agencies");
   revalidatePath("/agency/partners");
