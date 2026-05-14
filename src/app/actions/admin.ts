@@ -28,9 +28,13 @@ export async function approveUser(userId: string): Promise<AdminMutationResult> 
     return { success: false, error: "Không thể duyệt tài khoản. Vui lòng thử lại." };
   }
 
-  revalidatePath("/admin/users/approvals");
-  revalidatePath("/admin/dashboard");
-  revalidatePath("/admin/agencies");
+  try {
+    revalidatePath("/admin/users/approvals");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/admin/agencies");
+  } catch (e) {
+    console.error("approveUser revalidatePath", e);
+  }
   return { success: true };
 }
 
@@ -50,9 +54,13 @@ export async function rejectUser(userId: string): Promise<AdminMutationResult> {
     return { success: false, error: "Không thể từ chối tài khoản. Vui lòng thử lại." };
   }
 
-  revalidatePath("/admin/users/approvals");
-  revalidatePath("/admin/dashboard");
-  revalidatePath("/admin/agencies");
+  try {
+    revalidatePath("/admin/users/approvals");
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/admin/agencies");
+  } catch (e) {
+    console.error("rejectUser revalidatePath", e);
+  }
   return { success: true };
 }
 
@@ -95,7 +103,11 @@ export async function adminWaiveAgencyKycAction(userId: string): Promise<AdminMu
     console.error("adminWaiveAgencyKycAction audit", e);
   }
 
-  revalidatePath("/admin/agencies");
+  try {
+    revalidatePath("/admin/agencies");
+  } catch (e) {
+    console.error("adminWaiveAgencyKycAction revalidatePath", e);
+  }
   return { success: true };
 }
 

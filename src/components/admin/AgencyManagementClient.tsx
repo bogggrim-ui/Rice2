@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, useEffect } from "react";
 import { Building2, TrendingUp, Database, Wallet, Plus, KeyRound } from "lucide-react";
 import { CreateAgencyModal } from "./CreateAgencyModal";
 import { AdjustCreditModal } from "./AdjustCreditModal";
@@ -25,7 +24,12 @@ interface AgencyManagementClientProps {
 }
 
 export function AgencyManagementClient({ agencies }: AgencyManagementClientProps) {
-  const router = useRouter();
+  const [rows, setRows] = useState<Agency[]>(agencies);
+
+  useEffect(() => {
+    setRows(agencies);
+  }, [agencies]);
+
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [adjustingAgency, setAdjustingAgency] = useState<any>(null);
   const [resetPwdUser, setResetPwdUser] = useState<{ id: string; name: string | null } | null>(null);
@@ -46,10 +50,9 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
       if (agency.kycStatus !== "VERIFIED") {
         const hasCccd = !!(agency.kycIdNumber && String(agency.kycIdNumber).trim());
         if (hasCccd) {
-          try {
-            await verifyKycAction(agency.id, "VERIFIED");
-          } catch (e) {
-            setApproveError(e instanceof Error ? e.message : "Không thể duyệt KYC.");
+          const kyc = await verifyKycAction(agency.id, "VERIFIED");
+          if (!kyc.success) {
+            setApproveError(kyc.error);
             return;
           }
         } else {
@@ -60,7 +63,20 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
           }
         }
       }
-      router.refresh();
+      setRows((prev) =>
+        prev.map((a) =>
+          a.id === agency.id
+            ? {
+                ...a,
+                kycStatus: "VERIFIED",
+                status: agency.status === "PENDING" ? "APPROVED" : a.status,
+              }
+            : a
+        )
+      );
+    } catch (e) {
+      console.error("handleApprove", e);
+      setApproveError(e instanceof Error ? e.message : "Đã có lỗi xảy ra. Vui lòng thử lại.");
     } finally {
       setLoadingId(null);
     }
@@ -118,12 +134,12 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
           <div className="card-premium" style={{ padding: '16px 24px', display: 'flex', alignItems: 'center', gap: '20px', background: '#f8fafc', border: '1px solid #e2e8f0', minWidth: 'fit-content' }}>
              <div className="flex-col" style={{ alignItems: 'flex-start', gap: '2px' }}>
                 <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Đại lý hoạt động</span>
-                <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus === 'VERIFIED').length}</p>
+                <p style={{ fontSize: '24px', fontWeight: '900', color: '#0f172a', lineHeight: '1' }}>{rows.filter(a => a.kycStatus === 'VERIFIED').length}</p>
              </div>
              <div style={{ width: '1px', height: '32px', background: '#e2e8f0' }} />
              <div className="flex-col" style={{ alignItems: 'flex-start', gap: '2px' }}>
                 <span style={{ fontSize: '10px', fontWeight: '800', color: '#94a3b8', textTransform: 'uppercase' }}>Chờ xác thực</span>
-                <p style={{ fontSize: '24px', fontWeight: '900', color: '#ef4444', lineHeight: '1' }}>{agencies.filter(a => a.kycStatus !== 'VERIFIED').length}</p>
+                <p style={{ fontSize: '24px', fontWeight: '900', color: '#ef4444', lineHeight: '1' }}>{rows.filter(a => a.kycStatus !== 'VERIFIED').length}</p>
              </div>
           </div>
 
@@ -141,7 +157,7 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
 
       {/* Agencies Grid */}
       <div className="dashboard-grid">
-        {agencies.length === 0 ? (
+        {rows.length === 0 ? (
           <div className="col-12">
             <div className="card-premium" style={{ padding: '100px', textAlign: 'center', background: 'rgba(248, 250, 252, 0.5)', borderStyle: 'dashed', borderColor: '#cbd5e1' }}>
               <Building2 size={64} className="text-slate-300" style={{ marginBottom: '24px', opacity: 0.5 }} />
@@ -159,7 +175,7 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
             </div>
           </div>
         ) : (
-          agencies.map(agency => {
+          rows.map(agency => {
             const debt = Number(agency.currentDebt);
             const limit = Math.max(Number(agency.creditLimit), 1);
             const usagePercent = Math.min((debt / limit) * 100, 100);

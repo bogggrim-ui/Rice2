@@ -9,6 +9,18 @@ import { computeKycAuditHashes } from "@/lib/identity-audit-hash";
 const auditService = registry.auditService;
 const fraudService = registry.fraudService;
 
+export type VerifyKycResult = { success: true } | { success: false; error: string };
+
+function safeRevalidate(...paths: string[]) {
+  for (const p of paths) {
+    try {
+      revalidatePath(p);
+    } catch (e) {
+      console.error("revalidatePath", p, e);
+    }
+  }
+}
+
 /**
  * User submits KYC (Identity card) data.
  */
@@ -39,7 +51,7 @@ export async function submitKycAction(formData: FormData) {
     const { cccdHash } = computeKycAuditHashes(kycIdNumber, null);
     await auditService.logAction(userId, "KYC_SUBMITTED", "User", userId, { cccdHash });
 
-    revalidatePath("/account");
+    safeRevalidate("/account");
     return { success: true };
   } catch (error: any) {
     if (error.code === "P2002") {
@@ -51,11 +63,21 @@ export async function submitKycAction(formData: FormData) {
 
 /**
  * Admin verifies or rejects KYC.
+ * Trả về object (không throw) để tránh lỗi digest / error boundary khi gọi từ client.
  */
-export async function verifyKycAction(userId: string, status: "VERIFIED" | "REJECTED", note?: string) {
+export async function verifyKycAction(
+  userId: string,
+  status: "VERIFIED" | "REJECTED",
+  note?: string
+): Promise<VerifyKycResult> {
   const session = await auth();
   if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
-    throw new Error("Unauthorized");
+    return { success: false, error: "Không có quyền thực hiện thao tác này." };
+  }
+
+  const adminId = session.user?.id;
+  if (!adminId) {
+    return { success: false, error: "Phiên đăng nhập không hợp lệ." };
   }
 
   let verifiedIdentityMetadata: { cccdHash: string; bankHash?: string } | undefined;
@@ -66,48 +88,80 @@ export async function verifyKycAction(userId: string, status: "VERIFIED" | "REJE
       select: { kycIdNumber: true, bankAccountNumber: true },
     });
     if (!subject?.kycIdNumber?.trim()) {
-      throw new Error("Người dùng chưa có số CCCD để duyệt.");
+      return { success: false, error: "Người dùng chưa có số CCCD để duyệt." };
     }
-    const { cccdHash, bankHash } = computeKycAuditHashes(
-      subject.kycIdNumber,
-      subject.bankAccountNumber
-    );
-    const duplicate = await fraudService.checkIdentityDuplicate(
-      cccdHash,
-      bankHash || null,
-      userId
-    );
+    let cccdHash: string;
+    let bankHash: string;
+    try {
+      const hashes = computeKycAuditHashes(subject.kycIdNumber, subject.bankAccountNumber);
+      cccdHash = hashes.cccdHash;
+      bankHash = hashes.bankHash;
+    } catch (e) {
+      console.error("verifyKycAction computeKycAuditHashes", e);
+      return {
+        success: false,
+        error:
+          e instanceof Error
+            ? e.message
+            : "Lỗi cấu hình bảo mật (IDENTITY_AUDIT_PEPPER / AUTH_SECRET).",
+      };
+    }
+    let duplicate: boolean;
+    try {
+      duplicate = await fraudService.checkIdentityDuplicate(cccdHash, bankHash || null, userId);
+    } catch (e) {
+      console.error("verifyKycAction checkIdentityDuplicate", e);
+      return { success: false, error: "Không thể kiểm tra trùng định danh. Vui lòng thử lại." };
+    }
     if (duplicate) {
-      throw new Error(
-        "CCCD hoặc số tài khoản ngân hàng trùng với tài khoản đã được xác minh trước đó."
-      );
+      return {
+        success: false,
+        error: "CCCD hoặc số tài khoản ngân hàng trùng với tài khoản đã được xác minh trước đó.",
+      };
     }
     verifiedIdentityMetadata = { cccdHash, ...(bankHash ? { bankHash } : {}) };
   }
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { kycStatus: status },
-  });
-
-  if (verifiedIdentityMetadata) {
-    await auditService.logAction(userId, "IDENTITY_VERIFIED", "User", userId, verifiedIdentityMetadata);
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { kycStatus: status },
+    });
+  } catch (e) {
+    console.error("verifyKycAction user.update", e);
+    return { success: false, error: "Không thể cập nhật trạng thái KYC." };
   }
 
-  // Notify user
-  await prisma.notification.create({
-    data: {
-      userId,
-      title: status === "VERIFIED" ? "KYC đã được duyệt" : "KYC bị từ chối",
-      message: status === "VERIFIED" 
-        ? "Tài khoản của bạn hiện đã đủ điều kiện để rút tiền." 
-        : `Lý do: ${note || "Hình ảnh không rõ ràng"}`,
-      type: "INFO"
+  if (verifiedIdentityMetadata) {
+    try {
+      await auditService.logAction(
+        adminId,
+        "IDENTITY_VERIFIED",
+        "User",
+        userId,
+        verifiedIdentityMetadata
+      );
+    } catch (e) {
+      console.error("verifyKycAction audit", e);
     }
-  });
+  }
 
-  revalidatePath("/admin/kyc");
-  revalidatePath("/admin/agencies");
-  revalidatePath("/account");
+  try {
+    await prisma.notification.create({
+      data: {
+        userId,
+        title: status === "VERIFIED" ? "KYC đã được duyệt" : "KYC bị từ chối",
+        message:
+          status === "VERIFIED"
+            ? "Tài khoản của bạn hiện đã đủ điều kiện để rút tiền."
+            : `Lý do: ${note || "Hình ảnh không rõ ràng"}`,
+        type: "INFO",
+      },
+    });
+  } catch (e) {
+    console.error("verifyKycAction notification", e);
+  }
+
+  safeRevalidate("/admin/kyc", "/admin/agencies", "/account");
   return { success: true };
 }
