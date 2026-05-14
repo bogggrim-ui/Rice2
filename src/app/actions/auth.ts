@@ -7,6 +7,7 @@ import bcrypt from "bcryptjs";
 import { Role } from "@prisma/client";
 import { AuthError } from "next-auth";
 import { changePasswordSchema, forceChangePasswordSchema, passwordSchema } from "@/domain/validation/password";
+import { ZodError } from "zod";
 
 /** Gợi ý ngắn khi Prisma/pg không kết nối được (không lộ secret). */
 function dbConnectionHint(err: unknown): string {
@@ -264,12 +265,28 @@ export async function changePassword(data: any) {
       } as any
     });
 
-    return { success: true };
-  } catch (error: any) {
-    if (error.name === "ZodError") {
-      return { error: error.errors[0].message };
+    try {
+      const { registry } = await import("@/application/registry");
+      await registry.auditService.logAction(
+        session.user.id,
+        "PASSWORD_CHANGED",
+        "User",
+        session.user.id,
+        {}
+      );
+    } catch (logErr) {
+      console.error("[changePassword] audit:", logErr);
     }
-    return { error: error.message || "Đã xảy ra lỗi" };
+
+    return { success: true };
+  } catch (error: unknown) {
+    if (error instanceof ZodError) {
+      return { error: error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+    }
+    if (error instanceof Error) {
+      return { error: error.message || "Đã xảy ra lỗi" };
+    }
+    return { error: "Đã xảy ra lỗi" };
   }
 }
 
@@ -291,10 +308,13 @@ export async function forceChangePassword(data: any) {
     });
 
     return { success: true, message: "Đổi mật khẩu thành công. Đang quay lại trang đăng nhập..." };
-  } catch (error: any) {
-    if (error.name === "ZodError") {
-      return { error: error.errors[0].message };
+  } catch (error: unknown) {
+    if (error instanceof ZodError) {
+      return { error: error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
     }
-    return { error: error.message || "Đã xảy ra lỗi" };
+    if (error instanceof Error) {
+      return { error: error.message || "Đã xảy ra lỗi" };
+    }
+    return { error: "Đã xảy ra lỗi" };
   }
 }

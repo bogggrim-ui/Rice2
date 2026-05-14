@@ -176,6 +176,15 @@ export default function LoginPage() {
               </div>
             </div>
 
+            <div style={{ textAlign: "right", marginTop: "-8px", marginBottom: "4px" }}>
+              <Link
+                href="/forgot-password"
+                style={{ fontSize: "13px", fontWeight: "800", color: "#059669", textDecoration: "none" }}
+              >
+                Quên mật khẩu?
+              </Link>
+            </div>
+
             <button 
               type="submit"
               disabled={isPending}

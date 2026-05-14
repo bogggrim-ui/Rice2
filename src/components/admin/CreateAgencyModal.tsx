@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, UserPlus, Shield, Mail, Phone, Lock, CreditCard, Eye, EyeOff, RefreshCw, Copy, CheckCircle2 } from "lucide-react";
 import { createAgencyPartnerAccount } from "@/app/actions/admin";
 import { sanitizeUserFacingMessage, userFacingErrorFromUnknown } from "@/lib/user-facing-error";
+import { generateProvisionPassword } from "@/lib/generate-provision-password";
 
 interface CreateAgencyModalProps {
   isOpen: boolean;
@@ -20,24 +21,7 @@ export function CreateAgencyModal({ isOpen, onClose }: CreateAgencyModalProps) {
   if (!isOpen) return null;
 
   const generatePassword = () => {
-    const uppercase = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    const lowercase = "abcdefghijklmnopqrstuvwxyz";
-    const numbers = "0123456789";
-    const symbols = "!@#$%^&*()_+-=[]{}|;:,.<>?";
-    
-    let generated = "";
-    generated += uppercase[Math.floor(Math.random() * uppercase.length)];
-    generated += lowercase[Math.floor(Math.random() * lowercase.length)];
-    generated += numbers[Math.floor(Math.random() * numbers.length)];
-    generated += symbols[Math.floor(Math.random() * symbols.length)];
-    
-    const allChars = uppercase + lowercase + numbers + symbols;
-    for (let i = 0; i < 8; i++) {
-      generated += allChars[Math.floor(Math.random() * allChars.length)];
-    }
-    
-    const shuffled = generated.split('').sort(() => 0.5 - Math.random()).join('');
-    setPassword(shuffled);
+    setPassword(generateProvisionPassword());
     setShowPassword(true);
   };
 

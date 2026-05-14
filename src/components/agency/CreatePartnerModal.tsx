@@ -4,6 +4,7 @@ import { useState } from "react";
 import { X, UserPlus, Shield, Mail, Phone, Lock, CreditCard, Eye, EyeOff, RefreshCw, Copy, CheckCircle2 } from "lucide-react";
 import { createAgencyPartnerAccount } from "@/app/actions/admin";
 import { sanitizeUserFacingMessage, userFacingErrorFromUnknown } from "@/lib/user-facing-error";
+import { generateProvisionPassword } from "@/lib/generate-provision-password";
 
 interface CreatePartnerModalProps {
   isOpen: boolean;
@@ -21,22 +22,7 @@ export default function CreatePartnerModal({ isOpen, onClose, onSuccess }: Creat
   if (!isOpen) return null;
 
   const generateSecurePassword = () => {
-    const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*()_+";
-    let password = "";
-    
-    // Ensure at least one of each required type
-    password += "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[Math.floor(Math.random() * 26)];
-    password += "0123456789"[Math.floor(Math.random() * 10)];
-    password += "!@#$%^&*()_+"[Math.floor(Math.random() * 12)];
-    
-    for (let i = 0; i < 9; i++) {
-      password += charset[Math.floor(Math.random() * charset.length)];
-    }
-    
-    // Shuffle
-    password = password.split('').sort(() => Math.random() - 0.5).join('');
-    
-    setGeneratedPassword(password);
+    setGeneratedPassword(generateProvisionPassword());
     setShowPassword(true);
   };
 

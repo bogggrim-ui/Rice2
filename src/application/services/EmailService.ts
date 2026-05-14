@@ -55,6 +55,30 @@ export class EmailService {
     }
   }
 
+  async sendPasswordResetLink(to: string, resetUrl: string) {
+    const client = this.resend;
+    if (!client) {
+      console.warn("[EmailService] RESEND_API_KEY missing — password reset email skipped");
+      return;
+    }
+
+    try {
+      await client.emails.send({
+        from: this.fromEmail,
+        to,
+        subject: "Đặt lại mật khẩu AgriSystem",
+        html: `
+          <h1>Đặt lại mật khẩu</h1>
+          <p>Bạn (hoặc ai đó) đã yêu cầu đặt lại mật khẩu cho tài khoản AgriSystem.</p>
+          <p><a href="${resetUrl}" style="display:inline-block;padding:12px 20px;background:#14532d;color:#fff;text-decoration:none;border-radius:8px;font-weight:700;">Đặt lại mật khẩu</a></p>
+          <p style="color:#64748b;font-size:14px;">Liên kết hết hạn sau 1 giờ. Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>
+        `,
+      });
+    } catch (error) {
+      console.error("Failed to send password reset email:", error);
+    }
+  }
+
   async sendPayoutStatus(to: string, amount: number, status: 'APPROVED' | 'REJECTED', reason?: string) {
     const client = this.resend;
     if (!client) return;

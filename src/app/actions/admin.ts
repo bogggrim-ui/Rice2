@@ -5,6 +5,7 @@ import { auth } from "@/infrastructure/auth/auth";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
+import { passwordSchema } from "@/domain/validation/password";
 
 export async function approveUser(userId: string) {
   const session = await auth();
@@ -106,6 +107,17 @@ export async function createAgencyPartnerAccount(data: {
   }
 
   if (!data.password) return { success: false, error: "Vui lòng cung cấp mật khẩu" };
+
+  const pwCheck = passwordSchema.safeParse(data.password);
+  if (!pwCheck.success) {
+    const msg = pwCheck.error.issues[0]?.message;
+    return {
+      success: false,
+      error:
+        msg ??
+        "Mật khẩu không hợp lệ. Tối thiểu 8 ký tự, gồm chữ hoa, chữ thường, số và ký tự đặc biệt.",
+    };
+  }
 
   const emailTaken = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },

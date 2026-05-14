@@ -7,7 +7,8 @@ import {
   Users, 
   LogOut,
   ShieldCheck,
-  LayoutDashboard
+  LayoutDashboard,
+  Store,
 } from "lucide-react";
 
 export function OwnerSidebar() {
@@ -17,6 +18,7 @@ export function OwnerSidebar() {
     { label: "Tổng Quan Hệ Thống", href: "/owner/analytics", icon: <BarChart3 size={18} /> },
     { label: "Xác minh thành viên", href: "/owner/verifications", icon: <Users size={18} /> },
     { label: "Quản Lý Quản Trị Viên", href: "/owner/admins", icon: <ShieldCheck size={18} /> },
+    { label: "Đại lý & mật khẩu", href: "/owner/agencies", icon: <Store size={18} /> },
   ];
 
   return (

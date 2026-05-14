@@ -1,43 +1,51 @@
-import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 import NextAuth from "next-auth";
 import authConfig from "./infrastructure/auth/auth.config";
+
 const { auth } = NextAuth(authConfig);
+
+/** Paths where logged-in users may go without completing a forced password change first. */
+function bypassesForcedPasswordChange(path: string): boolean {
+  if (path === "/change-password") return true;
+  if (path.startsWith("/forgot-password")) return true;
+  if (path.startsWith("/reset-password")) return true;
+  if (path === "/logout" || path.startsWith("/logout/")) return true;
+  return false;
+}
 
 export async function middleware(request: NextRequest) {
   const session = await auth();
   const path = request.nextUrl.pathname;
 
-  // 1. Path-based Rate Limiting (Shell for Upstash/Local cache)
-  if (path.startsWith('/admin/payouts')) {
-    // In production, integrate Upstash Ratelimit here
+  if (path.startsWith("/admin/payouts")) {
+    // Shell for Upstash ratelimit in production
   }
 
-  // 2. Force Password Change
-  const requiresChange = (session?.user as any)?.requiresPasswordChange;
-  if (session && requiresChange && path !== '/change-password' && !path.startsWith('/api')) {
-    return NextResponse.redirect(new URL('/change-password', request.url));
+  const requiresChange = Boolean((session?.user as { requiresPasswordChange?: boolean })?.requiresPasswordChange);
+  if (session && requiresChange && !bypassesForcedPasswordChange(path)) {
+    return NextResponse.redirect(new URL("/change-password", request.url));
   }
 
-  // 3. Role-based Redirects
-  
-  // Protect Owner Routes (session must be readable with same cookie config as auth.config)
-  if (path.startsWith('/owner')) {
-    if (session?.user?.role !== 'OWNER') {
-      return NextResponse.redirect(new URL('/owner-login', request.url));
+  if (path.startsWith("/owner")) {
+    if (session?.user?.role !== "OWNER") {
+      return NextResponse.redirect(new URL("/owner-login", request.url));
     }
   }
 
-  // Protect Admin Routes
-  if (path.startsWith('/admin')) {
-    if (session?.user?.role !== 'ADMIN') {
-      return NextResponse.redirect(new URL('/login', request.url));
+  if (path.startsWith("/admin")) {
+    if (session?.user?.role !== "ADMIN") {
+      return NextResponse.redirect(new URL("/login", request.url));
     }
   }
 
   return NextResponse.next();
 }
 
+/**
+ * Run auth for all non-API, non-static routes so `requiresPasswordChange` applies app-wide.
+ * Excludes `api/*` (Server Actions are not under /api), `_next/*`, and favicon.
+ */
 export const config = {
-  matcher: ['/admin/:path*', '/owner/:path*', '/agency/:path*', '/partner/:path*', '/api/payouts/:path*'],
+  matcher: ["/((?!api/|_next/static|_next/image|favicon.ico).*)"],
 };

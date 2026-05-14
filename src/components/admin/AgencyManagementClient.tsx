@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, TrendingUp, Database, UserCheck, Wallet, Activity, Plus } from "lucide-react";
+import { Building2, TrendingUp, Database, UserCheck, Wallet, Activity, Plus, KeyRound } from "lucide-react";
 import { CreateAgencyModal } from "./CreateAgencyModal";
 import { AdjustCreditModal } from "./AdjustCreditModal";
+import { ResetAgencyPasswordModal } from "./ResetAgencyPasswordModal";
 import { approveUser } from "@/app/actions/admin";
 import Link from "next/link";
 
@@ -22,6 +23,7 @@ interface AgencyManagementClientProps {
 export function AgencyManagementClient({ agencies }: AgencyManagementClientProps) {
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [adjustingAgency, setAdjustingAgency] = useState<any>(null);
+  const [resetPwdUser, setResetPwdUser] = useState<{ id: string; name: string | null } | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
 
   const handleApprove = async (userId: string) => {
@@ -194,6 +196,26 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
                       </button>
                     ) : (
                       <>
+                        <button
+                          type="button"
+                          className="btn-outline"
+                          onClick={() => setResetPwdUser({ id: agency.id, name: agency.name })}
+                          style={{
+                            height: "44px",
+                            padding: "0 12px",
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: 6,
+                            fontSize: "11px",
+                            fontWeight: 900,
+                            border: "1px solid #cbd5e1",
+                          }}
+                          title="Cấp lại mật khẩu đại lý"
+                        >
+                          <KeyRound size={16} />
+                          MK
+                        </button>
                         <button 
                           className="btn-outline" 
                           onClick={() => setAdjustingAgency({ id: agency.id, name: agency.name, creditLimit: Number(agency.creditLimit) })}
@@ -227,6 +249,12 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
         isOpen={!!adjustingAgency} 
         onClose={() => setAdjustingAgency(null)} 
         agency={adjustingAgency} 
+      />
+
+      <ResetAgencyPasswordModal
+        isOpen={!!resetPwdUser}
+        onClose={() => setResetPwdUser(null)}
+        user={resetPwdUser}
       />
     </>
   );
