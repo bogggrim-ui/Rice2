@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, TrendingUp, CreditCard, ShieldCheck } from "lucide-react";
 import { updateAgencyCreditLimit } from "@/app/actions/admin";
+import { userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 interface AdjustCreditModalProps {
   isOpen: boolean;
@@ -40,8 +41,8 @@ export function AdjustCreditModal({ isOpen, onClose, agency }: AdjustCreditModal
           onClose();
         }, 1500);
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Không thể cập nhật hạn mức. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

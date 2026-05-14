@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminOfferQuotationAction } from "@/app/actions/b2b";
+import { userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 export default function QuotationOfferForm({ quotationId }: { quotationId: string }) {
   const router = useRouter();
@@ -19,7 +20,7 @@ export default function QuotationOfferForm({ quotationId }: { quotationId: strin
       form.reset();
       router.refresh();
     } catch (err) {
-      alert(err instanceof Error ? err.message : "Gửi báo giá thất bại");
+      alert(userFacingErrorFromUnknown(err, "Gửi báo giá thất bại. Vui lòng thử lại."));
     } finally {
       setPending(false);
     }

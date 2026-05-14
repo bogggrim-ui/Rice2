@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Lock, ShieldAlert, CheckCircle2, Eye, EyeOff } from "lucide-react";
 import { changePassword } from "@/app/actions/auth";
+import { sanitizeUserFacingMessage, userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 export function GeneralChangePasswordForm() {
   const [loading, setLoading] = useState(false);
@@ -28,10 +29,10 @@ export function GeneralChangePasswordForm() {
         setSuccess(true);
         (e.target as HTMLFormElement).reset();
       } else {
-        setError(res.error || "Đã xảy ra lỗi");
+        setError(sanitizeUserFacingMessage(res.error, "Đã xảy ra lỗi"));
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Đã xảy ra lỗi"));
     } finally {
       setLoading(false);
     }

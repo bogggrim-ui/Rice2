@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Camera, Upload, CheckCircle, AlertCircle, Loader2 } from "lucide-react";
 import { submitKycAction } from "@/app/actions/kyc";
+import { userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 export function KycSubmission({ currentStatus }: { currentStatus: string }) {
   const [loading, setLoading] = useState(false);
@@ -23,8 +24,8 @@ export function KycSubmission({ currentStatus }: { currentStatus: string }) {
     try {
       await submitKycAction(formData);
       setSubmitted(true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Không thể gửi hồ sơ KYC. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Minus, Loader2, Check } from "lucide-react";
 import { replenishStockAction } from "@/app/actions/replenish";
+import { userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 interface ReplenishFormProps {
   productId: string;
@@ -25,8 +26,8 @@ export function ReplenishForm({ productId, availableCredit, pricePerUnit }: Repl
     try {
       await replenishStockAction(productId, quantity);
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Không thể nhập hàng. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

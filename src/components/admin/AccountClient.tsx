@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Lock, ShieldCheck, AlertTriangle, Key, Save } from "lucide-react";
 import { changePassword } from "@/app/actions/auth";
+import { sanitizeUserFacingMessage, userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 export function AccountClient() {
   const [loading, setLoading] = useState(false);
@@ -28,10 +29,10 @@ export function AccountClient() {
         setSuccess(true);
         (e.target as HTMLFormElement).reset();
       } else {
-        setError(res.error || "Đã xảy ra lỗi");
+        setError(sanitizeUserFacingMessage(res.error, "Đã xảy ra lỗi"));
       }
-    } catch (err: any) {
-      setError(err.message || "Đã xảy ra lỗi hệ thống");
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Đã xảy ra lỗi hệ thống"));
     } finally {
       setLoading(false);
     }

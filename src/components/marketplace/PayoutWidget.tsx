@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Wallet, Info, AlertTriangle, Loader2 } from "lucide-react";
 import { requestPayoutAction } from "@/app/actions/payouts";
+import { userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 interface PayoutWidgetProps {
   balance: number;
@@ -38,8 +39,8 @@ export function PayoutWidget({ balance, kycStatus, hasBankInfo }: PayoutWidgetPr
     try {
       await requestPayoutAction(amount);
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Không thể gửi yêu cầu rút tiền. Vui lòng thử lại."));
     } finally {
       setLoading(false);
     }

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { X, UserPlus, Shield, Mail, Phone, Lock, CreditCard, Eye, EyeOff, RefreshCw, Copy, CheckCircle2 } from "lucide-react";
 import { createAgencyPartnerAccount } from "@/app/actions/admin";
+import { sanitizeUserFacingMessage, userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 interface CreatePartnerModalProps {
   isOpen: boolean;
@@ -74,10 +75,12 @@ export default function CreatePartnerModal({ isOpen, onClose, onSuccess }: Creat
         onSuccess();
         onClose();
       } else {
-        setError(result.error || "Có lỗi xảy ra");
+        setError(
+          sanitizeUserFacingMessage(result.error, "Không thể tạo tài khoản. Vui lòng thử lại.")
+        );
       }
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(userFacingErrorFromUnknown(err, "Không thể tạo tài khoản. Vui lòng thử lại."));
     } finally {
       setIsSubmitting(false);
     }

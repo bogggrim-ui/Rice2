@@ -17,6 +17,7 @@ import {
   CreditCard
 } from "lucide-react";
 import { updateGlobalSetting } from "@/app/actions/settings";
+import { sanitizeUserFacingMessage, userFacingErrorFromUnknown } from "@/lib/user-facing-error";
 
 interface SettingsClientProps {
   initialSettings: any;
@@ -59,13 +60,19 @@ export function SettingsClient({ initialSettings, recentAudits }: SettingsClient
       const error = results.find(r => r.error);
       
       if (error) {
-        setMessage({ type: 'error', text: error.error || "Đã xảy ra lỗi khi lưu" });
+        setMessage({
+          type: "error",
+          text: sanitizeUserFacingMessage(error.error, "Đã xảy ra lỗi khi lưu"),
+        });
       } else {
         setMessage({ type: 'success', text: "Đã cập nhật tất cả cài đặt thành công!" });
         setTimeout(() => setMessage(null), 3000);
       }
-    } catch (err: any) {
-      setMessage({ type: 'error', text: err.message });
+    } catch (err: unknown) {
+      setMessage({
+        type: "error",
+        text: userFacingErrorFromUnknown(err, "Đã xảy ra lỗi khi lưu"),
+      });
     } finally {
       setLoading(false);
     }
