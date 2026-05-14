@@ -54,7 +54,9 @@ export async function submitKycAction(formData: FormData) {
  */
 export async function verifyKycAction(userId: string, status: "VERIFIED" | "REJECTED", note?: string) {
   const session = await auth();
-  if (session?.user?.role !== "ADMIN") throw new Error("Unauthorized");
+  if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
+    throw new Error("Unauthorized");
+  }
 
   let verifiedIdentityMetadata: { cccdHash: string; bankHash?: string } | undefined;
 
@@ -104,7 +106,8 @@ export async function verifyKycAction(userId: string, status: "VERIFIED" | "REJE
     }
   });
 
-  revalidatePath("/(admin)/kyc");
+  revalidatePath("/admin/kyc");
+  revalidatePath("/admin/agencies");
   revalidatePath("/account");
   return { success: true };
 }

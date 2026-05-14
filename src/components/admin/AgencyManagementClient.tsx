@@ -1,11 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Building2, TrendingUp, Database, UserCheck, Wallet, Activity, Plus, KeyRound } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Building2, TrendingUp, Database, Wallet, Plus, KeyRound } from "lucide-react";
 import { CreateAgencyModal } from "./CreateAgencyModal";
 import { AdjustCreditModal } from "./AdjustCreditModal";
 import { ResetAgencyPasswordModal } from "./ResetAgencyPasswordModal";
-import { approveUser } from "@/app/actions/admin";
+import { approveUser, adminWaiveAgencyKycAction } from "@/app/actions/admin";
+import { verifyKycAction } from "@/app/actions/kyc";
 import Link from "next/link";
 
 interface Agency {
@@ -14,6 +16,8 @@ interface Agency {
   creditLimit: any; // Decimal from Prisma
   currentDebt: any; // Decimal from Prisma
   kycStatus: string;
+  status?: string;
+  kycIdNumber?: string | null;
 }
 
 interface AgencyManagementClientProps {
@@ -21,20 +25,42 @@ interface AgencyManagementClientProps {
 }
 
 export function AgencyManagementClient({ agencies }: AgencyManagementClientProps) {
+  const router = useRouter();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [adjustingAgency, setAdjustingAgency] = useState<any>(null);
   const [resetPwdUser, setResetPwdUser] = useState<{ id: string; name: string | null } | null>(null);
   const [loadingId, setLoadingId] = useState<string | null>(null);
+  const [approveError, setApproveError] = useState<string | null>(null);
 
-  const handleApprove = async (userId: string) => {
-    setLoadingId(userId);
+  const handleApprove = async (agency: Agency) => {
+    setApproveError(null);
+    setLoadingId(agency.id);
     try {
-      const res = await approveUser(userId);
-      if (res.success) {
-        // The page will revalidate via server action
+      if (agency.status === "PENDING") {
+        const acc = await approveUser(agency.id);
+        if (!acc.success) {
+          setApproveError(acc.error);
+          return;
+        }
       }
-    } catch (err) {
-      console.error(err);
+      if (agency.kycStatus !== "VERIFIED") {
+        const hasCccd = !!(agency.kycIdNumber && String(agency.kycIdNumber).trim());
+        if (hasCccd) {
+          try {
+            await verifyKycAction(agency.id, "VERIFIED");
+          } catch (e) {
+            setApproveError(e instanceof Error ? e.message : "Không thể duyệt KYC.");
+            return;
+          }
+        } else {
+          const waived = await adminWaiveAgencyKycAction(agency.id);
+          if (!waived.success) {
+            setApproveError(waived.error);
+            return;
+          }
+        }
+      }
+      router.refresh();
     } finally {
       setLoadingId(null);
     }
@@ -42,6 +68,24 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
 
   return (
     <>
+      {approveError ? (
+        <div
+          role="alert"
+          style={{
+            padding: "14px 18px",
+            borderRadius: "12px",
+            background: "#fef2f2",
+            border: "1px solid #fecaca",
+            color: "#991b1b",
+            fontSize: "14px",
+            fontWeight: 600,
+            lineHeight: 1.5,
+            marginBottom: "8px",
+          }}
+        >
+          {approveError}
+        </div>
+      ) : null}
       {/* Header Area - Robust Flex Layout */}
       <div className="flex-col" style={{ gap: '32px', marginBottom: '48px' }}>
         <div className="justify-between" style={{ alignItems: 'center', flexWrap: 'wrap', gap: '24px' }}>
@@ -187,7 +231,7 @@ export function AgencyManagementClient({ agencies }: AgencyManagementClientProps
                   <div style={{ padding: '24px 32px', background: '#f8fafc', borderTop: '1px solid #f1f5f9', display: 'flex', gap: '12px' }}>
                     {isPending ? (
                       <button 
-                        onClick={() => handleApprove(agency.id)}
+                        onClick={() => handleApprove(agency)}
                         disabled={loadingId === agency.id}
                         className="btn-primary" 
                         style={{ flex: 1, padding: '12px', fontSize: '12px', fontWeight: '900', background: '#166534' }}

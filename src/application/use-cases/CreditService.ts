@@ -66,7 +66,9 @@ export class CreditService implements ICreditService {
         name: true,
         creditLimit: true,
         currentDebt: true,
-        kycStatus: true
+        kycStatus: true,
+        status: true,
+        kycIdNumber: true,
       },
       orderBy: { currentDebt: "desc" }
     });

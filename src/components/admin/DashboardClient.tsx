@@ -32,11 +32,14 @@ export function DashboardClient({ initialPendingUsers, stats, dataLoadFailed }: 
     setLoadingId(userId);
     try {
       const res = await approveUser(userId);
-      if (res.success) {
-        setPendingUsers(prev => prev.filter(u => u.id !== userId));
+      if (!res.success) {
+        alert(res.error);
+        return;
       }
+      setPendingUsers(prev => prev.filter(u => u.id !== userId));
     } catch (err) {
       console.error(err);
+      alert("Lỗi khi duyệt người dùng");
     } finally {
       setLoadingId(null);
     }

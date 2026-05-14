@@ -52,7 +52,11 @@ export default function ApprovalsPage() {
   const handleApprove = async (userId: string) => {
     setProcessingId(userId);
     try {
-      await approveUser(userId);
+      const res = await approveUser(userId);
+      if (!res.success) {
+        alert(res.error);
+        return;
+      }
       await fetchData();
     } catch (error) {
       alert("Lỗi khi duyệt người dùng");
@@ -64,7 +68,11 @@ export default function ApprovalsPage() {
   const handleReject = async (userId: string) => {
     setProcessingId(userId);
     try {
-      await rejectUser(userId);
+      const res = await rejectUser(userId);
+      if (!res.success) {
+        alert(res.error);
+        return;
+      }
       await fetchData();
     } catch (error) {
       alert("Lỗi khi từ chối người dùng");

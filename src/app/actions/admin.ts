@@ -7,19 +7,26 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { passwordSchema } from "@/domain/validation/password";
 
-export async function approveUser(userId: string) {
+export type AdminMutationResult = { success: true } | { success: false; error: string };
+
+export async function approveUser(userId: string): Promise<AdminMutationResult> {
   const session = await auth();
   if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
-    throw new Error("Không có quyền thực hiện hành động này");
+    return { success: false, error: "Không có quyền thực hiện hành động này" };
   }
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { 
-      status: "APPROVED",
-      managedById: session.user.id
-    } as any,
-  });
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: {
+        status: "APPROVED",
+        managedById: session.user.id,
+      } as any,
+    });
+  } catch (e) {
+    console.error("approveUser", e);
+    return { success: false, error: "Không thể duyệt tài khoản. Vui lòng thử lại." };
+  }
 
   revalidatePath("/admin/users/approvals");
   revalidatePath("/admin/dashboard");
@@ -27,19 +34,67 @@ export async function approveUser(userId: string) {
   return { success: true };
 }
 
-export async function rejectUser(userId: string) {
+export async function rejectUser(userId: string): Promise<AdminMutationResult> {
   const session = await auth();
   if (session?.user?.role !== "ADMIN" && session?.user?.role !== "OWNER") {
-    throw new Error("Không có quyền thực hiện hành động này");
+    return { success: false, error: "Không có quyền thực hiện hành động này" };
   }
 
-  await prisma.user.update({
-    where: { id: userId },
-    data: { status: "REJECTED" } as any,
-  });
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { status: "REJECTED" } as any,
+    });
+  } catch (e) {
+    console.error("rejectUser", e);
+    return { success: false, error: "Không thể từ chối tài khoản. Vui lòng thử lại." };
+  }
 
   revalidatePath("/admin/users/approvals");
   revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/agencies");
+  return { success: true };
+}
+
+/**
+ * Đại lý chưa nộp CCCD (kycIdNumber trống) — admin xác nhận vận hành và gắn KYC VERIFIED.
+ */
+export async function adminWaiveAgencyKycAction(userId: string): Promise<AdminMutationResult> {
+  const session = await auth();
+  if (!session?.user?.id || (session.user.role !== "ADMIN" && session.user.role !== "OWNER")) {
+    return { success: false, error: "Không có quyền thực hiện hành động này" };
+  }
+
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { id: true, role: true, kycStatus: true },
+  });
+
+  if (!target || target.role !== "AGENCY") {
+    return { success: false, error: "Chỉ áp dụng cho tài khoản đại lý." };
+  }
+
+  if (target.kycStatus === "VERIFIED") {
+    return { success: true };
+  }
+
+  try {
+    await prisma.user.update({
+      where: { id: userId },
+      data: { kycStatus: "VERIFIED" } as any,
+    });
+  } catch (e) {
+    console.error("adminWaiveAgencyKycAction", e);
+    return { success: false, error: "Không thể cập nhật trạng thái KYC." };
+  }
+
+  try {
+    const { registry } = await import("@/application/registry");
+    await registry.auditService.logAction(session.user.id, "KYC_ADMIN_WAIVED", "User", userId, {});
+  } catch (e) {
+    console.error("adminWaiveAgencyKycAction audit", e);
+  }
+
   revalidatePath("/admin/agencies");
   return { success: true };
 }
