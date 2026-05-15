@@ -27,7 +27,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/change-password", request.url));
   }
 
-  if (path.startsWith("/owner")) {
+  /** `/owner-login` must not match — `startsWith("/owner")` would loop redirect to itself. */
+  if (path === "/owner" || path.startsWith("/owner/")) {
     if (session?.user?.role !== "OWNER") {
       return NextResponse.redirect(new URL("/owner-login", request.url));
     }
